@@ -1363,6 +1363,44 @@ function playHomeFeed(i){
 function renderHome(){renderHomeTasks();renderHomeBuy();renderMiniCalendar();renderBigCalendar();renderHomeNotes();renderHomeWidgets();renderDaySummary();}
 function renderAll(){renderHome();renderTasks();renderBuy();renderEvents();renderNotes();}
 initializeTodayData();
+(function addDecemberReminderTasksOnce(){
+  const marker = "lifehub_december_reminders_2026_added";
+  if (localStorage.getItem(marker) === "1") return;
+  const reminders = [
+    "Call the nurse about pre-surgery testing; confirm insurance approval for knee replacement and ask which tests, where and when to schedule them, deadlines, and any other clearances.",
+    "Text Stephanie about meeting with Anna tomorrow.",
+    "Look up the appointment with Reed at St. Francis for employment coaching.",
+    "Work with Reed on college or course admission items.",
+    "Mark's website: separate the clothing tiles, including hoodies.",
+    "Continue the Mark / Real 4 Real website work.",
+    "Review the website video and moving-logo replacement.",
+    "Kenny: write letters to New York news outlets.",
+    "Kenny: write letters to Boston news outlets.",
+    "Kenny: continue publicity and housing assistance outreach.",
+    "Continue the homeless assistance app.",
+    "Contact Project Place.",
+    "Complete the Project Place application.",
+    "Order lunch through Platt.",
+    "Review the remaining MAP / program application task.",
+    "Ask Iris to change her GoFundMe password.",
+    "Set gambling limits and blocks on all gambling platforms.",
+    "Talk with the social worker about post-surgery recovery at Holy Family instead of McInnis House.",
+    "Follow up on the SSDI claim: confirm records were received and ask whether it can be expedited.",
+    "Look into sign language.",
+    "Talk to the recreation center.",
+    "Check mail.",
+    "Get medicine.",
+    "Review shuttle arrangements."
+  ];
+  const existing = new Set((tasks || []).map(t => String(t.title || "").trim().toLowerCase()));
+  reminders.forEach(title => {
+    if (!existing.has(title.trim().toLowerCase())) {
+      tasks.push({id: crypto.randomUUID(), title, due: "", notes: "", done: false});
+    }
+  });
+  saveAll();
+  localStorage.setItem(marker, "1");
+})(); 
 loadCalendarFeedInputs();
 renderAll();
 loadSavedHomeMedia();
