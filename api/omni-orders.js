@@ -64,6 +64,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "POST" && req.query?.action === "create") {
+      if (String(process.env.OMNI_PAYMENTS_ENABLED || "").toLowerCase() !== "true") return json(res, 503, { error: "PayPal checkout is temporarily paused until the exposed credentials are rotated and verified. Please check back soon." });
       const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
       const serviceId = clean(body.serviceId, 20);
       const service = SERVICES[serviceId];
