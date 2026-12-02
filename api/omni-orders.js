@@ -2,7 +2,7 @@ const { get, put } = require("@vercel/blob");
 const crypto = require("crypto");
 
 const SERVICES = {
-  video: { name: "Video editing", price: 1 },
+  video: { name: "Video editing", price: 0.05 },
   promo: { name: "Promotional video", price: 129 },
   design: { name: "Digital design", price: 49 },
   website: { name: "Website content", price: 99 }
