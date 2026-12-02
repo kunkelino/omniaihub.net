@@ -1,108 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101426">
-<title>Omni AI Hub.net Orders</title>
+<title>OmniAIHub — Order Here</title>
 <style>
-:root{--bg:#0b1020;--panel:#141c31;--panel2:#1a2540;--line:#2a3654;--text:#f4f6ff;--muted:#9ca9c5;--purple:#8275ff;--cyan:#58d5e8;--green:#4bd5a0;--amber:#ffc66d;--red:#ff858e}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 15% -10%,#25265a 0%,transparent 65%),var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1250px;margin:auto;padding:24px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:grid;place-items:center;color:#101426;font-weight:900;font-size:18px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.demo{border:1px solid #806c39;background:#352b19;color:#ffd98d;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:.08em}.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,rgba(130,117,255,.17),rgba(88,213,232,.06)),var(--panel);margin-bottom:20px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h2{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:8px 0}.hero p{max-width:700px;color:var(--muted);margin:0}.tabs{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 16px;border-radius:12px;font-weight:700}.tab.active{background:var(--purple);border-color:var(--purple);color:#fff}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}.card h3{margin:0 0 5px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.field{margin:15px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#0e1629;color:var(--text);border-radius:11px;padding:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8275ff22}.field textarea{min-height:120px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:6px}.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.service{border:1px solid var(--line);background:#10182b;border-radius:13px;padding:14px;text-align:left;color:var(--text)}.service.selected{border-color:var(--purple);background:#28234c;box-shadow:inset 0 0 0 1px var(--purple)}.service strong{display:block;margin:6px 0 2px}.service small{color:var(--muted)}.service .price{color:var(--cyan);font-weight:800}.upload{border:1px dashed #56658a;border-radius:14px;padding:20px;text-align:center;background:#10182b}.upload input{max-width:100%;margin-top:10px}.filelist{font-size:12px;color:var(--muted);text-align:left;margin-top:8px}.summary-row{display:flex;justify-content:space-between;gap:12px;margin:10px 0;color:var(--muted)}.summary-row strong{color:var(--text)}.total{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:17px}.total strong{font-size:25px;color:var(--cyan)}.notice{background:#172b36;border:1px solid #28546a;border-radius:12px;padding:12px;color:#b9eefa;font-size:12px}.btn{border:0;border-radius:12px;background:linear-gradient(110deg,var(--purple),#6559d8);color:white;padding:13px 18px;font-weight:800;width:100%;box-shadow:0 8px 22px #5c50c833}.btn.secondary{background:#26334f;box-shadow:none;border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:26px}.orders{display:grid;gap:10px}.order{border:1px solid var(--line);background:#10182b;border-radius:14px;padding:15px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.order h4{margin:0 0 3px}.order p{margin:0;color:var(--muted);font-size:12px}.pill{display:inline-block;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;background:#283653;color:#cbd7f5}.pill.paid{background:#153d36;color:#85f0c7}.pill.progress{background:#3b315e;color:#c7baff}.pill.new{background:#493719;color:#ffd98d}.detail{display:none;border-top:1px solid var(--line);margin-top:13px;padding-top:13px;grid-column:1/-1}.order.open .detail{display:block}.detail p{margin:7px 0;color:#d8def0;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{width:auto;padding:9px 12px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:30px}.foot{text-align:center;color:#7784a2;font-size:11px;margin-top:28px}.modal{position:fixed;inset:0;background:#050916cc;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.modalbox{max-width:480px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.modalbox h3{margin-top:0}@media(max-width:800px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.shell{padding:15px 12px 40px}.hero{padding:21px}.services{grid-template-columns:1fr}.top{align-items:flex-start}.order{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:22px}}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--panel2:#1b2742;--line:#2b3958;--text:#f4f6ff;--muted:#a5b0c9;--purple:#8275ff;--cyan:#58d5e8;--red:#ff303b;--green:#4bd5a0;--amber:#ffd27b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 12% -8%,#29265b 0%,transparent 65%),var(--bg);color:var(--text);font:15px/1.55 Inter,Arial,sans-serif}button,input,textarea,select{font:inherit}.wrap{max-width:1120px;margin:auto;padding:22px 16px 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:grid;place-items:center;color:#101426;font-weight:900;font-size:20px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.demo{display:inline-block;background:var(--red);color:white;border:2px solid #ff9298;border-radius:10px;padding:8px 20px;font-size:22px;font-weight:1000;letter-spacing:.16em;box-shadow:0 0 22px #ff303b55}.hero,.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:23px;margin-bottom:17px}.hero{background:linear-gradient(120deg,#8275ff24,#58d5e80c),var(--panel)}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.hero h2{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:8px 0}.hero p,.muted{color:var(--muted)}.warning{background:#3a2025;border:1px solid #81434a;color:#ffd6d9;padding:12px 14px;border-radius:12px;font-size:13px;margin-top:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,.btn{border:1px solid var(--line);border-radius:11px;padding:10px 15px;background:var(--panel2);color:var(--text);font-weight:750;cursor:pointer}.tab.active,.btn.primary{background:var(--purple);border-color:var(--purple);color:white}.btn:disabled{opacity:.5;cursor:not-allowed}.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:17px}.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.service{border:1px solid var(--line);background:#10182b;color:var(--text);padding:16px;border-radius:13px;text-align:left;cursor:pointer}.service.selected{border-color:var(--purple);background:#28234c;box-shadow:inset 0 0 0 1px var(--purple)}.service strong,.service small{display:block}.service strong{margin:5px 0}.service small{color:var(--muted)}.price{display:block;color:var(--cyan);font-size:19px;font-weight:900;margin-top:8px}.field{margin:14px 0}.field label{display:block;font-weight:750;font-size:13px;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e1629;color:var(--text)}.field textarea{min-height:118px;resize:vertical}.summary{position:sticky;top:15px;height:max-content}.total{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px;margin-top:15px;font-size:17px}.total strong{font-size:25px;color:var(--cyan)}.hint{font-size:12px;color:var(--muted)}.paypal{margin-top:16px;min-height:40px}.hidden{display:none!important}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.metric{background:#10182b;border:1px solid var(--line);border-radius:13px;padding:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:25px}.order{border:1px solid var(--line);background:#10182b;border-radius:13px;padding:14px;margin:10px 0}.orderhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order h4{margin:0 0 4px}.pill{display:inline-block;background:#493719;color:#ffdc94;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:800}.pill.paid{background:#153d36;color:#85f0c7}.pill.progress{background:#3b315e;color:#c7baff}.orderdetails{color:#d6def1;font-size:13px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:12px;padding:7px 10px}.availability{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.toggle{background:#10182b;border:1px solid var(--line);padding:12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.empty{text-align:center;padding:24px;color:var(--muted)}a{color:#9fbcff}.status{font-size:13px;margin-top:10px;color:var(--muted)}.success{color:var(--green)}.error{color:#ff9298}.adminbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.login{max-width:460px}@media(max-width:760px){.layout{grid-template-columns:1fr}.summary{position:static}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.services,.availability{grid-template-columns:1fr}.top{align-items:flex-start}.demo{font-size:17px;padding:7px 12px}.hero,.panel{padding:17px}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header class="top"><div class="brand"><div class="logo">O</div><div><h1>Omni AI Hub.net Orders</h1><p>Digital services · Customer ordering & job management</p></div></div><span class="demo">INTERACTIVE DEMO</span></header>
-<section class="hero"><div class="eyebrow">Your digital work, organized</div><h2>One place to place and manage every order.</h2><p>Customers can choose a service, send project files, describe what they need, select a deadline and review an estimated total. Your team can track each job from receipt to completion.</p></section>
-<nav class="tabs" aria-label="Order portal sections"><button class="tab active" data-view="customer">Customer order form</button><button class="tab" data-view="admin">Order dashboard</button></nav>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">O</div><div><h1>OmniAIHub.net</h1><p>Digital services · Customer orders</p></div></div><span class="demo">DEMO</span></header>
+<section class="hero"><div class="eyebrow">OmniAIHub digital services</div><h2>Let's get your next project moving.</h2><p>Choose a service, tell us what you need, and complete checkout securely through PayPal.</p><div class="warning"><strong>DEMO NOTICE:</strong> This page is labeled DEMO for presentation purposes, but PayPal checkout is connected to the configured account and will process real payments. Only place a real order if you intend to pay.</div></section>
+<nav class="tabs"><button class="tab active" data-view="customer">Place an order</button><button class="tab" data-view="admin">Order management</button></nav>
 <section id="customer" class="view active">
-<form id="orderForm">
-<div class="grid"><div>
-<div class="card"><h3>1. Choose a service</h3><p class="sub">Select the type of digital project you need.</p><div class="services" id="services">
-<button class="service selected" type="button" data-service="Video editing" data-price="79"><span>🎬</span><strong>Video editing</strong><small>Editing, captions and finishing</small><span class="price">$79 starting</span></button>
-<button class="service" type="button" data-service="Promotional video" data-price="129"><span>📣</span><strong>Promotional video</strong><small>Commercials and social ads</small><span class="price">$129 starting</span></button>
-<button class="service" type="button" data-service="Digital design" data-price="49"><span>🎨</span><strong>Digital design</strong><small>Graphics and branded assets</small><span class="price">$49 starting</span></button>
-<button class="service" type="button" data-service="Website content" data-price="99"><span>💻</span><strong>Website content</strong><small>Web graphics and content updates</small><span class="price">$99 starting</span></button>
+<form id="orderForm"><div class="layout"><div>
+<div class="panel"><h3>1. Select your service</h3><p class="hint">The listed prices are the fixed checkout prices.</p><div class="services" id="services">
+<button type="button" class="service selected" data-id="video"><strong>🎬 Video editing</strong><small>Editing, captions and finishing</small><span class="price">$79.00</span></button>
+<button type="button" class="service" data-id="promo"><strong>📣 Promotional video</strong><small>Commercials and social media ads</small><span class="price">$129.00</span></button>
+<button type="button" class="service" data-id="design"><strong>🎨 Digital design</strong><small>Graphics and branded assets</small><span class="price">$49.00</span></button>
+<button type="button" class="service" data-id="website"><strong>💻 Website content</strong><small>Website graphics and content updates</small><span class="price">$99.00</span></button>
 </div></div>
-<div class="card"><h3>2. Your information</h3><p class="sub">Tell us who to contact about this project.</p><div class="field"><label for="customerName">Full name *</label><input id="customerName" required placeholder="Your name"></div><div class="field"><label for="customerEmail">Email address *</label><input id="customerEmail" type="email" required placeholder="you@example.com"></div><div class="field"><label for="company">Company or organization (optional)</label><input id="company" placeholder="Company name"></div></div>
-<div class="card"><h3>3. Project details & uploads</h3><p class="sub">Provide clear instructions and any reference materials.</p><div class="field"><label for="instructions">Project instructions *</label><textarea id="instructions" required placeholder="Describe what you want created, edited or changed. Include style, dimensions, wording, audience and any important details."></textarea></div><div class="field"><label for="uploads">Upload images, videos, logos or documents</label><div class="upload">☁️<br><strong>Choose project files</strong><br><span class="hint">Demo only: files are listed locally and are not uploaded to a server.</span><input id="uploads" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip"></div><div class="filelist" id="fileList">No files selected</div></div></div>
-<div class="card"><h3>4. Requested deadline</h3><p class="sub">Choose the date you would like your project completed.</p><div class="field"><label for="dueDate">Requested completion date *</label><input id="dueDate" type="date" required><div class="hint" id="deadlineHint">Standard turnaround is five business days. Earlier dates may require an express fee or availability review.</div></div></div>
+<div class="panel"><h3>2. Your contact information</h3><div class="field"><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" required maxlength="120" placeholder="Your name"></div><div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div><div class="field"><label for="company">Company or organization (optional)</label><input id="company" name="company" maxlength="120" placeholder="Company name"></div></div>
+<div class="panel"><h3>3. Project details</h3><div class="field"><label for="instructions">What would you like us to do? *</label><textarea id="instructions" name="instructions" required minlength="5" maxlength="4000" placeholder="Describe your project, style, wording, audience, dimensions and any important details."></textarea></div><div class="field"><label for="dueDate">Requested completion date *</label><input id="dueDate" name="dueDate" type="date" required><p class="hint">Your requested date will be included with the order. We'll confirm the schedule after reviewing the project.</p></div><p class="hint">After payment, we'll contact you by email with instructions for sending large project files.</p></div>
 </div>
-<aside><div class="card"><h3>Order summary</h3><p class="sub">Your estimate updates as you complete the form.</p><div class="summary-row"><span>Selected service</span><strong id="sumService">Video editing</strong></div><div class="summary-row"><span>Base price</span><strong id="sumBase">$79.00</strong></div><div class="summary-row"><span>Express fee</span><strong id="sumExpress">$0.00</strong></div><div class="summary-row total"><span>Total estimate</span><strong id="sumTotal">$79.00</strong></div><div class="notice" id="feeNote" style="margin:15px 0">Standard turnaround selected. No express fee.</div><button class="btn" type="submit">Continue to demo checkout</button><p class="hint">This sample does not collect payment or send customer data. A live version will use secure PayPal Checkout.</p></div><div class="card"><h3>What happens next?</h3><p class="sub">1. Submit your project details.<br>2. Complete secure payment.<br>3. Receive an order confirmation.<br>4. Track progress through delivery.</p></div></aside></div>
-</form>
+<aside class="panel summary"><h3>Order summary</h3><p class="hint">Review your selection before paying.</p><div class="muted" id="summaryService">Video editing</div><div class="total"><span>Total</span><strong id="summaryPrice">$79.00</strong></div><button class="btn primary" id="continue" type="submit" style="width:100%;margin-top:18px">Continue to PayPal</button><div id="checkoutArea" class="hidden"><p class="hint">Complete payment securely below.</p><div id="paypalButtons" class="paypal"></div></div><div id="customerStatus" class="status" role="status"></div><p class="hint">Payments are processed by PayPal. OmniAIHub does not receive or store your card details.</p></aside>
+</div></form>
 </section>
 <section id="admin" class="view">
-<div class="metrics"><div class="metric"><span>New orders</span><strong id="newCount">2</strong></div><div class="metric"><span>In progress</span><strong id="progressCount">1</strong></div><div class="metric"><span>Completed</span><strong id="completeCount">1</strong></div><div class="metric"><span>Awaiting payment</span><strong id="pendingCount">1</strong></div></div>
-<div class="card"><h3>Order inbox</h3><p class="sub">Open an order to review customer details, instructions, files and requested delivery date. Sample records are illustrative.</p><div class="orders" id="ordersList"></div></div>
-<div class="notice">Demo dashboard: status changes are saved in this browser only. Live PayPal payments, refunds, invoices, email and push notifications require the server-side integrations and credentials.</div>
-</section>
-<div class="foot">OMNI AI HUB.NET ORDERS · SAMPLE EXPERIENCE · NOT A LIVE PAYMENT PORTAL</div>
+<div id="adminLogin" class="panel login"><h3>Admin sign-in</h3><p class="hint">Enter the private OmniAIHub admin password configured in Vercel.</p><form id="loginForm"><div class="field"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" required autocomplete="current-password"></div><button class="btn primary" type="submit">Sign in</button><div id="loginStatus" class="status" role="status"></div></form></div>
+<div id="adminPanel" class="hidden">
+<div class="adminbar panel"><div><h3 style="margin:0">Order dashboard</h3><p class="hint" id="adminConfig" style="margin:4px 0 0"></p></div><div class="actions"><a href="https://www.paypal.com/businessmanage/home" target="_blank" rel="noopener">Open PayPal Business dashboard ↗</a><button class="btn" id="refresh">Refresh</button><button class="btn" id="logout">Sign out</button></div></div>
+<div class="metrics"><div class="metric"><span>New / awaiting work</span><strong id="newCount">0</strong></div><div class="metric"><span>In progress</span><strong id="progressCount">0</strong></div><div class="metric"><span>Completed</span><strong id="completeCount">0</strong></div><div class="metric"><span>Paid orders</span><strong id="paidCount">0</strong></div></div>
+<div class="panel"><h3>Service availability</h3><p class="hint">Turn a service off when you are not accepting new work for it.</p><div class="availability" id="availability"></div></div>
+<div class="panel"><h3>Order history</h3><p class="hint">Only payments confirmed by PayPal are marked Paid. Use the status controls to track each job.</p><div id="ordersList"></div></div>
+</div></section>
+<footer class="hint" style="text-align:center;margin-top:25px">OMNIAIHUB.NET · Secure PayPal checkout · Order records</footer>
 </div>
-<div class="modal" id="modal"><div class="modalbox"><h3 id="modalTitle">Demo order created</h3><p id="modalText" class="sub"></p><button class="btn" id="modalClose">Got it</button></div></div>
 <script>
-(function(){
-const $=id=>document.getElementById(id);
-let selectedService='Video editing',basePrice=79,expressFee=0;
-const today=new Date();today.setHours(0,0,0,0);
-const addBusinessDays=(start,n)=>{let d=new Date(start),count=0;while(count<n){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)count++;}return d;};
-const minDate=addBusinessDays(today,1);$('dueDate').min=new Date(today.getTime()+86400000).toISOString().slice(0,10);
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
-const dateText=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-const calc=()=>{
- const val=$('dueDate').value;
- expressFee=0;
- let note='Choose a completion date to calculate turnaround pricing.';
- if(val){
-  const target=new Date(val+'T12:00:00');let business=0,d=new Date(today);
-  while(d<target){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)business++;}
-  if(business>=5){note='Standard turnaround selected. No express fee.';}
-  else if(business===4){expressFee=15;note='Priority turnaround: $15 express fee.';}
-  else if(business===3){expressFee=25;note='Rush turnaround: $25 express fee.';}
-  else if(business===2){expressFee=50;note='Next-business-day turnaround: $50 express fee.';}
-  else if(business===1){expressFee=75;note='Urgent turnaround: $75 express fee and availability review.';}
-  else {note='Same-day or past-date requests require manual availability review. This demo does not accept them.';}
- }
- $('sumService').textContent=selectedService;$('sumBase').textContent=money(basePrice);$('sumExpress').textContent=money(expressFee);$('sumTotal').textContent=money(basePrice+expressFee);$('feeNote').textContent=note;$('deadlineHint').textContent=note;
+(() => {
+const $ = id => document.getElementById(id);
+const prices = {video:79,promo:129,design:49,website:99};
+const names = {video:"Video editing",promo:"Promotional video",design:"Digital design",website:"Website content"};
+let selected = "video", adminPassword = "", paypalReady = false;
+const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(n)||0);
+const say = (id,msg,kind="") => { $(id).textContent=msg; $(id).className="status "+kind; };
+const api = async (url,options={}) => {
+ const response = await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+ const data = await response.json().catch(()=>({}));
+ if(!response.ok) throw new Error(data.error || "Request failed.");
+ return data;
 };
-document.querySelectorAll('.service').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.service').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedService=b.dataset.service;basePrice=Number(b.dataset.price);calc();}));
-$('dueDate').addEventListener('change',calc);
-$('uploads').addEventListener('change',()=>{$('fileList').textContent=[...$('uploads').files].map(f=>f.name+' ('+Math.round(f.size/1024)+' KB)').join(' · ')||'No files selected';});
-const seed=[
-{id:'1048',name:'Morgan Lee',email:'morgan@example.com',service:'Promotional video',amount:154,base:129,express:25,due:'2026-11-05',status:'New order',paid:true,instructions:'Create a 30-second promotional video for a local business. Use the supplied logo and keep the tone upbeat.',files:['brand-logo.png','reference-clip.mp4'],created:'Today · 9:18 AM'},
-{id:'1047',name:'Taylor Brooks',email:'taylor@example.com',service:'Video editing',amount:79,base:79,express:0,due:'2026-11-10',status:'In progress',paid:true,instructions:'Edit the supplied interview, remove pauses and add clean captions.',files:['interview.mp4'],created:'Yesterday · 3:42 PM'},
-{id:'1046',name:'Jordan Rivera',email:'jordan@example.com',service:'Digital design',amount:49,base:49,express:0,due:'2026-10-30',status:'Completed',paid:true,instructions:'Create a square social media graphic using the supplied copy.',files:['campaign-copy.pdf'],created:'Oct 27 · 11:05 AM'},
-{id:'1045',name:'Casey Morgan',email:'casey@example.com',service:'Website content',amount:99,base:99,express:0,due:'2026-11-12',status:'Awaiting payment',paid:false,instructions:'Update the homepage hero image and revise the introductory text.',files:['homepage-reference.jpg'],created:'Oct 26 · 2:10 PM'}
-];
-let orders=JSON.parse(localStorage.getItem('omni_demo_orders')||'null')||seed;
-const save=()=>localStorage.setItem('omni_demo_orders',JSON.stringify(orders));
-function render(){
- $('newCount').textContent=orders.filter(o=>o.status==='New order').length;
- $('progressCount').textContent=orders.filter(o=>o.status==='In progress').length;
- $('completeCount').textContent=orders.filter(o=>o.status==='Completed').length;
- $('pendingCount').textContent=orders.filter(o=>o.status==='Awaiting payment').length;
- $('ordersList').innerHTML=orders.map(o=>{
- const cls=o.status==='New order'?'new':o.status==='In progress'?'progress':o.status==='Completed'?'paid':'';
- return '<article class="order" data-id="'+o.id+'"><div><h4>Order #'+o.id+' · '+o.service+'</h4><p>'+o.name+' · '+o.created+' · '+money(o.amount)+'</p></div><div><span class="pill '+cls+'">'+o.status+'</span> <button class="tab" data-open="'+o.id+'" style="padding:7px 10px">Details</button></div><div class="detail"><p><b>Customer:</b> '+o.name+' · '+o.email+'</p><p><b>Payment:</b> '+(o.paid?'Demo payment marked paid':'Awaiting payment')+' · '+money(o.amount)+'</p><p><b>Requested deadline:</b> '+dateText(o.due)+'</p><p><b>Price:</b> Base '+money(o.base)+' + express '+money(o.express)+'</p><p><b>Instructions:</b> '+o.instructions+'</p><p><b>Files:</b> '+(o.files||[]).join(', ')+'</p><div class="actions"><button class="btn secondary" data-status="Received" data-id="'+o.id+'">Mark received</button><button class="btn secondary" data-status="In progress" data-id="'+o.id+'">Start work</button><button class="btn secondary" data-status="Waiting for customer" data-id="'+o.id+'">Need customer</button><button class="btn secondary" data-status="Completed" data-id="'+o.id+'">Complete</button><button class="btn secondary" data-demo="'+o.id+'">Payment / refund</button></div></div></article>';
- }).join('');
+document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===button));
+ document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===button.dataset.view));
+}));
+document.querySelectorAll(".service").forEach(button=>button.addEventListener("click",()=>{
+ selected=button.dataset.id;
+ document.querySelectorAll(".service").forEach(x=>x.classList.toggle("selected",x===button));
+ $("summaryService").textContent=names[selected];$("summaryPrice").textContent=money(prices[selected]);
+ $("checkoutArea").classList.add("hidden");$("paypalButtons").innerHTML="";say("customerStatus","");
+}));
+$("dueDate").min=new Date(Date.now()+86400000).toISOString().slice(0,10);
+$("orderForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("continue").disabled=true;say("customerStatus","Preparing secure PayPal checkout…");
+ try{
+  const payload={serviceId:selected,name:$("name").value,email:$("email").value,company:$("company").value,instructions:$("instructions").value,dueDate:$("dueDate").value};
+  const order=await api("/api/omni-orders?action=create",{method:"POST",body:JSON.stringify(payload)});
+  $("checkoutArea").classList.remove("hidden");
+  await loadPayPal();
+  if(!window.paypal) throw new Error("PayPal checkout did not load. Please refresh and try again.");
+  $("paypalButtons").innerHTML="";
+  window.paypal.Buttons({
+   createOrder:()=>order.id,
+   onApprove:async data=>{
+    say("customerStatus","Confirming your payment with PayPal…");
+    try{const result=await api("/api/omni-orders?action=capture",{method:"POST",body:JSON.stringify({orderID:data.orderID})});say("customerStatus","Payment confirmed. Your order number is "+result.orderId+". A confirmation email will be sent if email notifications are configured.","success");$("paypalButtons").innerHTML="<p class='success'><strong>Payment complete — thank you!</strong></p>";$("continue").classList.add("hidden");}
+    catch(err){say("customerStatus",err.message,"error");}
+   },
+   onCancel:()=>say("customerStatus","Checkout was cancelled. Your order has not been paid."),
+   onError:err=>say("customerStatus","PayPal checkout error: "+(err?.message||"Please try again."),"error")
+  }).render("#paypalButtons");
+  say("customerStatus","Your order is ready. Complete payment in the PayPal window.");
+ }catch(err){say("customerStatus",err.message,"error");}
+ finally{$("continue").disabled=false;}
+});
+let paypalPromise;
+async function loadPayPal(){
+ if(window.paypal)return;
+ if(paypalPromise)return paypalPromise;
+ paypalPromise=(async()=>{
+  const config=await api("/api/paypal/client-id");
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(config.clientId)+"&currency=USD&intent=capture";
+   script.onload=resolve;script.onerror=()=>reject(new Error("Could not load PayPal checkout."));
+   document.head.appendChild(script);
+  });
+ })();
+ return paypalPromise;
 }
-$('ordersList').addEventListener('click',e=>{
- const open=e.target.closest('[data-open]');if(open){open.closest('.order').classList.toggle('open');return;}
- const status=e.target.closest('[data-status]');if(status){const o=orders.find(x=>x.id===status.dataset.id);if(o){o.status=status.dataset.status==='Received'?'Received':status.dataset.status;save();render();document.querySelector('[data-id="'+o.id+'"]')?.classList.add('open');}return;}
- const pay=e.target.closest('[data-demo]');if(pay){show('Payment actions are a demo','In the live system this area will connect to PayPal to issue a full or partial refund, send an additional invoice, and display the real transaction history. No money has moved.');}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();adminPassword=$("adminPassword").value;
+ try{await loadAdmin();$("adminLogin").classList.add("hidden");$("adminPanel").classList.remove("hidden");say("loginStatus","");}
+ catch(err){adminPassword="";say("loginStatus",err.message,"error");}
 });
-function show(title,body){$('modalTitle').textContent=title;$('modalText').textContent=body;$('modal').classList.add('show');}
-$('modalClose').addEventListener('click',()=>$('modal').classList.remove('show'));
-document.querySelectorAll('.tab[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));if(b.dataset.view==='admin')render();}));
-$('orderForm').addEventListener('submit',e=>{
- e.preventDefault();calc();
- if(!$('dueDate').value){show('Choose a deadline','Please select the requested completion date.');return;}
- const business=(()=>{let n=0,d=new Date(today),t=new Date($('dueDate').value+'T12:00:00');while(d<t){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n++;}return n;})();
- if(business<1){show('Deadline needs review','Please choose a future business day. Same-day requests require manual availability review.');return;}
- if(business<2){show('Express request needs approval','This sample flags urgent requests for manual availability approval before accepting payment.');return;}
- const o={id:String(Math.max(1048,...orders.map(x=>Number(x.id)||0))+1),name:$('customerName').value,email:$('customerEmail').value,company:$('company').value,service:selectedService,base:basePrice,express:expressFee,amount:basePrice+expressFee,due:$('dueDate').value,status:'New order',paid:false,instructions:$('instructions').value,files:[...$('uploads').files].map(f=>f.name),created:'Just now'};
- orders.unshift(o);save();render();show('Sample order #'+o.id+' created','Your order details have been added to this browser’s demo dashboard. The live version will continue to PayPal Checkout, verify payment by webhook, and then send your business a new-order alert. No payment was taken.');$('orderForm').reset();$('fileList').textContent='No files selected';document.querySelectorAll('.service').forEach(x=>x.classList.toggle('selected',x.dataset.service==='Video editing'));selectedService='Video editing';basePrice=79;calc();
-});
-calc();render();
+async function loadAdmin(){
+ const data=await api("/api/omni-orders?action=admin",{headers:{"x-admin-password":adminPassword}});
+ $("adminConfig").textContent="PayPal environment: "+data.paypalEnvironment+" · Email notifications: "+(data.emailConfigured?"configured":"not configured");
+ $("availability").innerHTML="";
+ for(const [id,label] of Object.entries(names)){
+  const item=document.createElement("label");item.className="toggle";
+  const text=document.createElement("span");text.textContent=label;
+  const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=data.availability[id]!==false;
+  checkbox.addEventListener("change",async()=>{checkbox.disabled=true;try{await api("/api/omni-orders?action=admin",{method:"PATCH",headers:{"x-admin-password":adminPassword},body:JSON.stringify({serviceId:id,available:checkbox.checked})});}catch(err){checkbox.checked=!checkbox.checked;alert(err.message);}finally{checkbox.disabled=false;}});
+  item.append(text,checkbox);$("availability").append(item);
+ }
+ const orders=data.orders||[];
+ $("newCount").textContent=orders.filter(o=>["New order","Awaiting payment"].includes(o.status)).length;
+ $("progressCount").textContent=orders.filter(o=>o.status==="In progress").length;
+ $("completeCount").textContent=orders.filter(o=>o.status==="Completed").length;
+ $("paidCount").textContent=orders.filter(o=>o.paymentStatus==="Paid").length;
+ $("ordersList").innerHTML="";
+ if(!orders.length){$("ordersList").innerHTML="<div class='empty'>No orders have been placed yet.</div>";return;}
+ for(const order of orders){
+  const card=document.createElement("article");card.className="order";
+  const head=document.createElement("div");head.className="orderhead";
+  const info=document.createElement("div");const title=document.createElement("h4");title.textContent=order.id+" · "+order.service;
+  const sub=document.createElement("div");sub.className="hint";sub.textContent=(order.customer?.name||"") +" · "+(order.customer?.email||"")+" · "+new Date(order.createdAt).toLocaleString();
+  info.append(title,sub);
+  const pill=document.createElement("span");pill.className="pill "+(order.paymentStatus==="Paid"?"paid":order.status==="In progress"?"progress":"");pill.textContent=order.paymentStatus+" · "+order.status;
+  head.append(info,pill);
+  const details=document.createElement("div");details.className="orderdetails";details.textContent="Amount: "+money(order.amount)+"\nRequested date: "+order.customer?.dueDate+"\nCompany: "+(order.customer?.company||"—")+"\nInstructions: "+order.customer?.instructions+"\nPayPal capture: "+(order.paypalCaptureId||"Not paid");
+  const actions=document.createElement("div");actions.className="actions";
+  if(order.paymentStatus==="Paid"){
+   const select=document.createElement("select");select.className="tab";
+   ["New order","In progress","Waiting for customer","Completed","Cancelled"].forEach(status=>{const option=document.createElement("option");option.value=status;option.textContent=status;option.selected=order.status===status;select.append(option);});
+   select.addEventListener("change",async()=>{select.disabled=true;try{await api("/api/omni-orders?action=admin",{method:"PATCH",headers:{"x-admin-password":adminPassword},body:JSON.stringify({orderId:order.id,status:select.value})});await loadAdmin();}catch(err){alert(err.message);select.disabled=false;}});
+   actions.append(select);
+  }
+  card.append(head,details,actions);$("ordersList").append(card);
+ }
+}
+$("refresh").addEventListener("click",()=>loadAdmin().catch(err=>alert(err.message)));
+$("logout").addEventListener("click",()=>{adminPassword="";$("adminPassword").value="";$("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");});
 })();
 </script>
 </body>
