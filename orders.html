@@ -18,7 +18,7 @@
 <section id="customer" class="view active">
 <form id="orderForm"><div class="layout"><div>
 <div class="panel"><h3>1. Select your service</h3><p class="hint">The listed prices are the fixed checkout prices.</p><div class="services" id="services">
-<button type="button" class="service selected" data-id="video"><strong>🎬 Video editing</strong><small>Editing, captions and finishing</small><span class="price">$79.00</span></button>
+<button type="button" class="service selected" data-id="video"><strong>🎬 Video editing</strong><small>Editing, captions and finishing</small><span class="price">$1.00</span></button>
 <button type="button" class="service" data-id="promo"><strong>📣 Promotional video</strong><small>Commercials and social media ads</small><span class="price">$129.00</span></button>
 <button type="button" class="service" data-id="design"><strong>🎨 Digital design</strong><small>Graphics and branded assets</small><span class="price">$49.00</span></button>
 <button type="button" class="service" data-id="website"><strong>💻 Website content</strong><small>Website graphics and content updates</small><span class="price">$99.00</span></button>
@@ -42,7 +42,7 @@
 <script>
 (() => {
 const $ = id => document.getElementById(id);
-const prices = {video:79,promo:129,design:49,website:99};
+const prices = {video:1,promo:129,design:49,website:99};
 const names = {video:"Video editing",promo:"Promotional video",design:"Digital design",website:"Website content"};
 let selected = "video", adminPassword = "", paypalReady = false;
 const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(n)||0);
