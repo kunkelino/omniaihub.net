@@ -1,83 +1,1732 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OmniAIHub | Cologne Control Center</title>
-<style>
-:root{color-scheme:dark;--bg:#08050e;--panel:#15101d;--line:#493a24;--gold:#e4c56a;--muted:#cbbda8;--green:#a9edb5;--red:#ff9a9a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f1e5;font:15px/1.45 Arial,sans-serif}.wrap{max-width:1200px;margin:auto;padding:20px 13px 60px}h1,h2,h3{color:var(--gold);margin-top:0}h1{margin-bottom:4px}.muted,.hint{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin:14px 0}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:13px;font-weight:700;color:#ead8a0}input,textarea,select{width:100%;padding:11px;border-radius:8px;border:1px solid #655437;background:#08060c;color:#fff;font:inherit}textarea{min-height:76px;resize:vertical}.btn{border:1px solid var(--gold);border-radius:8px;background:var(--gold);color:#17110a;padding:10px 13px;font-weight:700;cursor:pointer}.btn.secondary{background:#201827;color:var(--gold)}.btn.danger{background:#541d24;color:#fff;border-color:#a44}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:10px;padding:13px}.stat strong{display:block;font-size:23px;color:var(--gold);overflow-wrap:anywhere}.product,.order,.activity{border:1px solid var(--line);border-radius:10px;padding:13px;margin:12px 0}.productHead{display:flex;gap:12px;align-items:center;margin-bottom:10px}.productHead img{width:66px;height:66px;object-fit:contain;background:#fff;border-radius:8px}.productHead .grow{flex:1;min-width:0}.notice{padding:11px;border-radius:8px;background:#221b2a;margin:10px 0;white-space:pre-wrap}.success{color:var(--green)}.error{color:var(--red)}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{border:1px solid var(--gold);border-radius:8px;padding:10px 12px;background:#201827;color:var(--gold);font-weight:bold}.tabs button.active{background:var(--gold);color:#17110a}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--muted);font-size:12px}.small{font-size:12px}address{white-space:pre-line;font-style:normal}.hintbox{padding:10px;border:1px dashed #655437;border-radius:8px;color:var(--muted)}@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}.wrap{padding:12px 9px 35px}.tabs button{flex:1}}
-</style></head><body><main class="wrap">
-<header class="top"><div><h1>OmniAIHub Cologne Control Center</h1><p class="muted">One place for products, inventory, orders, Stripe sync, sales, coupons, and website controls.</p></div><div class="row"><button id="refreshAll" class="btn secondary hidden">Refresh all</button><button id="logout" class="btn secondary hidden">Log out</button></div></header>
-<div id="msg" class="notice hidden" role="status"></div>
-<section id="loginPanel" class="panel" style="max-width:480px;margin:7vh auto"><h2>Admin sign in</h2><p class="muted">Use your store admin password.</p><form id="loginForm"><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Sign in</button></form></section>
-<section id="app" class="hidden">
-<div class="stats"><div class="stat"><span class="muted">Products</span><strong id="statProducts">0</strong></div><div class="stat"><span class="muted">Orders</span><strong id="statOrders">0</strong></div><div class="stat"><span class="muted">Confirmed sales</span><strong id="statSales">$0.00</strong></div><div class="stat"><span class="muted">Low-stock items</span><strong id="statLow">0</strong></div></div>
-<nav class="tabs"><button class="active" data-tab="productsTab">Products & Inventory</button><button data-tab="ordersTab">Orders & Shipping</button><button data-tab="reportsTab">Coupons & Reports</button><button data-tab="websiteTab">Website Settings</button><button data-tab="activityTab">Activity Log</button></nav>
-<section id="productsTab" class="tab panel"><div class="top"><div><h2>Products & Inventory</h2><p class="muted">Saved changes update the live cologne storefront.</p></div><button id="addProduct" class="btn">+ Add product</button></div><div id="products"></div><div class="row"><button id="saveProducts" class="btn">Save products</button><button id="reloadProducts" class="btn secondary">Discard edits / reload</button></div></section>
-<section id="ordersTab" class="tab panel hidden"><div class="top"><div><h2>Orders & Shipping</h2><p class="muted">Payment events come from Stripe. Update fulfillment here.</p></div><button id="refreshOrders" class="btn secondary">Refresh orders</button></div><div id="orders"></div></section>
-<section id="reportsTab" class="tab panel hidden"><h2>Coupons, Sales & Stock Alerts</h2><div class="stats"><div class="stat"><span class="muted">Paid orders</span><strong id="reportOrders">0</strong></div><div class="stat"><span class="muted">Revenue</span><strong id="reportRevenue">$0.00</strong></div><div class="stat"><span class="muted">Units sold</span><strong id="reportUnits">0</strong></div><div class="stat"><span class="muted">Average order</span><strong id="reportAverage">$0.00</strong></div></div>
-<h3 style="margin-top:22px">Create a coupon</h3><div class="grid"><div class="field"><label>Coupon code</label><input id="couponCode" placeholder="WELCOME10" maxlength="30"></div><div class="field"><label>Discount type</label><select id="couponType"><option value="percent">Percentage off</option><option value="fixed">Fixed dollars off</option></select></div><div class="field"><label>Discount value</label><input id="couponValue" type="number" min=".01" step=".01" placeholder="10"></div><div class="field"><label>Expires (optional)</label><input id="couponEnd" type="date"></div></div><button id="addCoupon" class="btn">Add coupon</button><div id="coupons"></div><button id="saveCoupons" class="btn">Save coupons</button>
-<h3 style="margin-top:22px">Recent sales</h3><div id="dailySales"></div><h3 style="margin-top:22px">Low-stock alerts</h3><div id="lowStock"></div></section>
-<section id="websiteTab" class="tab panel hidden"><h2>Website & Store Settings</h2><p class="muted">Change the video displayed at the top of the THEY cologne storefront without editing website code.</p><div class="field"><label>Homepage video URL or file path</label><input id="homeVideoUrl" placeholder="sample-website.mp4 or https://.../video.mp4"></div><div class="field"><label>Video label (internal)</label><input id="homeVideoLabel"></div><div class="field"><label>Upload homepage video file (MP4, WebM, or MOV; up to 200 MB)</label><input id="homeVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><progress id="videoProgress" max="100" value="0" style="width:100%;height:18px"></progress></div><div class="grid"><div class="field"><label>Standard shipping ($)</label><input id="shipStandard" type="number" min="0" step=".01"></div><div class="field"><label>Priority shipping ($)</label><input id="shipPriority" type="number" min="0" step=".01"></div><div class="field"><label>Free shipping minimum ($; 0 disables)</label><input id="shipFreeOver" type="number" min="0" step=".01"></div><div class="field"><label>Low-stock alert threshold</label><input id="lowStockThreshold" type="number" min="0" step="1"></div></div><button id="saveSettings" class="btn">Save website & shipping settings</button>
-<div class="panel"><h3>Stripe connection</h3><p id="stripeStatus" class="muted">Checking connection…</p><button id="connectStripe" class="btn">Connect Stripe webhooks</button><p class="hintbox small">This creates the webhook endpoint using the Stripe secret key stored on the server. It lets paid checkout sessions and refunds update order records automatically. Customer emails require an email provider key to be configured server-side.</p><p id="emailStatus" class="muted small"></p></div>
-</section>
-<section id="activityTab" class="tab panel hidden"><div class="top"><div><h2>Activity Log</h2><p class="muted">Recent changes and payment events.</p></div><button id="refreshActivity" class="btn secondary">Refresh log</button></div><div id="activity"></div></section>
-</section></main>
-<script>
-(function(){
-const $=id=>document.getElementById(id);let password=sessionStorage.getItem("cologne_admin_password")||"",products=[],orders=[],settings={},shipping={},coupons=[],activity=[],sales={};
-const statuses=["Pending payment","Paid","Processing","Shipped","Completed","Cancelled","Refunded","Partially refunded","Payment failed"];
-function msg(t,k){const e=$("msg");e.textContent=t;e.className="notice "+(k||"");e.classList.remove("hidden")}
-function esc(v){
-  v = String(v??"");
-  return v.replace(/&/g,String.fromCharCode(38)+String.fromCharCode(97)+String.fromCharCode(109)+String.fromCharCode(112)+String.fromCharCode(59))
-          .replace(/</g,String.fromCharCode(38)+String.fromCharCode(108)+String.fromCharCode(116)+String.fromCharCode(59))
-          .replace(/>/g,String.fromCharCode(38)+String.fromCharCode(103)+String.fromCharCode(116)+String.fromCharCode(59))
-          .replace(/"/g,String.fromCharCode(38)+String.fromCharCode(113)+String.fromCharCode(117)+String.fromCharCode(111)+String.fromCharCode(116)+String.fromCharCode(59))
-          .replace(/'/g,String.fromCharCode(38)+String.fromCharCode(35)+String.fromCharCode(51)+String.fromCharCode(57)+String.fromCharCode(59));
-}
-const money=n=>"$"+Number(n||0).toFixed(2);
-async function api(action,options={}){const headers=Object.assign({"Content-Type":"application/json"},options.headers||{});if(password)headers["x-admin-password"]=password;const r=await fetch("/api/store?store=cologne&action="+encodeURIComponent(action),Object.assign({},options,{headers}));let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d}
-async function signIn(v){const r=await fetch("/api/store?store=cologne&action=login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:v})});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||"Sign-in failed");password=v;sessionStorage.setItem("cologne_admin_password",v);$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("refreshAll").classList.remove("hidden");await loadAll()}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{msg("Signing in…");await signIn($("password").value);msg("Signed in. Your control center is ready.","success")}catch(e){msg(e.message,"error")}});
-$("logout").onclick=()=>{password="";sessionStorage.removeItem("cologne_admin_password");$("app").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("logout").classList.add("hidden");$("refreshAll").classList.add("hidden");$("password").value="";msg("Logged out.")};
-async function simpleImageUpload(file){
-  const dataUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Could not read the image file."));
-    reader.readAsDataURL(file);
-  });
-  const d = await api("upload-image", { method: "POST", body: JSON.stringify({ dataUrl, fileName: file.name }) });
-  if (!d.url) throw new Error("Upload did not return an image URL.");
-  return d.url;
-}
-async function uploadMedia(file,kind,onProgress){if(!window.uploadBlob)throw new Error("Upload tool is still loading. Wait a moment and try again.");const ticket=await api("upload-ticket",{method:"POST",body:"{}"});const result=await window.uploadBlob(kind+"-"+file.name,file,{access:"public",handleUploadUrl:"/api/blob-upload",clientPayload:ticket.ticket,multipart:file.size>5*1024*1024,onUploadProgress:p=>{if(onProgress)onProgress(p)}});return result.url}
-function dateValue(v){if(!v)return "";const d=new Date(v);if(!Number.isFinite(d.getTime()))return "";return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
-function productCard(p,index){const c=document.createElement("article");c.className="product";c.innerHTML='<div class="productHead"><img src="'+esc(p.image||"")+'" alt="" onerror="this.style.visibility=\'hidden\'" style="background:#fff"><div class="grow"><strong>'+esc(p.name||"New product")+'</strong><div class="pill">ID: '+esc(p.id||"")+'</div></div><button class="btn danger delete" type="button">Remove</button></div><div class="grid">'+field("Product name","name",p.name)+field("Product ID (no spaces)","id",p.id)+field("Regular price ($)","price",p.price,"number",'min="0" step=".01"')+field("Sale price ($; 0 = off)","salePrice",p.salePrice||0,"number",'min="0" step=".01"')+field("Sale starts (optional)","saleStartsAt",dateValue(p.saleStartsAt),"datetime-local")+field("Sale ends (optional)","saleEndsAt",dateValue(p.saleEndsAt),"datetime-local")+field("Unit cost ($)","cost",p.cost||0,"number",'min="0" step=".01"')+field("Stock on hand","inventory",p.inventory||0,"number",'min="0" step="1"')+'</div><div class="field"><label>Add quantity to inventory</label><div class="row"><input data-add-stock type="number" min="1" step="1" value="1" aria-label="Quantity to add to inventory"><button type="button" class="btn secondary add-stock">Add to inventory</button></div><p class="small muted">Adds units to the current saved stock immediately.</p></div><div class="field"><label>Product image</label><input data-key="image" type="hidden" value="'+esc(p.image||"")+'"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input data-upload-image type="file" accept="image/*" style="flex:1"><button type="button" class="btn secondary upload-now" style="flex:0 0 auto">Upload image</button></div><p class="small muted" data-image-status>'+(p.image?"Image ready — will appear on the store after you save.":"No image yet. Choose a file and tap Upload image.")+'</p></div><div class="field"><label>Scent notes</label><input data-key="notes" value="'+esc(p.notes||"")+'"></div><div class="field"><label>Description</label><textarea data-key="description">'+esc(p.description||"")+'</textarea></div>';
-c.querySelector(".delete").onclick=()=>{if(confirm("Remove "+(p.name||p.id)+" from the store? You still need to tap Save products to publish the change.")){const idx=products.findIndex(x=>x.id===p.id);if(idx>=0)products.splice(idx,1);renderProducts();msg("Product removed from the list. Tap Save products to update the live store.","success")}};
-const addStockBtn=c.querySelector(".add-stock");if(addStockBtn)addStockBtn.onclick=async()=>{const qtyInput=c.querySelector("[data-add-stock]"),qty=Number(qtyInput&&qtyInput.value),id=c.querySelector('[data-key="id"]').value;if(!Number.isSafeInteger(qty)||qty<1){msg("Enter a whole number of at least 1 to add to inventory.","error");return}try{addStockBtn.disabled=true;addStockBtn.textContent="Adding…";const list=readProducts();const target=list.find(x=>x.id===id);if(!target)throw new Error("Save the product ID before adding stock.");target.inventory=Number(target.inventory||0)+qty;const ids=new Set();for(const item of list){if(!item.name.trim()||!item.id.trim())throw new Error("Every product needs a name and ID.");if(/\s/.test(item.id))throw new Error("Product IDs cannot contain spaces.");if(ids.has(item.id))throw new Error("Product IDs must be unique.");ids.add(item.id);if(item.price<0||item.salePrice<0||item.cost<0||item.inventory<0)throw new Error("Prices, costs, and stock cannot be negative.")}const d=await api("inventory",{method:"PATCH",body:JSON.stringify({products:list,replaceProducts:true})});products=d.products||list;renderProducts();msg("Added "+qty+" unit"+(qty===1?"":"s")+" to inventory for "+target.name+". Saved to the live store.","success");await loadAll()}catch(e){msg("Could not add inventory: "+e.message,"error")}finally{const current=$( "products").querySelectorAll(".add-stock");current.forEach(b=>{b.disabled=false;b.textContent="Add to inventory"})}};
-const imageUpload=c.querySelector("[data-upload-image]");const uploadBtn=c.querySelector(".upload-now");const statusEl=c.querySelector("[data-image-status]");async function doUpload(){const file=imageUpload.files&&imageUpload.files[0];if(!file){msg("Choose an image file first.","error");return}imageUpload.disabled=true;if(uploadBtn)uploadBtn.disabled=true;try{msg("Uploading product image…");if(statusEl)statusEl.textContent="Uploading…";const url=await simpleImageUpload(file);const imgInput=c.querySelector('[data-key="image"]');if(imgInput)imgInput.value=url;const preview=c.querySelector(".productHead img");if(preview){preview.src=url;preview.style.visibility="visible"}if(statusEl)statusEl.textContent="Image uploaded. It will appear on the store after you tap Save products.";msg("Image uploaded successfully. Tap Save products to publish it to the store.","success")}catch(e){msg("Image upload failed: "+e.message,"error");if(statusEl)statusEl.textContent="Upload failed — try again."}finally{imageUpload.disabled=false;if(uploadBtn)uploadBtn.disabled=false;imageUpload.value=""}};if(imageUpload)imageUpload.onchange=()=>{if(imageUpload.files&&imageUpload.files[0])doUpload()};if(uploadBtn)uploadBtn.onclick=doUpload;return c}
-function field(label,key,val,type="text",extra=""){return '<div class="field"><label>'+label+'</label><input data-key="'+key+'" type="'+type+'" value="'+esc(val??"")+'" '+extra+'></div>'}
-function renderProducts(){const root=$("products");root.innerHTML="";products.forEach((p,i)=>root.appendChild(productCard(p,i)));if(!products.length)root.innerHTML='<p class="muted">No products. Tap Add product to create one.</p>';$("statProducts").textContent=products.length}
-function readProducts(){return Array.from($("products").querySelectorAll(".product")).map(card=>{const id=card.querySelector('[data-key="id"]').value,original=products.find(p=>p.id===id)||{},p={...original};card.querySelectorAll("[data-key]").forEach(el=>{const k=el.dataset.key;let v=el.value;if(["price","salePrice","cost","inventory"].includes(k))v=Number(v||0);if(["saleStartsAt","saleEndsAt"].includes(k)&&v)v=new Date(v).toISOString();p[k]=v});return p})}
-async function loadAll(){const r=await Promise.all([api("inventory"),api("orders"),api("settings"),api("sales")]);products=r[0].products||[];shipping=r[0].shipping||{};orders=r[1].orders||[];settings=r[2].settings||{};shipping=r[2].shipping||shipping;coupons=r[2].coupons||[];activity=r[2].activity||[];sales=r[3]||{};renderProducts();renderOrders();renderReports();renderCoupons();renderActivity();fillSettings();renderStats();$("stripeStatus").textContent=r[2].webhookConnected?"Stripe webhook connected.":"Stripe webhook not connected yet.";$("emailStatus").textContent=r[2].emailConfigured?"Customer email provider configured.":"Customer emails need RESEND_API_KEY configured on the server."}
-$("addProduct").onclick=()=>{products.push({id:"cologne-"+Date.now().toString(36),name:"New Cologne",price:0,salePrice:0,cost:0,inventory:0,image:"",description:"",notes:"",colors:[],sizes:[],variantInventory:{}});renderProducts()};
-$("saveProducts").onclick=async()=>{try{const list=readProducts(),ids=new Set();for(const p of list){if(!p.name.trim()||!p.id.trim())throw new Error("Every product needs a name and ID.");if(/\s/.test(p.id))throw new Error("Product IDs cannot contain spaces.");if(ids.has(p.id))throw new Error("Product IDs must be unique.");ids.add(p.id);if(p.price<0||p.salePrice<0||p.cost<0||p.inventory<0)throw new Error("Prices, costs, and stock cannot be negative.");if(p.salePrice>0&&p.salePrice>=p.price)throw new Error("Sale price must be lower than regular price.")}const d=await api("inventory",{method:"PATCH",body:JSON.stringify({products:list,replaceProducts:true})});products=d.products||list;renderProducts();msg("Products and inventory saved to the live store.","success");await loadAll()}catch(e){msg(e.message,"error")}};
-$("reloadProducts").onclick=async()=>{try{await loadAll();msg("Reloaded saved data; unsaved edits discarded.","success")}catch(e){msg(e.message,"error")}};
-function renderOrders(){const root=$("orders");root.innerHTML="";if(!orders.length){root.innerHTML='<p class="muted">No orders recorded yet.</p>';return}orders.forEach(o=>{const d=document.createElement("article");d.className="order";const c=o.customer||{},items=(o.items||[]).map(i=>esc(i.name)+" × "+Number(i.quantity||1)+" — "+money(i.price)).join("<br>");d.innerHTML='<div class="top"><div><h3>'+esc(o.id)+'</h3><span class="pill">'+esc(o.paymentStatus||o.status||"Unknown")+'</span></div><strong>'+money(o.total)+'</strong></div><p class="muted">'+esc(o.createdAt?new Date(o.createdAt).toLocaleString():"")+'</p><p>'+items+'</p><p class="muted">Coupon: '+esc(o.couponCode||"none")+' · Discount: '+money(o.discount||0)+'</p><address>'+esc(c.name)+'\\n'+esc(c.email)+' · '+esc(c.phone)+'\\n'+esc(c.address)+'</address><div class="row"><select class="status">'+statuses.map(s=>'<option'+(s===o.status?' selected':'')+'>'+s+'</option>').join("")+'</select><input class="tracking" placeholder="Tracking number" value="'+esc(o.tracking||"")+'"><button class="btn update" type="button">Update order</button></div>'+(o.stripePaymentIntentId?'<div class="row"><input class="refundAmount" type="number" min="0.01" step="0.01" placeholder="Refund amount (blank = full)"><button class="btn danger refund" type="button">Refund via Stripe</button></div>':'');
-d.querySelector(".update").onclick=async()=>{try{await api("orders",{method:"PATCH",body:JSON.stringify({id:o.id,status:d.querySelector(".status").value,tracking:d.querySelector(".tracking").value})});msg("Order updated. Customer email sends if email service is configured.","success");await loadAll()}catch(e){msg(e.message,"error")}};
-const refundButton=d.querySelector(".refund");if(refundButton)refundButton.onclick=async()=>{const amountText=d.querySelector(".refundAmount").value.trim(),amount=amountText?Number(amountText):undefined;if(amount!==undefined&&(!Number.isFinite(amount)||amount<=0)){msg("Enter a positive refund amount or leave it blank for a full refund.","error");return}if(!confirm("Issue a Stripe refund for "+o.id+(amount?" of $"+amount.toFixed(2):" (full remaining balance)")+"?"))return;try{await api("refund-order",{method:"POST",body:JSON.stringify({id:o.id,amount})});msg("Refund requested through Stripe.","success");await loadAll()}catch(e){msg(e.message,"error")}};
-root.appendChild(d)})}
-function renderReports(){const paid=orders.filter(o=>["Paid","Processing","Shipped","Completed","Partially refunded"].includes(o.status)||o.paymentStatus==="Paid"),revenue=paid.reduce((s,o)=>s+Number(o.total||0),0),units=paid.reduce((s,o)=>s+(o.items||[]).reduce((n,i)=>n+Number(i.quantity||0),0),0);$("reportOrders").textContent=paid.length;$("reportRevenue").textContent=money(revenue);$("reportUnits").textContent=units;$("reportAverage").textContent=money(paid.length?revenue/paid.length:0);const daily={};paid.forEach(o=>{const day=(o.paidAt||o.createdAt||"").slice(0,10);if(!day)return;daily[day]=(daily[day]||0)+Number(o.total||0)});const root=$("dailySales");root.innerHTML=Object.keys(daily).sort().reverse().slice(0,14).map(d=>'<div class="sub-row"><span>'+d+'</span><strong>'+money(daily[d])+'</strong></div>').join("")||'<p class="muted">No confirmed sales yet.</p>';const low=$("lowStock"),threshold=Number(settings.lowStockThreshold||3);const lowItems=products.filter(p=>Number(p.inventory)<=threshold);low.innerHTML=lowItems.map(p=>'<div class="sub-row"><span>'+esc(p.name)+'</span><span>'+p.inventory+' left</span></div>').join("")||'<p class="muted">No low-stock items.</p>'}
-function renderCoupons(){const root=$("coupons");root.innerHTML="";if(!coupons.length){root.innerHTML='<p class="muted">No coupons yet.</p>';return}coupons.forEach((c,i)=>{const e=document.createElement("div");e.className="product";e.innerHTML='<div class="top"><strong>'+esc(c.code)+'</strong><button class="btn danger del" type="button">Remove</button></div><p class="muted">'+(c.type==="percent"?c.value+"% off":"$"+Number(c.value||0).toFixed(2)+" off")+(c.endsAt?" · expires "+esc(c.endsAt):"")+'</p>';e.querySelector(".del").onclick=()=>{coupons.splice(i,1);renderCoupons()};root.appendChild(e)})}
-$("addCoupon").onclick=()=>{const code=$("couponCode").value.trim().toUpperCase(),type=$("couponType").value,value=Number($("couponValue").value),endsAt=$("couponEnd").value;if(!code||!/^[A-Z0-9_-]{2,30}$/.test(code)){msg("Coupon codes should be 2–30 letters, numbers, hyphens, or underscores.","error");return}if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100)){msg("Enter a valid discount value.","error");return}if(coupons.some(c=>c.code===code)){msg("That coupon code already exists.","error");return}coupons.push({code,type,value,endsAt:endsAt||""});renderCoupons();$("couponCode").value="";$("couponValue").value="";$("couponEnd").value="";msg("Coupon added to the list. Tap Save coupons to publish it.","success")};
-$("saveCoupons").onclick=async()=>{try{await api("settings",{method:"PATCH",body:JSON.stringify({coupons})});msg("Coupons saved.","success");await loadAll()}catch(e){msg(e.message,"error")}};
-function fillSettings(){$("homeVideoUrl").value=settings.homeVideoUrl||"";$("homeVideoLabel").value=settings.homeVideoLabel||"";$("shipStandard").value=shipping.standard??5.99;$("shipPriority").value=shipping.priority??10.99;$("shipFreeOver").value=shipping.freeOver??250;$("lowStockThreshold").value=settings.lowStockThreshold??3}
-function renderStats(){$("statProducts").textContent=products.length;$("statOrders").textContent=orders.length;$("statSales").textContent=money(sales.confirmedRevenue||0);$("statLow").textContent=products.filter(p=>Number(p.inventory)<=Number(settings.lowStockThreshold||3)).length}
-$("homeVideoFile").onchange=async()=>{const file=$("homeVideoFile").files&&$("homeVideoFile").files[0];if(!file)return;$("homeVideoFile").disabled=true;$("videoProgress").value=0;msg("Uploading homepage video…");try{const url=await uploadMedia(file,"home-video",p=>{$("videoProgress").value=p.percentage;msg("Uploading homepage video: "+Math.round(p.percentage)+"%")});$("homeVideoUrl").value=url;msg("Video uploaded. Tap Save website & shipping settings to publish it.","success")}catch(e){msg(e.message,"error")}finally{$("homeVideoFile").disabled=false;$("homeVideoFile").value=""}};
-$("saveSettings").onclick=async()=>{try{const body={settings:{homeVideoUrl:$("homeVideoUrl").value.trim(),homeVideoLabel:$("homeVideoLabel").value.trim(),lowStockThreshold:Number($("lowStockThreshold").value||0)},shipping:{standard:Number($("shipStandard").value||0),priority:Number($("shipPriority").value||0),freeOver:Number($("shipFreeOver").value||0)}};await api("settings",{method:"PATCH",body:JSON.stringify(body)});await loadAll();msg("Website and shipping settings saved.","success")}catch(e){msg(e.message,"error")}};
-$("connectStripe").onclick=async()=>{const b=$("connectStripe"),s=$("stripeStatus");if(b.disabled)return;b.disabled=true;b.textContent="Connecting…";s.textContent="Connecting to Stripe now…";s.className="muted";try{const d=await api("connect-stripe-webhook",{method:"POST",body:"{}"});s.textContent=d.message||"Stripe webhook connected.";s.className="success";msg(d.message||"Stripe webhook connected.","success");try{await loadAll()}catch(refreshError){s.textContent=(d.message||"Stripe webhook connected.")+" (Could not refresh the dashboard: "+refreshError.message+")"}}catch(e){s.textContent="Stripe connection failed: "+e.message;s.className="error";msg("Stripe connection failed: "+e.message,"error")}finally{b.disabled=false;b.textContent="Connect Stripe webhooks"}};
-function renderActivity(){const root=$("activity");root.innerHTML="";if(!activity.length){root.innerHTML='<p class="muted">No activity recorded yet.</p>';return}activity.slice(0,100).forEach(a=>{const e=document.createElement("div");e.className="activity";e.innerHTML="<strong>"+esc(a.action)+"</strong><p class='muted small'>"+esc(a.at?new Date(a.at).toLocaleString():"")+"</p><div>"+esc(a.details||"")+"</div>";root.appendChild(e)})}
-$("refreshAll").onclick=async()=>{try{await loadAll();msg("Control center refreshed.","success")}catch(e){msg(e.message,"error")}};$("refreshOrders").onclick=$("refreshActivity").onclick=$("refreshAll").onclick;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))});
-if(password)signIn(password).catch(e=>{password="";sessionStorage.removeItem("cologne_admin_password");$("loginPanel").classList.remove("hidden");$("app").classList.add("hidden");msg("Please sign in again: "+e.message,"error")});
-})();
-</script><script type="module">import { upload } from "https://esm.sh/@vercel/blob@2.6.1/client?bundle";window.uploadBlob=upload;</script></body></html>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speak for Deaf — AI Clone Two-Way Video Bridge</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 for Interactive 3D AI Signing & Speaking Clone (User 3) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- MediaPipe Hands for Real-Time 21-Landmark ASL Tracking (User 1) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #070b14;
+      color: #f8fafc;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.95);
+    }
+
+    /* Audio waveform animation for User 2 microphone */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 24px; }
+    }
+    .wave-bar {
+      animation: soundWave 0.85s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+    .wave-paused .wave-bar {
+      animation: none;
+      height: 6px !important;
+    }
+
+    /* Mirror selfie & ASL webcam video cleanly */
+    .mirror-feed {
+      transform: scaleX(-1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- =========================================================================
+       TOP HEADER BAR
+       ========================================================================= -->
+  <header class="border-b border-slate-800/90 bg-slate-900/95 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <!-- ASL Hand + Voice Wave Icon -->
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">Speak for Deaf</h1>
+            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              AI Clone Voice &amp; Ears
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden md:block">
+            User 1 (Deaf) Signs/Types &rarr; <span class="text-indigo-300 font-medium">User 3 Clone Speaks Aloud</span> &bull; User 2 Talks &rarr; <span class="text-indigo-300 font-medium">User 3 Clone Signs &amp; Types Back</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Live System Status Toast -->
+      <div id="toast-pill" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-medium shadow-md">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="toast-text">System Ready</span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-demo-flow"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 text-white text-xs font-bold shadow-lg shadow-indigo-950/60 transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Test Demo Conversation</span>
+        </button>
+        <button
+          id="btn-clear-log"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 text-xs font-semibold border border-slate-700 transition"
+        >
+          Clear Log
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       3-COLUMN VIDEO-CALL WORKSPACE
+       ========================================================================= -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- =======================================================================
+         LEFT PANEL (4 COLS): USER 1 — DEAF PERSON
+         ======================================================================= -->
+    <section class="lg:col-span-4 bg-slate-900/95 border border-emerald-500/25 rounded-3xl p-4 flex flex-col justify-between shadow-2xl">
+      <div>
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/60"></span>
+            <div>
+              <h2 class="text-sm font-extrabold text-white">User 1 &bull; Deaf Person</h2>
+              <p class="text-[11px] text-emerald-300/80">Take selfie for clone &bull; Sign or type message</p>
+            </div>
+          </div>
+
+          <!-- Sign Language Camera Toggle -->
+          <button
+            id="btn-asl-cam"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-950/60"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="asl-cam-label">Sign Camera</span>
+          </button>
+        </div>
+
+        <!-- Selfie-to-Clone Generator Bar -->
+        <div class="mt-3 p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img
+              id="user1-selfie-preview"
+              src="https://placehold.co/80x80/064e3b/a7f3d0?text=Selfie"
+              onerror="this.src='https://placehold.co/80x80/1e293b/94a3b8?text=U1'"
+              alt="User 1 Selfie"
+              class="w-11 h-11 rounded-2xl object-cover border-2 border-emerald-500/60 shrink-0"
+            />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">Create User 3 AI Clone</p>
+              <p id="selfie-status-label" class="text-[11px] text-slate-400 truncate">Take a selfie to map your face</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btn-open-selfie"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Take Selfie</span>
+            </button>
+            <label
+              title="Upload Photo"
+              class="cursor-pointer px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition"
+            >
+              Upload
+              <input id="input-upload-photo" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- ASL Webcam & 21-Landmark Canvas Box -->
+        <div class="relative mt-3 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[4/3] flex items-center justify-center">
+          <video id="asl-video" class="hidden" playsinline autoplay muted></video>
+          <canvas id="asl-canvas" class="w-full h-full object-cover mirror-feed"></canvas>
+
+          <!-- Idle Camera Overlay -->
+          <div id="asl-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-slate-950/90">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-2.5 text-emerald-400">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+              </svg>
+            </div>
+            <p class="text-xs font-bold text-slate-200">Sign Language Camera Ready</p>
+            <p class="text-[11px] text-slate-400 mt-1 max-w-[250px]">
+              Tap <span class="text-emerald-400 font-semibold">Sign Camera</span> to sign in ASL, or use the quick phrases and text box below.
+            </p>
+          </div>
+
+          <!-- Top Camera Status Badges -->
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+            <span id="hand-tracking-badge" class="px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur border border-slate-700 text-[11px] font-medium text-slate-300">
+              Camera Standby
+            </span>
+            <span id="hand-fps-badge" class="px-2 py-0.5 rounded-full bg-slate-900/85 border border-slate-700 text-[10px] font-mono text-slate-400">
+              0 fps
+            </span>
+          </div>
+
+          <!-- 1-Second Hold Progress Ring Overlay -->
+          <div id="sign-hold-hud" class="hidden absolute bottom-2.5 left-2.5 right-2.5 bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+                <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="#1e293b" stroke-width="3.5"></circle>
+                  <circle id="hold-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
+                </svg>
+                <span id="detected-sign-emoji" class="absolute text-sm">✋</span>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Holding ASL Sign</p>
+                <p id="detected-sign-word" class="text-xs font-extrabold text-white">Hello</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-400">Hold 1.0s</span>
+          </div>
+        </div>
+
+        <!-- Supported Live ASL Signs Reference -->
+        <div class="mt-2.5 flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] text-slate-300">✋ Open = <b>Hello</b></span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] text-slate-300">✊ Fist = <b>Yes</b></span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] text-slate-300">✌️ Peace = <b>No</b></span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] text-slate-300">🖐️ Flat = <b>Thank You</b></span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] text-slate-300">🤟 ILY = <b>I Love You</b></span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] text-slate-300">👍 Thumb = <b>Help</b></span>
+        </div>
+
+        <!-- Quick-Phrase Buttons -->
+        <div class="mt-3">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Instant Tap Phrases (User 3 Speaks Aloud)
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="u1-quick-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/25 hover:border-emerald-500/50 border border-slate-700 text-xs text-slate-200 transition active:scale-95" data-text="Hello! Nice to meet you.">
+              Hello! Nice to meet you
+            </button>
+            <button type="button" class="u1-quick-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/25 hover:border-emerald-500/50 border border-slate-700 text-xs text-slate-200 transition active:scale-95" data-text="Thank you for your help.">
+              Thank you
+            </button>
+            <button type="button" class="u1-quick-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/25 hover:border-emerald-500/50 border border-slate-700 text-xs text-slate-200 transition active:scale-95" data-text="Please repeat that slowly.">
+              Please repeat that
+            </button>
+            <button type="button" class="u1-quick-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/25 hover:border-emerald-500/50 border border-slate-700 text-xs text-slate-200 transition active:scale-95" data-text="Yes, I understand.">
+              Yes
+            </button>
+            <button type="button" class="u1-quick-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/25 hover:border-emerald-500/50 border border-slate-700 text-xs text-slate-200 transition active:scale-95" data-text="No, thank you.">
+              No
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- User 1 Text Input -> Sends to User 3 Clone -->
+      <div class="mt-4 pt-3 border-t border-slate-800">
+        <label for="user1-text-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+          Type or Sign Message &rarr; User 3 Clone Speaks It Aloud
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="user1-text-input"
+            type="text"
+            placeholder="Type what you want your clone to say..."
+            class="flex-1 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button
+            id="btn-send-to-clone"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-emerald-950/60 shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span>Send to Clone</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         CENTER PANEL (4 COLS): USER 3 — AI CLONE OF USER 1 (VOICE & EARS)
+         ======================================================================= -->
+    <section class="lg:col-span-4 bg-gradient-to-b from-slate-900 via-slate-900 to-indigo-950/40 border-2 border-indigo-500/40 rounded-3xl p-4 flex flex-col justify-between shadow-2xl shadow-indigo-950/30">
+      <div>
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span id="clone-live-dot" class="w-3 h-3 rounded-full bg-indigo-400 animate-pulse"></span>
+            <div>
+              <h2 class="text-sm font-extrabold text-white">User 3 &bull; AI Clone of User 1</h2>
+              <p class="text-[11px] text-indigo-300">Speaks User 1's words &bull; Signs User 2's speech back</p>
+            </div>
+          </div>
+          <button
+            id="btn-replay-clone"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Replay</span>
+          </button>
+        </div>
+
+        <!-- Three.js 3D AI Clone Viewport -->
+        <div id="clone-3d-viewport" class="relative mt-3 rounded-2xl overflow-hidden bg-gradient-to-b from-slate-950 via-indigo-950/40 to-slate-950 border border-indigo-500/30 aspect-[4/3]">
+          <!-- Three.js WebGLRenderer mounts here -->
+
+          <!-- Top Left Role Mode Pill -->
+          <div class="absolute top-2.5 left-2.5 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md border border-indigo-500/40 rounded-full pl-1.5 pr-3 py-1">
+            <img
+              id="clone-avatar-badge-img"
+              src="https://placehold.co/64x64/312e81/e0e7ff?text=U1"
+              onerror="this.src='https://placehold.co/64x64/1e293b/94a3b8?text=U1'"
+              alt="User 1 Clone"
+              class="w-6 h-6 rounded-full object-cover border border-indigo-400"
+            />
+            <span id="clone-mode-badge" class="text-[11px] font-bold text-indigo-200">AI Twin Ready</span>
+          </div>
+
+          <!-- Top Right Facial Expression Badge -->
+          <div class="absolute top-2.5 right-2.5 bg-slate-900/90 backdrop-blur-md border border-slate-700 rounded-full px-2.5 py-1">
+            <span id="clone-expression-pill" class="text-[10px] font-semibold text-amber-300">😊 Ready</span>
+          </div>
+
+          <!-- Bottom Live Action Pill (Speaking Aloud vs Signing Word) -->
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex justify-center pointer-events-none">
+            <div id="clone-action-banner" class="px-4 py-1.5 rounded-full bg-indigo-600/95 backdrop-blur-md border border-indigo-300/40 text-white text-xs font-extrabold tracking-wide shadow-xl text-center">
+              WAITING FOR USER 1 OR USER 2
+            </div>
+          </div>
+        </div>
+
+        <!-- Large Clear Live Caption & ASL Gloss Interpreter Box -->
+        <div class="mt-3 p-3.5 rounded-2xl bg-slate-950 border border-indigo-500/35 shadow-inner">
+          <div class="flex items-center justify-between mb-1">
+            <span id="caption-direction-label" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">
+              LIVE INTERPRETER CAPTIONS
+            </span>
+            <span id="caption-sub-badge" class="text-[10px] font-semibold text-slate-400">
+              Voice + ASL Sync
+            </span>
+          </div>
+
+          <!-- Main Readable Caption for User 1 & User 2 -->
+          <p id="clone-main-caption" class="text-base font-extrabold text-white leading-snug min-h-[26px]">
+            "Hello! I am User 1's AI Clone."
+          </p>
+
+          <!-- ASL Gloss Line (Highlighted when User 3 signs back to User 1) -->
+          <div class="mt-2 pt-2 border-t border-slate-800/90 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400/90 shrink-0">ASL Gloss:</span>
+            <p id="clone-asl-gloss" class="text-xs font-mono font-bold text-amber-300 truncate">
+              HELLO ME USER-1 CLONE
+            </p>
+          </div>
+        </div>
+
+        <!-- Clone Appearance & Voice Controls -->
+        <div class="mt-3 p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold text-slate-300">Customize Clone Style &amp; Voice</span>
+            <span class="text-[10px] text-indigo-400">Drag 3D avatar to rotate</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div>
+              <label for="clone-style-hair" class="block text-[10px] text-slate-400 mb-1">Hair / Beard</label>
+              <select id="clone-style-hair" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="clean" selected>Short Hair</option>
+                <option value="beard">Hair + Beard</option>
+                <option value="long">Long Hair</option>
+                <option value="none">Bald / Cap</option>
+              </select>
+            </div>
+            <div>
+              <label for="clone-style-shirt" class="block text-[10px] text-slate-400 mb-1">Shirt Color</label>
+              <select id="clone-style-shirt" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="#4f46e5" selected>Indigo</option>
+                <option value="#059669">Emerald</option>
+                <option value="#0284c7">Sky Blue</option>
+                <option value="#334155">Charcoal</option>
+              </select>
+            </div>
+            <div>
+              <label for="clone-voice-pitch" class="block text-[10px] text-slate-400 mb-1">Clone Voice</label>
+              <select id="clone-voice-pitch" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="1.0" selected>Natural (Mid)</option>
+                <option value="0.85">Deep Voice</option>
+                <option value="1.18">Higher Voice</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Status -->
+      <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Selfie Face-Map + 3D Lip-Sync</span>
+        <span class="text-indigo-400 font-semibold">Two-Way Bridge Active</span>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         RIGHT PANEL (4 COLS): USER 2 — HEARING PERSON
+         ======================================================================= -->
+    <section class="lg:col-span-4 bg-slate-900/95 border border-sky-500/25 rounded-3xl p-4 flex flex-col justify-between shadow-2xl">
+      <div class="flex flex-col flex-1 min-h-0">
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-sky-400 shadow-sm shadow-sky-400/60"></span>
+            <div>
+              <h2 class="text-sm font-extrabold text-white">User 2 &bull; Hearing Person</h2>
+              <p class="text-[11px] text-sky-300/80">Talk normally &rarr; User 3 signs &amp; types back</p>
+            </div>
+          </div>
+
+          <!-- Live Microphone Button -->
+          <button
+            id="btn-talk-to-user1"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-sky-950/60"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span id="mic-button-label">Talk to User 1</span>
+          </button>
+        </div>
+
+        <!-- Live Microphone Status & Audio Waveform -->
+        <div class="mt-3 p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="mic-state-label" class="text-[11px] font-bold text-slate-400">Microphone Off</span>
+            <div id="mic-waveform" class="wave-paused flex items-center gap-1 h-6">
+              <span class="wave-bar w-1 bg-sky-400 rounded-full"></span>
+              <span class="wave-bar w-1 bg-sky-400 rounded-full"></span>
+              <span class="wave-bar w-1 bg-indigo-400 rounded-full"></span>
+              <span class="wave-bar w-1 bg-sky-400 rounded-full"></span>
+              <span class="wave-bar w-1 bg-sky-400 rounded-full"></span>
+            </div>
+          </div>
+          <p id="live-speech-interim" class="text-xs italic text-sky-300 min-h-[20px]">
+            Tap "Talk to User 1" and speak naturally like a regular video call...
+          </p>
+        </div>
+
+        <!-- Shared Live Conversation Transcript -->
+        <div class="mt-3 flex-1 flex flex-col min-h-[250px]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Shared Two-Way Conversation Log
+            </span>
+            <span class="text-[10px] text-slate-500">Live Transcript</span>
+          </div>
+
+          <div
+            id="shared-transcript-log"
+            class="flex-1 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-slate-950/90 border border-slate-800 max-h-[360px]"
+          >
+            <!-- Initial Instruction Card -->
+            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+              <div class="flex items-center justify-between text-[10px] text-indigo-400 font-bold mb-1">
+                <span>HOW THIS BRIDGE WORKS</span>
+                <span>READY</span>
+              </div>
+              1. <b>User 1</b> takes a selfie to generate <b>User 3</b> (their AI clone), then signs or types.<br/>
+              2. <b>User 3</b> speaks User 1's words out loud to <b>User 2</b>.<br/>
+              3. <b>User 2</b> talks normally &rarr; <b>User 3</b> types captions &amp; signs back to <b>User 1</b>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User 2 Text Fallback Input -->
+      <div class="mt-4 pt-3 border-t border-slate-800">
+        <label for="user2-text-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+          Or Type User 2's Reply &rarr; User 3 Signs &amp; Types Back
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="user2-text-input"
+            type="text"
+            placeholder="Speak into mic or type reply to User 1..."
+            class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button
+            id="btn-user2-reply"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-sky-950/60 shrink-0"
+          >
+            <span>Reply</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       LIVE SELFIE CAPTURE MODAL (USER 1 -> USER 3 CLONE GENERATOR)
+       ========================================================================= -->
+  <div id="selfie-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="bg-slate-900 border border-indigo-500/40 rounded-3xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Take Selfie for Your AI Clone</h3>
+          <p class="text-xs text-slate-400">Center your face in the oval to generate User 3</p>
+        </div>
+        <button id="btn-close-selfie" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="relative mt-4 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-square flex items-center justify-center">
+        <video id="selfie-video" class="w-full h-full object-cover mirror-feed" playsinline autoplay muted></video>
+        <!-- Face Alignment Oval Guide -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+          <div class="w-52 h-64 rounded-full border-2 border-dashed border-indigo-400/80 shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="btn-cancel-selfie" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+          Cancel
+        </button>
+        <button id="btn-capture-selfie" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-extrabold shadow-lg flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          </svg>
+          <span>Capture &amp; Build AI Clone</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT
+       ========================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * SPEAK FOR DEAF — COMPLETE TWO-WAY AI CLONE BRIDGE
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. TOAST NOTIFICATIONS & SHARED CONVERSATION TRANSCRIPT
+    // -------------------------------------------------------------------------
+    const toastPill = document.getElementById('toast-pill');
+    const toastText = document.getElementById('toast-text');
+    const sharedTranscriptLog = document.getElementById('shared-transcript-log');
+
+    function showToast(msg, duration = 4000) {
+      toastText.textContent = msg;
+      toastPill.classList.remove('hidden');
+      toastPill.classList.add('flex');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        toastPill.classList.add('hidden');
+        toastPill.classList.remove('flex');
+      }, duration);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function getCurrentTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addLogBubble(role, primaryText, secondaryText = '') {
+      const card = document.createElement('div');
+      const isFromUser1 = role === 'user1';
+
+      card.className = isFromUser1
+        ? 'p-3 rounded-2xl bg-emerald-950/45 border border-emerald-500/35 text-xs'
+        : 'p-3 rounded-2xl bg-sky-950/45 border border-sky-500/35 text-xs';
+
+      const headerColor = isFromUser1 ? 'text-emerald-400' : 'text-sky-400';
+      const headerTitle = isFromUser1
+        ? 'USER 1 (DEAF) -> USER 3 CLONE SPOKE ALOUD'
+        : 'USER 2 (HEARING) -> USER 3 CLONE SIGNED BACK';
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+          <span class="font-extrabold ${headerColor}">${headerTitle}</span>
+          <span>${getCurrentTime()}</span>
+        </div>
+        <p class="text-slate-100 font-semibold text-sm leading-snug">${escapeHtml(primaryText)}</p>
+        ${secondaryText ? `<p class="text-[11px] font-mono text-amber-300 mt-1.5">${escapeHtml(secondaryText)}</p>` : ''}
+      `;
+
+      sharedTranscriptLog.appendChild(card);
+      sharedTranscriptLog.scrollTop = sharedTranscriptLog.scrollHeight;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. SELFIE-TO-CLONE GENERATOR (USER 1 PHOTO -> USER 3 3D HEAD & SKIN TONE)
+    // -------------------------------------------------------------------------
+    const selfieModal = document.getElementById('selfie-modal');
+    const selfieVideo = document.getElementById('selfie-video');
+    const btnOpenSelfie = document.getElementById('btn-open-selfie');
+    const btnCloseSelfie = document.getElementById('btn-close-selfie');
+    const btnCancelSelfie = document.getElementById('btn-cancel-selfie');
+    const btnCaptureSelfie = document.getElementById('btn-capture-selfie');
+    const inputUploadPhoto = document.getElementById('input-upload-photo');
+    const user1SelfiePreview = document.getElementById('user1-selfie-preview');
+    const cloneAvatarBadgeImg = document.getElementById('clone-avatar-badge-img');
+    const selfieStatusLabel = document.getElementById('selfie-status-label');
+
+    let selfieStream = null;
+
+    async function openSelfieModal() {
+      try {
+        selfieStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 512 }, height: { ideal: 512 } },
+          audio: false,
+        });
+        selfieVideo.srcObject = selfieStream;
+        await selfieVideo.play();
+        selfieModal.classList.remove('hidden');
+        selfieModal.classList.add('flex');
+      } catch (err) {
+        console.warn('Selfie camera unavailable:', err);
+        showToast('Camera blocked or unavailable — tap "Upload" next to Take Selfie to pick a photo!', 5500);
+      }
+    }
+
+    function closeSelfieModal() {
+      if (selfieStream) {
+        selfieStream.getTracks().forEach((track) => track.stop());
+        selfieStream = null;
+      }
+      selfieModal.classList.add('hidden');
+      selfieModal.classList.remove('flex');
+    }
+
+    /**
+     * Takes a cropped square portrait image, extracts average skin tone from the center,
+     * and applies the face texture directly onto User 3's 3D head mesh.
+     */
+    function applySelfieToClone(imageElement) {
+      const texCanvas = document.createElement('canvas');
+      texCanvas.width = 512;
+      texCanvas.height = 512;
+      const ctx = texCanvas.getContext('2d');
+
+      // Sample average center color for skin tone matching
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = 64;
+      sampleCanvas.height = 64;
+      const sCtx = sampleCanvas.getContext('2d');
+      sCtx.drawImage(imageElement, 0, 0, 64, 64);
+      const pixelData = sCtx.getImageData(22, 22, 20, 20).data;
+
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let i = 0; i < pixelData.length; i += 4) {
+        rSum += pixelData[i];
+        gSum += pixelData[i + 1];
+        bSum += pixelData[i + 2];
+        count++;
+      }
+      const avgR = Math.round(rSum / count);
+      const avgG = Math.round(gSum / count);
+      const avgB = Math.round(bSum / count);
+      const skinHex = `rgb(${avgR}, ${avgG}, ${avgB})`;
+
+      // Fill texture background with sampled skin tone so sides/back of head blend seamlessly
+      ctx.fillStyle = skinHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Draw centered face portrait onto the front UV area of the sphere texture
+      // SphereGeometry wraps U=[0..1] horizontally around the equator; U=0.25..0.75 faces +Z
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(256, 256, 135, 165, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Draw cropped square center of source image
+      const srcW = imageElement.videoWidth || imageElement.naturalWidth || imageElement.width;
+      const srcH = imageElement.videoHeight || imageElement.naturalHeight || imageElement.height;
+      const side = Math.min(srcW, srcH);
+      const sx = (srcW - side) / 2;
+      const sy = (srcH - side) / 2;
+
+      ctx.drawImage(imageElement, sx, sy, side, side, 115, 85, 282, 342);
+      ctx.restore();
+
+      // Update UI thumbnails
+      const thumbDataUrl = sampleCanvas.toDataURL('image/jpeg', 0.9);
+      user1SelfiePreview.src = thumbDataUrl;
+      cloneAvatarBadgeImg.src = thumbDataUrl;
+      selfieStatusLabel.textContent = 'Clone mapped from your selfie!';
+      selfieStatusLabel.className = 'text-[11px] font-semibold text-emerald-400 truncate';
+
+      // Apply texture and skin color to Three.js User 3 Avatar
+      if (window._cloneRig && window._cloneRig.headMesh) {
+        const faceTexture = new THREE.CanvasTexture(texCanvas);
+        // Rotate UV offset so U=0.5 aligns directly with front +Z camera
+        faceTexture.offset.x = -0.25;
+        faceTexture.wrapS = THREE.RepeatWrapping;
+
+        window._cloneRig.headMesh.material.map = faceTexture;
+        window._cloneRig.headMesh.material.color.setHex(0xffffff);
+        window._cloneRig.headMesh.material.needsUpdate = true;
+
+        // Match neck, arms, hands, and fingers to sampled skin tone
+        window._cloneRig.skinMat.color.setRGB(avgR / 255, avgG / 255, avgB / 255);
+        window._cloneRig.hasCustomFace = true;
+
+        // Hide default cartoon eyes/brows when real photo face is mapped
+        window._cloneRig.defaultFaceFeatures.forEach((mesh) => {
+          mesh.visible = false;
+        });
+      }
+
+      showToast('User 3 AI Clone updated with your selfie!');
+    }
+
+    btnOpenSelfie.addEventListener('click', openSelfieModal);
+    btnCloseSelfie.addEventListener('click', closeSelfieModal);
+    btnCancelSelfie.addEventListener('click', closeSelfieModal);
+
+    btnCaptureSelfie.addEventListener('click', () => {
+      // Capture mirrored frame from selfie video
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = selfieVideo.videoWidth || 512;
+      snapCanvas.height = selfieVideo.videoHeight || 512;
+      const sCtx = snapCanvas.getContext('2d');
+      sCtx.translate(snapCanvas.width, 0);
+      sCtx.scale(-1, 1);
+      sCtx.drawImage(selfieVideo, 0, 0, snapCanvas.width, snapCanvas.height);
+
+      const img = new Image();
+      img.onload = () => {
+        applySelfieToClone(img);
+        closeSelfieModal();
+      };
+      img.src = snapCanvas.toDataURL('image/png');
+    });
+
+    inputUploadPhoto.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => applySelfieToClone(img);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // -------------------------------------------------------------------------
+    // 3. USER 1: MEDIAPIPE HANDS ASL DETECTION (21 LANDMARKS + 1.0s HOLD RING)
+    // -------------------------------------------------------------------------
+    const aslVideo = document.getElementById('asl-video');
+    const aslCanvas = document.getElementById('asl-canvas');
+    const aslCtx = aslCanvas.getContext('2d');
+    const btnAslCam = document.getElementById('btn-asl-cam');
+    const aslCamLabel = document.getElementById('asl-cam-label');
+    const aslPlaceholder = document.getElementById('asl-placeholder');
+    const handTrackingBadge = document.getElementById('hand-tracking-badge');
+    const handFpsBadge = document.getElementById('hand-fps-badge');
+    const signHoldHud = document.getElementById('sign-hold-hud');
+    const holdRingProgress = document.getElementById('hold-ring-progress');
+    const detectedSignEmoji = document.getElementById('detected-sign-emoji');
+    const detectedSignWord = document.getElementById('detected-sign-word');
+    const user1TextInput = document.getElementById('user1-text-input');
+
+    let handsModel = null;
+    let isAslCamActive = false;
+    let prevHandFrameTime = performance.now();
+    let heldSignKey = null;
+    let heldSignStart = 0;
+    let lastSignCommitTime = 0;
+    const HOLD_TARGET_MS = 1000;
+
+    const HAND_SKELETON_PAIRS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],
+      [0,17]
+    ];
+
+    /**
+     * Recognizes ASL signs & fingerspelled letters from 21 hand landmarks
+     */
+    function recognizeAslGesture(lm) {
+      const indexOpen = lm[8].y < lm[6].y;
+      const middleOpen = lm[12].y < lm[10].y;
+      const ringOpen = lm[16].y < lm[14].y;
+      const pinkyOpen = lm[20].y < lm[18].y;
+      const thumbOpen = Math.abs(lm[4].x - lm[2].x) > 0.045;
+      const thumbUp = lm[4].y < lm[3].y && lm[4].y < lm[6].y;
+
+      // I Love You (ILY): Thumb + Index + Pinky extended
+      if (thumbOpen && indexOpen && !middleOpen && !ringOpen && pinkyOpen) {
+        return { key: 'ILY', emoji: '🤟', text: 'I love you', isLetter: false };
+      }
+
+      // Open Hand Spread (5 / B): All 4 fingers up + thumb out -> "Hello"
+      if (thumbOpen && indexOpen && middleOpen && ringOpen && pinkyOpen) {
+        return { key: 'HELLO', emoji: '✋', text: 'Hello', isLetter: false };
+      }
+
+      // Flat Hand Together (B): 4 fingers up, thumb tucked -> "Thank you"
+      if (!thumbOpen && indexOpen && middleOpen && ringOpen && pinkyOpen) {
+        return { key: 'THANKS', emoji: '🖐️', text: 'Thank you', isLetter: false };
+      }
+
+      // Thumbs Up -> "Help"
+      if (thumbUp && !indexOpen && !middleOpen && !ringOpen && !pinkyOpen) {
+        return { key: 'HELP', emoji: '👍', text: 'Help', isLetter: false };
+      }
+
+      // Closed Fist (S / A) -> "Yes"
+      if (!indexOpen && !middleOpen && !ringOpen && !pinkyOpen) {
+        return { key: 'YES', emoji: '✊', text: 'Yes', isLetter: false };
+      }
+
+      // Peace / V Sign -> "No"
+      if (indexOpen && middleOpen && !ringOpen && !pinkyOpen) {
+        return { key: 'NO', emoji: '✌️', text: 'No', isLetter: false };
+      }
+
+      // Index Point (D) -> "Please"
+      if (indexOpen && !middleOpen && !ringOpen && !pinkyOpen) {
+        return { key: 'PLEASE', emoji: '☝️', text: 'Please', isLetter: false };
+      }
+
+      // Pinky Only -> Fingerspelled letter "I"
+      if (!indexOpen && !middleOpen && !ringOpen && pinkyOpen) {
+        return { key: 'LETTER_I', emoji: '🤙', text: 'I', isLetter: true };
+      }
+
+      return null;
+    }
+
+    function handleHandResults(results) {
+      const now = performance.now();
+      const fps = Math.round(1000 / Math.max(1, now - prevHandFrameTime));
+      prevHandFrameTime = now;
+      handFpsBadge.textContent = `${fps} fps`;
+
+      if (aslCanvas.width !== aslCanvas.clientWidth || aslCanvas.height !== aslCanvas.clientHeight) {
+        aslCanvas.width = aslCanvas.clientWidth || 640;
+        aslCanvas.height = aslCanvas.clientHeight || 480;
+      }
+
+      aslCtx.save();
+      aslCtx.clearRect(0, 0, aslCanvas.width, aslCanvas.height);
+
+      if (results.image) {
+        aslCtx.drawImage(results.image, 0, 0, aslCanvas.width, aslCanvas.height);
+      }
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        handTrackingBadge.textContent = 'Tracking 21 Hand Landmarks';
+        handTrackingBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/50 text-[11px] font-bold text-emerald-300';
+
+        const lm = results.multiHandLandmarks[0];
+
+        // Draw skeleton connectors
+        aslCtx.strokeStyle = '#34d399';
+        aslCtx.lineWidth = 2.5;
+        HAND_SKELETON_PAIRS.forEach(([a, b]) => {
+          aslCtx.beginPath();
+          aslCtx.moveTo(lm[a].x * aslCanvas.width, lm[a].y * aslCanvas.height);
+          aslCtx.lineTo(lm[b].x * aslCanvas.width, lm[b].y * aslCanvas.height);
+          aslCtx.stroke();
+        });
+
+        // Draw 21 landmark points
+        lm.forEach((pt, idx) => {
+          aslCtx.fillStyle = idx % 4 === 0 ? '#fbbf24' : '#ffffff';
+          aslCtx.beginPath();
+          aslCtx.arc(pt.x * aslCanvas.width, pt.y * aslCanvas.height, 4, 0, Math.PI * 2);
+          aslCtx.fill();
+        });
+
+        const match = recognizeAslGesture(lm);
+        if (match) {
+          signHoldHud.classList.remove('hidden');
+          detectedSignEmoji.textContent = match.emoji;
+          detectedSignWord.textContent = match.text;
+
+          if (heldSignKey !== match.key) {
+            heldSignKey = match.key;
+            heldSignStart = now;
+          }
+
+          const pct = Math.min(1, (now - heldSignStart) / HOLD_TARGET_MS);
+          holdRingProgress.style.strokeDashoffset = 94.2 * (1 - pct);
+
+          if (pct >= 1 && now - lastSignCommitTime > 1300) {
+            lastSignCommitTime = now;
+            heldSignStart = now + 450;
+
+            const currentVal = user1TextInput.value;
+            if (match.isLetter) {
+              user1TextInput.value = currentVal + match.text;
+            } else {
+              user1TextInput.value = (currentVal ? currentVal.trim() + ' ' : '') + match.text + ' ';
+            }
+            showToast(`Added "${match.text}" to message box`);
+          }
+        } else {
+          heldSignKey = null;
+          signHoldHud.classList.add('hidden');
+        }
+      } else {
+        handTrackingBadge.textContent = 'Show Hand to Sign';
+        handTrackingBadge.className = 'px-2.5 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-[11px] font-medium text-slate-300';
+        heldSignKey = null;
+        signHoldHud.classList.add('hidden');
+      }
+
+      aslCtx.restore();
+    }
+
+    async function toggleSignCamera() {
+      if (isAslCamActive) {
+        if (aslVideo.srcObject) {
+          aslVideo.srcObject.getTracks().forEach((t) => t.stop());
+          aslVideo.srcObject = null;
+        }
+        isAslCamActive = false;
+        aslCamLabel.textContent = 'Sign Camera';
+        btnAslCam.classList.replace('bg-rose-600', 'bg-emerald-600');
+        btnAslCam.classList.replace('hover:bg-rose-500', 'hover:bg-emerald-500');
+        aslPlaceholder.classList.remove('hidden');
+        signHoldHud.classList.add('hidden');
+        handTrackingBadge.textContent = 'Camera Standby';
+        handFpsBadge.textContent = '0 fps';
+        return;
+      }
+
+      try {
+        aslCamLabel.textContent = 'Starting...';
+        if (typeof Hands === 'undefined') {
+          throw new Error('MediaPipe Hands script still loading');
+        }
+
+        if (!handsModel) {
+          handsModel = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
+          });
+          handsModel.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.65,
+            minTrackingConfidence: 0.6,
+          });
+          handsModel.onResults(handleHandResults);
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+        aslVideo.srcObject = stream;
+        await aslVideo.play();
+
+        isAslCamActive = true;
+        aslPlaceholder.classList.add('hidden');
+        aslCamLabel.textContent = 'Stop Camera';
+        btnAslCam.classList.replace('bg-emerald-600', 'bg-rose-600');
+        btnAslCam.classList.replace('hover:bg-emerald-500', 'hover:bg-rose-500');
+
+        const loopFrames = async () => {
+          if (!isAslCamActive) return;
+          if (aslVideo.readyState >= 2) {
+            await handsModel.send({ image: aslVideo });
+          }
+          requestAnimationFrame(loopFrames);
+        };
+        requestAnimationFrame(loopFrames);
+      } catch (err) {
+        console.warn('ASL webcam error:', err);
+        isAslCamActive = false;
+        aslCamLabel.textContent = 'Sign Camera';
+        showToast('Webcam blocked or unavailable — use Quick Phrases or type below!', 5500);
+      }
+    }
+
+    btnAslCam.addEventListener('click', toggleSignCamera);
+
+    // -------------------------------------------------------------------------
+    // 4. DIRECTION A: USER 1 -> USER 3 CLONE SPEAKS ALOUD TO USER 2
+    // -------------------------------------------------------------------------
+    const btnSendToClone = document.getElementById('btn-send-to-clone');
+    const cloneModeBadge = document.getElementById('clone-mode-badge');
+    const cloneExpressionPill = document.getElementById('clone-expression-pill');
+    const cloneActionBanner = document.getElementById('clone-action-banner');
+    const captionDirectionLabel = document.getElementById('caption-direction-label');
+    const cloneMainCaption = document.getElementById('clone-main-caption');
+    const cloneAslGloss = document.getElementById('clone-asl-gloss');
+    const cloneVoicePitch = document.getElementById('clone-voice-pitch');
+
+    let isCloneSpeaking = false;
+    let lastCloneReplayAction = null;
+
+    function cloneSpeakForUser1(rawMessage) {
+      const text = rawMessage.trim();
+      if (!text) return;
+
+      user1TextInput.value = '';
+      lastCloneReplayAction = () => cloneSpeakForUser1(text);
+
+      // Update Center Clone UI
+      cloneModeBadge.textContent = 'Speaking for User 1';
+      cloneExpressionPill.textContent = '🗣️ Speaking Aloud';
+      cloneActionBanner.textContent = `SPEAKING ALOUD: "${text}"`;
+      cloneActionBanner.className = 'px-4 py-1.5 rounded-full bg-emerald-600/95 backdrop-blur-md border border-emerald-300/50 text-white text-xs font-extrabold tracking-wide shadow-xl text-center';
+
+      captionDirectionLabel.textContent = 'USER 3 CLONE SPEAKING TO USER 2';
+      captionDirectionLabel.className = 'text-[10px] font-extrabold uppercase tracking-wider text-emerald-400';
+      cloneMainCaption.textContent = `"${text}"`;
+      cloneAslGloss.textContent = translateEnglishToGloss(text).glossString;
+
+      // Add to shared log
+      addLogBubble('user1', text);
+
+      // Trigger lip-sync animation + Web Speech API voice output
+      isCloneSpeaking = true;
+
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.pitch = parseFloat(cloneVoicePitch.value) || 1.0;
+          utter.rate = 0.98;
+
+          utter.onend = () => {
+            isCloneSpeaking = false;
+            cloneModeBadge.textContent = 'AI Twin Ready';
+            cloneExpressionPill.textContent = '😊 Ready';
+            cloneActionBanner.textContent = 'FINISHED SPEAKING • READY';
+            cloneActionBanner.className = 'px-4 py-1.5 rounded-full bg-indigo-600/95 backdrop-blur-md border border-indigo-300/40 text-white text-xs font-extrabold tracking-wide shadow-xl text-center';
+          };
+
+          utter.onerror = () => {
+            isCloneSpeaking = false;
+          };
+
+          window.speechSynthesis.speak(utter);
+          showToast(`User 3 Clone speaking aloud: "${text}"`);
+        } else {
+          // Fallback lip-sync timer if speechSynthesis is unsupported
+          setTimeout(() => { isCloneSpeaking = false; }, Math.max(1500, text.length * 65));
+        }
+      } catch (err) {
+        console.warn('TTS error:', err);
+        setTimeout(() => { isCloneSpeaking = false; }, 1800);
+      }
+    }
+
+    btnSendToClone.addEventListener('click', () => cloneSpeakForUser1(user1TextInput.value));
+    user1TextInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') cloneSpeakForUser1(user1TextInput.value);
+    });
+
+    document.querySelectorAll('.u1-quick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cloneSpeakForUser1(btn.getAttribute('data-text'));
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // 5. ENGLISH -> ASL GLOSS TRANSLATOR + 3D CLONE SIGNING ENGINE
+    // -------------------------------------------------------------------------
+    function translateEnglishToGloss(englishText) {
+      const clean = englishText.trim();
+      const hasQuestionMark = clean.includes('?');
+      const words = clean.replace(/[^\w\s']/g, '').toUpperCase().split(/\s+/).filter(Boolean);
+
+      const ignoreWords = new Set(['IS', 'AM', 'ARE', 'WAS', 'WERE', 'THE', 'A', 'AN', 'TO', 'DO', 'DOES', 'DID', 'BE', 'IT']);
+      const timeTokens = new Set(['TODAY', 'TOMORROW', 'YESTERDAY', 'NOW', 'LATER', 'SOON']);
+      const whTokens = new Set(['WHAT', 'WHERE', 'WHO', 'WHEN', 'WHY', 'HOW']);
+
+      const timePart = [];
+      const whPart = [];
+      const mainPart = [];
+
+      words.forEach((w) => {
+        if (ignoreWords.has(w)) return;
+        if (w === 'I' || w === "I'M" || w === 'IM') { mainPart.push('ME'); return; }
+        if (w === 'THANKS') { mainPart.push('THANK-YOU'); return; }
+
+        if (timeTokens.has(w)) timePart.push(w);
+        else if (whTokens.has(w)) whPart.push(w);
+        else mainPart.push(w);
+      });
+
+      const merged = [];
+      for (let i = 0; i < mainPart.length; i++) {
+        if (mainPart[i] === 'THANK' && mainPart[i + 1] === 'YOU') {
+          merged.push('THANK-YOU');
+          i++;
+        } else if (mainPart[i] === 'LOVE' && mainPart[i + 1] === 'YOU') {
+          merged.push('I-LOVE-YOU');
+          i++;
+        } else {
+          merged.push(mainPart[i]);
+        }
+      }
+
+      const tokens = [...timePart, ...merged, ...whPart];
+      if (tokens.length === 0) tokens.push('HELLO');
+
+      let mood = 'neutral';
+      let moodLabel = '😐 Signing';
+      if (whPart.length > 0) {
+        mood = 'wh';
+        moodLabel = '🤨 WH-Question';
+      } else if (hasQuestionMark) {
+        mood = 'yn';
+        moodLabel = '😲 Yes/No Question';
+      } else if (tokens.includes('HELLO') || tokens.includes('THANK-YOU') || tokens.includes('GOOD') || tokens.includes('I-LOVE-YOU')) {
+        mood = 'happy';
+        moodLabel = '😊 Friendly';
+      }
+
+      return {
+        tokens,
+        glossString: tokens.join(' ') + (hasQuestionMark ? '?' : ''),
+        mood,
+        moodLabel,
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. THREE.JS 3D AI CLONE (USER 3) — LIP-SYNC + 3D SIGN LANGUAGE ANIMATION
+    // -------------------------------------------------------------------------
+    const cloneViewport = document.getElementById('clone-3d-viewport');
+    let scene, camera, renderer;
+    let avatarGroup, headPivot, headMesh, hairMesh, beardMesh, torsoMesh;
+    let leftBrow, rightBrow, mouthMesh;
+    let rShoulder, rElbow, rWrist, rFingers = [];
+    let lShoulder, lElbow, lWrist, lFingers = [];
+
+    let signingQueue = [];
+    let activeSignWord = null;
+    let activeSignStart = 0;
+    const SIGN_WORD_DURATION_MS = 1000;
+
+    const jointTargets = {
+      rShX: 0.22, rShZ: -0.22, rElX: -0.5, rWrZ: 0, rCurl: 0.35,
+      lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+      headX: 0, headY: 0, browY: 0.11, browTilt: 0, mouthOpen: 0.022,
+    };
+
+    const SIGN_POSES = {
+      HELLO: (t) => ({
+        rShX: -1.45, rShZ: -0.55 - Math.sin(t * Math.PI * 3) * 0.22,
+        rElX: -1.75, rWrZ: Math.sin(t * Math.PI * 3) * 0.25, rCurl: 0.05,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: -0.03, headY: 0.05,
+      }),
+      'THANK-YOU': (t) => ({
+        rShX: -0.95 + t * 0.55, rShZ: -0.15,
+        rElX: -1.65 + t * 0.85, rWrZ: 0, rCurl: 0.05,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: t * 0.1, headY: 0,
+      }),
+      YES: (t) => ({
+        rShX: -0.65, rShZ: -0.35,
+        rElX: -1.35 + Math.sin(t * Math.PI * 4) * 0.25, rWrZ: 0, rCurl: 1.25,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: Math.sin(t * Math.PI * 4) * 0.12, headY: 0,
+      }),
+      NO: (t) => ({
+        rShX: -0.7, rShZ: -0.4,
+        rElX: -1.3, rWrZ: 0, rCurl: Math.abs(Math.sin(t * Math.PI * 3)) * 1.1,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: 0, headY: Math.sin(t * Math.PI * 3) * 0.18,
+      }),
+      YOU: () => ({
+        rShX: -0.85, rShZ: -0.12,
+        rElX: -0.55, rWrZ: 0, rCurl: 0.95,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: 0, headY: 0,
+      }),
+      ME: () => ({
+        rShX: -0.55, rShZ: 0.15,
+        rElX: -1.95, rWrZ: 0.3, rCurl: 0.95,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: 0.05, headY: 0,
+      }),
+      HOW: (t) => ({
+        rShX: -0.75, rShZ: -0.2,
+        rElX: -1.45, rWrZ: Math.sin(t * Math.PI * 2) * 0.45, rCurl: 0.7,
+        lShX: -0.75, lShZ: 0.2,
+        lElX: -1.45, lWrZ: -Math.sin(t * Math.PI * 2) * 0.45, lCurl: 0.7,
+        headX: 0.05, headY: 0.06,
+      }),
+      WHERE: (t) => ({
+        rShX: -0.95, rShZ: -0.45 + Math.sin(t * Math.PI * 4) * 0.25,
+        rElX: -1.45, rWrZ: Math.sin(t * Math.PI * 4) * 0.3, rCurl: 0.9,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: 0.05, headY: 0.08,
+      }),
+      WHAT: (t) => ({
+        rShX: -0.65, rShZ: -0.45 - Math.sin(t * Math.PI * 4) * 0.14,
+        rElX: -1.25, rWrZ: 0.2, rCurl: 0.15,
+        lShX: -0.65, lShZ: 0.45 + Math.sin(t * Math.PI * 4) * 0.14,
+        lElX: -1.25, lWrZ: -0.2, lCurl: 0.15,
+        headX: 0.04, headY: -0.05,
+      }),
+      'I-LOVE-YOU': (t) => ({
+        rShX: -1.15, rShZ: -0.45,
+        rElX: -1.45 + Math.sin(t * Math.PI * 2) * 0.12, rWrZ: 0, rCurl: 0.5,
+        lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+        headX: -0.04, headY: -0.05,
+      }),
+    };
+
+    function computeSignPose(word, t) {
+      if (SIGN_POSES[word]) return SIGN_POSES[word](t);
+      let hash = 0;
+      for (let i = 0; i < word.length; i++) {
+        hash = word.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const dualHand = Math.abs(hash) % 2 === 0;
+      const wave = Math.sin(t * Math.PI * 2);
+      const lift = Math.sin(t * Math.PI);
+      return {
+        rShX: -0.75 - lift * 0.35,
+        rShZ: -0.3 - wave * 0.18,
+        rElX: -1.45 + wave * 0.25,
+        rWrZ: wave * 0.25,
+        rCurl: 0.25 + (Math.abs(hash) % 5) * 0.16,
+        lShX: dualHand ? -0.7 - lift * 0.3 : 0.22,
+        lShZ: dualHand ? 0.3 + wave * 0.18 : 0.22,
+        lElX: dualHand ? -1.4 - wave * 0.2 : -0.5,
+        lWrZ: dualHand ? -wave * 0.2 : 0,
+        lCurl: dualHand ? 0.3 : 0.35,
+        headX: wave * 0.04,
+        headY: ((hash % 3) - 1) * 0.05,
+      };
+    }
+
+    function init3DClone() {
+      const w = cloneViewport.clientWidth || 420;
+      const h = cloneViewport.clientHeight || 315;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      camera.position.set(0, 1.35, 3.1);
+      camera.lookAt(0, 1.16, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      cloneViewport.insertBefore(renderer.domElement, cloneViewport.firstChild);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      keyLight.position.set(2.2, 4, 3.5);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x818cf8, 0.55);
+      rimLight.position.set(-3, 2, -2);
+      scene.add(rimLight);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.55 });
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.5 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x231912, roughness: 0.85 });
+      const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+      const mouthMat = new THREE.MeshStandardMaterial({ color: 0x9f4a4a });
+
+      avatarGroup = new THREE.Group();
+      scene.add(avatarGroup);
+
+      // Torso
+      torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.31, 0.95, 24), shirtMat);
+      torsoMesh.position.set(0, 0.78, 0);
+      avatarGroup.add(torsoMesh);
+
+      // Neck
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.22, 16), skinMat);
+      neckMesh.position.set(0, 1.32, 0);
+      avatarGroup.add(neckMesh);
+
+      // Head Group
+      headPivot = new THREE.Group();
+      headPivot.position.set(0, 1.62, 0);
+      avatarGroup.add(headPivot);
+
+      headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 32), headMat);
+      headMesh.scale.set(0.92, 1.08, 0.96);
+      headPivot.add(headMesh);
+
+      // Hair Cap
+      hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.295, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
+      hairMesh.position.set(0, 0.04, -0.02);
+      hairMesh.rotation.x = -0.15;
+      headPivot.add(hairMesh);
+
+      // Beard (hidden by default until selected)
+      beardMesh = new THREE.Mesh(new THREE.SphereGeometry(0.275, 20, 20, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.45), hairMat);
+      beardMesh.position.set(0, -0.03, 0.02);
+      beardMesh.scale.set(0.92, 1.05, 0.95);
+      beardMesh.visible = false;
+      headPivot.add(beardMesh);
+
+      const defaultFaceFeatures = [];
+
+      // Default Cartoon Eyes & Eyebrows
+      [-0.095, 0.095].forEach((x) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), eyeWhiteMat);
+        eye.position.set(x, 0.04, 0.245);
+        headPivot.add(eye);
+        defaultFaceFeatures.push(eye);
+
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 10), pupilMat);
+        pupil.position.set(x, 0.04, 0.275);
+        headPivot.add(pupil);
+        defaultFaceFeatures.push(pupil);
+      });
+
+      const browGeo = new THREE.BoxGeometry(0.085, 0.018, 0.02);
+      leftBrow = new THREE.Mesh(browGeo, hairMat);
+      leftBrow.position.set(-0.095, 0.11, 0.26);
+      headPivot.add(leftBrow);
+      defaultFaceFeatures.push(leftBrow);
+
+      rightBrow = new THREE.Mesh(browGeo, hairMat);
+      rightBrow.position.set(0.095, 0.11, 0.26);
+      headPivot.add(rightBrow);
+      defaultFaceFeatures.push(rightBrow);
+
+      // Animated Mouth Mesh (for real-time lip-sync when User 3 speaks User 1's words)
+      mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.024, 0.025), mouthMat);
+      mouthMesh.position.set(0, -0.11, 0.268);
+      headPivot.add(mouthMesh);
+
+      // Articulated Arms & Hands
+      function createArm(side) {
+        const sh = new THREE.Group();
+        sh.position.set(side * 0.43, 1.18, 0);
+        avatarGroup.add(sh);
+
+        const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.44, 14), shirtMat);
+        upper.position.set(0, -0.22, 0);
+        sh.add(upper);
+
+        const el = new THREE.Group();
+        el.position.set(0, -0.44, 0);
+        sh.add(el);
+
+        const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.42, 14), skinMat);
+        fore.position.set(0, -0.21, 0);
+        el.add(fore);
+
+        const wr = new THREE.Group();
+        wr.position.set(0, -0.42, 0);
+        el.add(wr);
+
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.04), skinMat);
+        palm.position.set(0, -0.065, 0);
+        wr.add(palm);
+
+        const fingers = [];
+        for (let f = 0; f < 4; f++) {
+          const fp = new THREE.Group();
+          fp.position.set(-0.039 + f * 0.026, -0.13, 0);
+          wr.add(fp);
+
+          const fm = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.09, 8), skinMat);
+          fm.position.set(0, -0.045, 0);
+          fp.add(fm);
+          fingers.push(fp);
+        }
+
+        const thumbP = new THREE.Group();
+        thumbP.position.set(-side * 0.06, -0.06, 0.02);
+        thumbP.rotation.z = -side * 0.55;
+        wr.add(thumbP);
+        const thumbM = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.075, 8), skinMat);
+        thumbM.position.set(0, -0.035, 0);
+        thumbP.add(thumbM);
+
+        return { sh, el, wr, fingers };
+      }
+
+      const rightArm = createArm(-1);
+      rShoulder = rightArm.sh; rElbow = rightArm.el; rWrist = rightArm.wr; rFingers = rightArm.fingers;
+
+      const leftArm = createArm(1);
+      lShoulder = leftArm.sh; lElbow = leftArm.el; lWrist = leftArm.wr; lFingers = leftArm.fingers;
+
+      // Drag to rotate 3D avatar
+      let dragging = false, lastX = 0;
+      renderer.domElement.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        avatarGroup.rotation.y += (e.clientX - lastX) * 0.012;
+        lastX = e.clientX;
+      });
+      window.addEventListener('mouseup', () => { dragging = false; });
+
+      renderer.domElement.addEventListener('touchstart', (e) => {
+        if (e.touches.length) { dragging = true; lastX = e.touches[0].clientX; }
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (dragging && e.touches.length) {
+          avatarGroup.rotation.y += (e.touches[0].clientX - lastX) * 0.012;
+          lastX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { dragging = false; });
+
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const nw = cloneViewport.clientWidth || 420;
+        const nh = cloneViewport.clientHeight || 315;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
+
+      window._cloneRig = {
+        headMesh, skinMat, shirtMat, hairMat, defaultFaceFeatures, hasCustomFace: false,
+      };
+    }
+
+    function animateCloneLoop() {
+      requestAnimationFrame(animateCloneLoop);
+      if (!renderer || !scene || !camera) return;
+
+      const now = performance.now();
+
+      // 1. Handle sequential ASL signing queue (when User 2 talks to User 1)
+      if (!activeSignWord && signingQueue.length > 0) {
+        activeSignWord = signingQueue.shift();
+        activeSignStart = now;
+        cloneActionBanner.textContent = `SIGNING TO USER 1: "${activeSignWord}"`;
+      }
+
+      if (activeSignWord) {
+        const progress = Math.min(1, (now - activeSignStart) / SIGN_WORD_DURATION_MS);
+        const pose = computeSignPose(activeSignWord, progress);
+        Object.assign(jointTargets, pose);
+
+        if (progress >= 1) {
+          activeSignWord = null;
+          if (signingQueue.length === 0) {
+            cloneModeBadge.textContent = 'AI Twin Ready';
+            cloneActionBanner.textContent = 'FINISHED SIGNING • READY';
+            cloneActionBanner.className = 'px-4 py-1.5 rounded-full bg-indigo-600/95 backdrop-blur-md border border-indigo-300/40 text-white text-xs font-extrabold tracking-wide shadow-xl text-center';
+            Object.assign(jointTargets, {
+              rShX: 0.22, rShZ: -0.22, rElX: -0.5, rWrZ: 0, rCurl: 0.35,
+              lShX: 0.22, lShZ: 0.22, lElX: -0.5, lWrZ: 0, lCurl: 0.35,
+              headX: 0, headY: 0,
+            });
+          }
+        }
+      } else {
+        // Gentle idle breathing
+        const sway = Math.sin(now * 0.0025) * 0.025;
+        jointTargets.rShZ = -0.22 - sway;
+        jointTargets.lShZ = 0.22 + sway;
+      }
+
+      // 2. Handle real-time lip-sync mouth movement when User 3 speaks User 1's words
+      if (isCloneSpeaking) {
+        const jawWave = Math.abs(Math.sin(now * 0.022)) * 2.4 + 0.7;
+        mouthMesh.scale.y = jawWave;
+        jointTargets.headX = Math.sin(now * 0.006) * 0.05;
+      } else {
+        mouthMesh.scale.y += (1.0 - mouthMesh.scale.y) * 0.2;
+      }
+
+      // 3. Smoothly interpolate all 3D joints
+      const lerp = (a, b, k = 0.15) => a + (b - a) * k;
+
+      rShoulder.rotation.x = lerp(rShoulder.rotation.x, jointTargets.rShX);
+      rShoulder.rotation.z = lerp(rShoulder.rotation.z, jointTargets.rShZ);
+      rElbow.rotation.x = lerp(rElbow.rotation.x, jointTargets.rElX);
+      rWrist.rotation.z = lerp(rWrist.rotation.z, jointTargets.rWrZ);
+
+      lShoulder.rotation.x = lerp(lShoulder.rotation.x, jointTargets.lShX);
+      lShoulder.rotation.z = lerp(lShoulder.rotation.z, jointTargets.lShZ);
+      lElbow.rotation.x = lerp(lElbow.rotation.x, jointTargets.lElX);
+      lWrist.rotation.z = lerp(lWrist.rotation.z, jointTargets.lWrZ);
+
+      rFingers.forEach((f) => { f.rotation.x = lerp(f.rotation.x, -jointTargets.rCurl); });
+      lFingers.forEach((f) => { f.rotation.x = lerp(f.rotation.x, -jointTargets.lCurl); });
+
+      headPivot.rotation.x = lerp(headPivot.rotation.x, jointTargets.headX);
+      headPivot.rotation.y = lerp(headPivot.rotation.y, jointTargets.headY);
+      leftBrow.position.y = lerp(leftBrow.position.y, jointTargets.browY);
+      rightBrow.position.y = lerp(rightBrow.position.y, jointTargets.browY);
+      leftBrow.rotation.z = lerp(leftBrow.rotation.z, -jointTargets.browTilt);
+      rightBrow.rotation.z = lerp(rightBrow.rotation.z, jointTargets.browTilt);
+
+      renderer.render(scene, camera);
+    }
+
+    // Style customizers
+    document.getElementById('clone-style-hair').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!hairMesh || !beardMesh) return;
+      hairMesh.visible = val !== 'none';
+      beardMesh.visible = val === 'beard';
+      hairMesh.scale.set(1, val === 'long' ? 1.45 : 1.0, val === 'long' ? 1.25 : 1.0);
+    });
+
+    document.getElementById('clone-style-shirt').addEventListener('change', (e) => {
+      if (window._cloneRig) window._cloneRig.shirtMat.color.set(e.target.value);
+    });
+
+    // -------------------------------------------------------------------------
+    // 7. DIRECTION B: USER 2 TALKS -> USER 3 CLONE SIGNS & TYPES BACK TO USER 1
+    // -------------------------------------------------------------------------
+    const btnTalkToUser1 = document.getElementById('btn-talk-to-user1');
+    const micButtonLabel = document.getElementById('mic-button-label');
+    const micStateLabel = document.getElementById('mic-state-label');
+    const micWaveform = document.getElementById('mic-waveform');
+    const liveSpeechInterim = document.getElementById('live-speech-interim');
+    const user2TextInput = document.getElementById('user2-text-input');
+    const btnUser2Reply = document.getElementById('btn-user2-reply');
+
+    let speechRec = null;
+    let isMicActive = false;
+
+    function cloneSignForUser2(spokenText) {
+      const clean = spokenText.trim();
+      if (!clean) return;
+
+      user2TextInput.value = '';
+      lastCloneReplayAction = () => cloneSignForUser2(clean);
+
+      const glossObj = translateEnglishToGloss(clean);
+
+      // Update Center Clone UI so User 1 sees both clear text captions & ASL Gloss + 3D signing
+      cloneModeBadge.textContent = 'Signing for User 2';
+      cloneExpressionPill.textContent = glossObj.moodLabel;
+      cloneActionBanner.textContent = `SIGNING: ${glossObj.glossString}`;
+      cloneActionBanner.className = 'px-4 py-1.5 rounded-full bg-sky-600/95 backdrop-blur-md border border-sky-300/50 text-white text-xs font-extrabold tracking-wide shadow-xl text-center';
+
+      captionDirectionLabel.textContent = 'USER 2 SAID (CLONE SIGNING & TYPING TO USER 1)';
+      captionDirectionLabel.className = 'text-[10px] font-extrabold uppercase tracking-wider text-sky-400';
+      cloneMainCaption.textContent = `"${clean}"`;
+      cloneAslGloss.textContent = glossObj.glossString;
+
+      // Facial brow posture for ASL grammar
+      if (glossObj.mood === 'wh') {
+        jointTargets.browY = 0.095;
+        jointTargets.browTilt = 0.22;
+      } else if (glossObj.mood === 'yn') {
+        jointTargets.browY = 0.135;
+        jointTargets.browTilt = -0.12;
+      } else {
+        jointTargets.browY = 0.11;
+        jointTargets.browTilt = 0;
+      }
+
+      // Enqueue ASL tokens for 3D signing
+      signingQueue = [...glossObj.tokens];
+      activeSignWord = null;
+
+      // Log in shared conversation transcript
+      addLogBubble('user2', clean, `User 3 Signed ASL Gloss: ${glossObj.glossString}`);
+    }
+
+    btnUser2Reply.addEventListener('click', () => cloneSignForUser2(user2TextInput.value));
+    user2TextInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') cloneSignForUser2(user2TextInput.value);
+    });
+
+    function toggleUser2Microphone() {
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionAPI) {
+        showToast('Speech recognition unavailable in this browser — type User 2 replies below!', 5000);
+        return;
+      }
+
+      if (isMicActive && speechRec) {
+        isMicActive = false;
+        try { speechRec.stop(); } catch (e) {}
+        micButtonLabel.textContent = 'Talk to User 1';
+        btnTalkToUser1.classList.replace('bg-rose-600', 'bg-sky-600');
+        btnTalkToUser1.classList.replace('hover:bg-rose-500', 'hover:bg-sky-500');
+        micStateLabel.textContent = 'Microphone Off';
+        micWaveform.classList.add('wave-paused');
+        return;
+      }
+
+      try {
+        speechRec = new SpeechRecognitionAPI();
+        speechRec.lang = 'en-US';
+        speechRec.continuous = true;
+        speechRec.interimResults = true;
+
+        speechRec.onstart = () => {
+          isMicActive = true;
+          micButtonLabel.textContent = 'Stop Mic';
+          btnTalkToUser1.classList.replace('bg-sky-600', 'bg-rose-600');
+          btnTalkToUser1.classList.replace('hover:bg-sky-500', 'hover:bg-rose-500');
+          micStateLabel.textContent = 'Listening to User 2...';
+          micWaveform.classList.remove('wave-paused');
+          liveSpeechInterim.textContent = 'Speak now — User 3 will sign your words to User 1...';
+        };
+
+        speechRec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const phrase = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              liveSpeechInterim.textContent = `Heard: "${phrase.trim()}"`;
+              cloneSignForUser2(phrase);
+            } else {
+              interim += phrase;
+            }
+          }
+          if (interim) liveSpeechInterim.textContent = interim;
+        };
+
+        speechRec.onerror = (event) => {
+          console.warn('Mic error:', event.error);
+          if (event.error === 'not-allowed') {
+            showToast('Microphone permission denied — use the text box below to reply!', 5500);
+            isMicActive = false;
+            micButtonLabel.textContent = 'Talk to User 1';
+            btnTalkToUser1.classList.replace('bg-rose-600', 'bg-sky-600');
+            micWaveform.classList.add('wave-paused');
+            micStateLabel.textContent = 'Mic Blocked (Use Text Box)';
+          }
+        };
+
+        speechRec.onend = () => {
+          if (isMicActive) {
+            try { speechRec.start(); } catch (e) {}
+          }
+        };
+
+        speechRec.start();
+      } catch (err) {
+        console.warn('Mic init error:', err);
+        showToast('Could not start mic — type User 2 replies below.');
+      }
+    }
+
+    btnTalkToUser1.addEventListener('click', toggleUser2Microphone);
+
+    // -------------------------------------------------------------------------
+    // 8. REPLAY, DEMO CONVERSATION & BOOT SEQUENCE
+    // -------------------------------------------------------------------------
+    document.getElementById('btn-replay-clone').addEventListener('click', () => {
+      if (lastCloneReplayAction) {
+        lastCloneReplayAction();
+      } else {
+        cloneSignForUser2('Hello! How are you today?');
+      }
+    });
+
+    document.getElementById('btn-demo-flow').addEventListener('click', () => {
+      // Step 1: User 1 signs/types -> User 3 Clone speaks aloud with lip-sync to User 2
+      cloneSpeakForUser1('Hello! Nice to meet you.');
+
+      // Step 2: User 2 speaks back -> User 3 Clone translates to ASL Gloss, captions & signs to User 1
+      setTimeout(() => {
+        cloneSignForUser2('Hello! Where are you going today?');
+      }, 2800);
+    });
+
+    document.getElementById('btn-clear-log').addEventListener('click', () => {
+      sharedTranscriptLog.innerHTML = '';
+      showToast('Conversation transcript cleared.');
+    });
+
+    window.addEventListener('load', () => {
+      init3DClone();
+      animateCloneLoop();
+      setTimeout(() => {
+        cloneSignForUser2('Hello! How are you?');
+      }, 650);
+    });
+  </script>
+</body>
+</html>
