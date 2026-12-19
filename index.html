@@ -67,7 +67,7 @@ p,li{font-size:14px;line-height:1.5;color:#334155;}
 .job{font-weight:700;margin:12px 0 4px;color:var(--text);}
 @media(max-width:1100px){#portfolio,.wide-grid{grid-template-columns:1fr 1fr;}}
 @media(max-width:800px){#portfolio,.wide-grid{grid-template-columns:1fr;}.name{font-size:24px;}.hero{padding:14px 12px;}.hero-content{grid-template-columns:minmax(0,1fr) 120px;gap:10px;}.hero-avatar{width:120px;height:213px;justify-self:start;}.hero-avatar lemon-slice-widget{height:100%;min-height:0;}}
-</style>
+.fundraiser-tile{background:linear-gradient(145deg,#003b27,#075b3b 58%,#173f31);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}.fundraiser-art{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px}.fundraiser-symbol{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#c5f58c;color:#075b3b;font-size:30px}.fundraiser-art strong{font-size:clamp(17px,2vw,25px);letter-spacing:.12em}.fundraiser-art small{font-size:12px;color:#d9eee1}.fundraiser-art em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.12em;color:#173f31;background:#c5f58c;border-radius:999px;padding:6px 10px}</style>
 </head>
 <body>
 <div class="page">
@@ -133,7 +133,7 @@ p,li{font-size:14px;line-height:1.5;color:#334155;}
     </div>
     <a class="box orders-tile" href="orders.html"><span><span class="orders-icon">O</span><strong>Omni AI Hub.net Orders</strong><small>Customer orders &amp; project management</small></span></a>
     <a class="box" href="sample-website.html"><img src="holy-family-tile.jpg" alt="Sample Website"><span class="cap">Sample Website</span></a>
-    <a class="box" href="fundraiser-sample.html"><img src="holy-family-tile.jpg" alt="Fundraiser Sample Website"><span class="cap">Fundraiser Sample Website · Demo</span></a>
+    <a class="box fundraiser-tile" href="fundraiser-sample.html" aria-label="Open fundraiser sample website"><span class="fundraiser-art"><span class="fundraiser-symbol">♥</span><strong>FUNDRAISER</strong><small>Sample campaign website</small><em>DEMO PURPOSES ONLY</em></span><span class="cap">Fundraiser Sample Website · Demo</span></a>
     <a class="box" href="admin-preview.html"><img src="holy-family-tile.jpg" alt="Admin"><span class="cap">Admin</span></a>
     <section class="wide" id="contact">
       <div class="wide-grid">
@@ -306,7 +306,7 @@ document.querySelectorAll(".local-vid").forEach(function(box){
 document.getElementById("lifehub-gate").addEventListener("submit", function(e){
   e.preventDefault();
   var pin=(document.getElementById("lifehub-pin").value||"").replace(/\D/g,"");
-  if(pin==="4357"){
+  if(pin==="777"){
     sessionStorage.setItem("lifehub_ok","1");
     sessionStorage.setItem("jk_gate_ok","1");
     location.href="lifehub.html";
@@ -329,7 +329,7 @@ document.getElementById("speak4-pin").addEventListener("keydown", function(e){
 document.getElementById("speak4-gate").addEventListener("submit", function(e){
   e.preventDefault();
   var pin=(document.getElementById("speak4-pin").value||"").replace(/\D/g,"");
-  if(pin==="4357"){
+  if(pin==="777"){
     sessionStorage.setItem("speak4_ok","1");
     location.href="spk4gln.html";
   } else {
@@ -347,7 +347,7 @@ document.getElementById("speak4-gate").addEventListener("submit", function(e){
   gate.addEventListener("submit",function(e){
     e.preventDefault();
     var pin=(input.value||"").replace(/\D/g,"");
-    if(pin==="1234"){
+    if(pin==="777"){
       sessionStorage.setItem(id+"_ok","1");
       location.href=gate.action;
     }else{
@@ -368,7 +368,7 @@ document.addEventListener("keydown", function(e){
 document.getElementById("copilot-gate").addEventListener("submit", function(e){
   e.preventDefault();
   var pin=(document.getElementById("copilot-pin").value||"").replace(/\\D/g,"");
-  if(pin==="4357"){
+  if(pin==="777"){
     sessionStorage.setItem("copilot_ok","1");
     location.href="parent-copilot.html";
   } else {
