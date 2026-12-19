@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A New Beginning — Fundraiser Sample</title>
+<meta name="description" content="A sample fundraising website demonstrating a personal story, sharing, and donation information.">
+<style>
+:root{--ink:#192522;--muted:#65716b;--green:#075b3b;--lime:#c5f58c;--paper:#f7f8f4;--line:#e2e8e1}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.55}
+.demo{position:sticky;top:0;z-index:5;background:#fff1c7;color:#5b3c00;text-align:center;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.14em;border-bottom:1px solid #ead69c}
+header{background:#003b27;color:white;padding:42px 20px 64px;text-align:center}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto}
+.brand{font-weight:800;font-size:clamp(1rem,2vw,1.2rem);letter-spacing:.03em}
+h1{font-size:clamp(2.25rem,5vw,4.1rem);line-height:1.08;max-width:850px;margin:24px auto 14px;letter-spacing:-.04em}
+.lead{font-size:clamp(1.05rem,2vw,1.25rem);color:#d7e9df;max-width:720px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:28px;align-items:start;margin-top:-28px;padding-bottom:60px}
+.story,.donation{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px rgba(18,44,31,.07)}
+.story{overflow:hidden}.photo-placeholder{min-height:300px;background:linear-gradient(135deg,#d9e8df,#a7c7b4);display:grid;place-items:center;text-align:center;padding:30px;color:#254d3b}
+.photo-placeholder strong{display:block;font-size:1.2rem}.photo-placeholder span{display:block;font-size:.9rem;margin-top:5px}
+.story-copy{padding:30px clamp(22px,4vw,42px) 38px}.story-copy p{font-size:1.04rem;color:#34413a;margin:0 0 18px}.story-copy .opening{font-size:1.35rem;font-weight:800;color:var(--green)}
+.donation{padding:24px;position:sticky;top:54px}.progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.raised{font-size:1.7rem;font-weight:850}.goal{color:var(--muted)}.bar{height:10px;background:#edf1eb;border-radius:99px;overflow:hidden;margin:14px 0 8px}.bar span{display:block;width:1%;height:100%;background:#84ca54}.small{font-size:.88rem;color:var(--muted)}
+.demo-button{display:block;width:100%;border:0;border-radius:999px;background:var(--lime);color:#17452a;font-weight:850;font-size:1rem;padding:15px 18px;margin-top:22px;cursor:not-allowed}
+.share-button{display:block;width:100%;border:0;border-radius:999px;background:#174d35;color:white;font-weight:800;font-size:1rem;padding:14px 18px;margin-top:10px;cursor:pointer}
+.qr-box{margin-top:20px;border:1px dashed #aebdb1;border-radius:14px;padding:20px;text-align:center;background:#fbfcfa}
+.qr-mark{width:116px;height:116px;margin:0 auto 12px;border:8px solid #e5eee7;display:grid;place-items:center;color:#52705c;font-size:2.1rem;font-weight:900;background:repeating-linear-gradient(45deg,#f3f7f3 0 5px,#e9f0ea 5px 10px)}
+.notice{font-size:.78rem;color:#68746c;margin-top:12px;text-align:center}
+footer{text-align:center;color:#66736b;font-size:.84rem;padding:0 20px 36px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin-top:-25px}.donation{position:static;grid-row:1}.photo-placeholder{min-height:220px}}
+</style>
+</head>
+<body>
+<div class="demo">DEMO PURPOSES ONLY · 777 · NO REAL DONATIONS ARE ACCEPTED</div>
+<header><div class="wrap">
+<div class="brand">A NEW BEGINNING</div>
+<h1>Please Don’t Scroll Past.</h1>
+<p class="lead">Give me just five minutes of your time. Those five minutes could change my life.</p>
+</div></header>
+<main class="wrap">
+<section class="story">
+<div class="photo-placeholder"><div><strong>Fundraiser photo area</strong><span>Replace this demo panel with the fundraiser’s approved photo.</span></div></div>
+<div class="story-copy">
+<p class="opening">I’m currently homeless, and on January 6th, I’m facing a major knee replacement surgery.</p>
+<p>I’m trying to raise enough money to secure a safe, clean, stable place where I can recover properly after surgery.</p>
+<p>Recovering from major surgery in a crowded homeless shelter is not the environment anyone should have to face. I need a place where I can rest, heal, regain my independence, and eventually get back to work.</p>
+<p>I’ve been working since I was 15 years old. I’m not asking for a fancy home, a new car, or a luxurious lifestyle. I’m simply asking for a chance to get back on my feet.</p>
+<p>Please take five minutes to hear my story. If you can donate, share my fundraiser, or simply help spread the word, it would mean more to me than you know.</p>
+<p><strong>Five minutes of your time could change the direction of my life. Thank you, and God bless.</strong></p>
+</div>
+</section>
+<aside class="donation">
+<div class="progress-head"><div><div class="raised">$777</div><div class="goal">Demo fundraising goal</div></div><strong>1%</strong></div>
+<div class="bar"><span></span></div>
+<div class="small">Illustrative progress only — not live fundraising data.</div>
+<button class="demo-button" type="button" disabled>Donate now · Demo only</button>
+<button class="share-button" id="share" type="button">Share this sample</button>
+<div class="qr-box"><div class="qr-mark" aria-hidden="true">777</div><strong>Sample QR area</strong><div class="small">A real campaign QR code can be added after the live fundraiser is confirmed.</div></div>
+<p class="notice">This sample page is for website demonstration only. It is not connected to GoFundMe or any payment processor.</p>
+</aside>
+</main>
+<footer>Sample fundraising website · Demo purposes only</footer>
+<script>
+document.getElementById("share").addEventListener("click",async function(){
+ const data={title:document.title,text:"Fundraiser website sample — demo purposes only",url:location.href};
+ try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);this.textContent="Sample link copied";}}catch(e){}
+});
+</script>
+</body>
+</html>
