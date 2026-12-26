@@ -4,6 +4,12 @@ import { get, put } from "@vercel/blob";
 export const config = { maxDuration: 60 };
 import { randomBytes, createCipheriv, createDecipheriv, createHash } from "node:crypto";
 
+function isValidLifehubPin(req) {
+  const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
+  const expected = String(process.env.LIFEHUB_PIN || "").replace(/\D/g, "");
+  return !!expected && pin === expected;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -27,8 +33,7 @@ export default async function handler(req, res) {
     return;
   }
   if (route === "google-status") {
-    const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
-    if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
+    if (!isValidLifehubPin(req)) {
       res.status(401).json({ error: "Need LifeHub code" });
       return;
     }
@@ -38,8 +43,7 @@ export default async function handler(req, res) {
   }
 
   if (route === "apple-connect" || route === "apple-status" || route === "apple-events") {
-    const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
-    if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
+    if (!isValidLifehubPin(req)) {
       res.status(401).json({ error: "Need LifeHub code" });
       return;
     }
@@ -56,16 +60,14 @@ export default async function handler(req, res) {
     return;
   }
   if (route === "google-events") {
-    const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
-    if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
+    if (!isValidLifehubPin(req)) {
       res.status(401).json({ error: "Need LifeHub code" });
       return;
     }
     await handleGoogleEvents(req, res);
     return;
   }
-  const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
-  if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\D/g, "")) {
+  if (!isValidLifehubPin(req)) {
     res.status(401).json({ error: "Need LifeHub code" });
     return;
   }
@@ -115,8 +117,7 @@ async function handleCalendarFeed(req, res) {
 
   try {
     if (req.method === "POST") {
-      const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
-      if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\D/g, "")) {
+      if (!isValidLifehubPin(req)) {
         res.status(401).json({ error: "LifeHub code required." });
         return;
       }
@@ -211,7 +212,7 @@ async function writeBlob(pathname, payload) {
 
 
 // Must also be listed verbatim in Google Cloud Console > OAuth client > Authorized redirect URIs.
-const GOOGLE_REDIRECT_URI = "https://omniaihub.net/api/lifehub-sync?route=google-callback";
+const GOOGLE_REDIRECT_URI = "https://omniaihub.net/api/google-callback";
 
 function lifeHubEncryptionKey() {
   const key = process.env.LIFEHUB_CREDENTIAL_ENCRYPTION_KEY;
@@ -297,7 +298,8 @@ async function handleGoogleCallback(req, res) {
     res.status(302).setHeader("Location", "https://omniaihub.net/lifehub.html?calendarConnected=google");
     res.end();
   } catch (error) {
-    res.status(400).send("Google Calendar connection failed: " + (error.message || "Please try again."));
+    res.status(302).setHeader("Location", "https://omniaihub.net/lifehub.html?calendarError=" + encodeURIComponent(error.message || "Google Calendar connection failed."));
+    res.end();
   }
 }
 
@@ -329,6 +331,7 @@ async function handleGoogleEvents(req, res) {
         singleEvents: "true",
         orderBy: "startTime",
         timeMin: new Date().toISOString(),
+        timeZone: "America/New_York",
         maxResults: "250"
       });
       const response = await fetch(base + "?" + params.toString(), { headers: { Authorization: "Bearer " + token } });
@@ -356,7 +359,7 @@ async function handleGoogleEvents(req, res) {
       summary: String(body.title || "LifeHub event"),
       description: String(body.notes || ""),
       start: timed ? { dateTime: googleLocalDateTime(body.date, body.time), timeZone: "America/New_York" } : { date: body.date },
-      end: timed ? { dateTime: googleLocalDateTime(body.date, body.endTime || body.time), timeZone: "America/New_York" } : { date: body.date }
+      end: timed ? { dateTime: googleLocalDateTime(body.date, body.endTime || body.time), timeZone: "America/New_York" } : { date: nextCalendarDate(body.date) }
     };
     const updating = (req.method === "PATCH" || req.method === "PUT") && eventId;
     const response = await fetch(updating ? base + "/" + encodeURIComponent(eventId) : base, {
@@ -372,73 +375,142 @@ async function handleGoogleEvents(req, res) {
   }
 }
 
+function nextCalendarDate(dateStr) {
+  const parts = String(dateStr || "").split("-").map(Number);
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 1));
+  return dt.toISOString().slice(0, 10);
+}
+
+function nyDateTimeParts(isoValue) {
+  const instant = new Date(isoValue);
+  if (Number.isNaN(instant.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(instant);
+  const getPart = type => (parts.find(part => part.type === type) || {}).value || "";
+  return { date: getPart("year") + "-" + getPart("month") + "-" + getPart("day"), time: getPart("hour") + ":" + getPart("minute") };
+}
+
 function mapGoogleCalendarEvent(event) {
   const start = event.start || {};
   const end = event.end || {};
+  const startParts = start.dateTime ? nyDateTimeParts(start.dateTime) : null;
+  const endParts = end.dateTime ? nyDateTimeParts(end.dateTime) : null;
   const startValue = start.dateTime || start.date || "";
   const endValue = end.dateTime || end.date || "";
   return {
     id: event.id,
     googleEventId: event.id,
     title: event.summary || "(No title)",
-    date: startValue.slice(0,10),
-    time: start.dateTime ? startValue.slice(11,16) : "",
-    endTime: end.dateTime ? endValue.slice(11,16) : "",
+    date: startParts ? startParts.date : startValue.slice(0, 10),
+    time: start.dateTime ? (startParts ? startParts.time : startValue.slice(11, 16)) : "",
+    endTime: end.dateTime ? (endParts ? endParts.time : endValue.slice(11, 16)) : "",
     notes: event.description || ""
   };
 }
 
 
 function appleBasicAuth(appleId, appPassword) {
-  return "Basic " + Buffer.from(String(appleId) + ":" + String(appPassword).replace(/\s/g, "")).toString("base64");
+  const cleanId = String(appleId || "").trim();
+  const cleanPw = String(appPassword || "").replace(/[\u2010-\u2015]/g, "-").replace(/\s+/g, "");
+  return "Basic " + Buffer.from(cleanId + ":" + cleanPw, "utf8").toString("base64");
+}
+
+function isAllowedAppleUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "https:" && (parsed.hostname === "icloud.com" || parsed.hostname.endsWith(".icloud.com") || parsed.hostname.endsWith(".apple.com"));
+  } catch (e) {
+    return false;
+  }
+}
+
+async function appleCaldavFetch(url, options = {}) {
+  let currentUrl = url;
+  for (let hop = 0; hop < 5; hop++) {
+    const headers = Object.assign({ "User-Agent": "OmniAIHub-LifeHub/1.0" }, options.headers || {});
+    const response = await fetch(currentUrl, {
+      method: options.method || "GET",
+      redirect: "manual",
+      headers,
+      body: options.body
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location) return { response, url: currentUrl };
+      const nextUrl = new URL(location, currentUrl).toString();
+      if (!isAllowedAppleUrl(nextUrl)) throw new Error("Unexpected Apple CalDAV redirect host.");
+      currentUrl = nextUrl;
+      continue;
+    }
+    return { response, url: currentUrl };
+  }
+  throw new Error("Too many redirects from Apple CalDAV.");
 }
 
 function hrefFromBlock(xml, tag) {
-  const pattern = "<(?:[A-Za-z0-9_]+:)?" + String(tag) + "[^>]*>[\\s\\S]*?<(?:[A-Za-z0-9_]+:)?href[^>]*>([\\s\\S]*?)</(?:[A-Za-z0-9_]+:)?href>";
+  const pattern = "<(?:[A-Za-z0-9_-]+:)?" + String(tag) + "[^>]*>[\\s\\S]*?<(?:[A-Za-z0-9_-]+:)?href[^>]*>([\\s\\S]*?)</(?:[A-Za-z0-9_-]+:)?href>";
   const match = String(xml || "").match(new RegExp(pattern, "i"));
   return match ? match[1].trim().replace(/&amp;/g, "&") : "";
 }
 
 async function applePropfind(url, auth, depth, body) {
-  const response = await fetch(url, {
+  const { response, url: finalUrl } = await appleCaldavFetch(url, {
     method: "PROPFIND",
-    redirect: "follow",
     headers: {
       Authorization: auth,
       Depth: String(depth),
-      "Content-Type": "application/xml; charset=utf-8"
+      "Content-Type": "text/xml; charset=utf-8"
     },
     body
   });
   const text = await response.text();
-  if (!response.ok && response.status !== 207) throw new Error("Apple CalDAV authorization failed (HTTP " + response.status + "). Check the Apple ID and app-specific password.");
-  return { response, text };
+  if (response.status === 401 || response.status === 403) {
+    throw new Error("Apple CalDAV authorization failed (HTTP " + response.status + "). Check your full Apple ID email and app-specific password from account.apple.com.");
+  }
+  if (!response.ok && response.status !== 207) {
+    throw new Error("Apple CalDAV request failed (HTTP " + response.status + ").");
+  }
+  return { response, url: finalUrl, text };
 }
 
 async function discoverAppleCalendar(appleId, appPassword) {
   const auth = appleBasicAuth(appleId, appPassword);
-  const principalRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>';
+  const principalRequest = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>';
   const principal = await applePropfind("https://caldav.icloud.com/", auth, 0, principalRequest);
   const principalHref = hrefFromBlock(principal.text, "current-user-principal");
   if (!principalHref) throw new Error("Apple did not return a CalDAV principal.");
-  const principalUrl = new URL(principalHref, principal.response.url || "https://caldav.icloud.com/").toString();
-  const homeRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-home-set/></d:prop></d:propfind>';
+  const principalUrl = new URL(principalHref, principal.url || "https://caldav.icloud.com/").toString();
+  const homeRequest = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-home-set/></d:prop></d:propfind>';
   const home = await applePropfind(principalUrl, auth, 0, homeRequest);
   const homeHref = hrefFromBlock(home.text, "calendar-home-set");
   if (!homeHref) throw new Error("Apple did not return a calendar home.");
-  const homeUrl = new URL(homeHref, home.response.url || principalUrl).toString();
-  const listRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/></d:prop></d:propfind>';
+  const homeUrl = new URL(homeHref, home.url || principalUrl).toString();
+  const listRequest = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/><c:supported-calendar-component-set/></d:prop></d:propfind>';
   const listing = await applePropfind(homeUrl, auth, 1, listRequest);
-  const responses = listing.text.match(/<(?:(?:[A-Za-z0-9_]+):)?response[\s\S]*?<\/(?:(?:[A-Za-z0-9_]+):)?response>/gi) || [];
-  let calendarUrl = "";
+  const responses = listing.text.match(/<(?:(?:[A-Za-z0-9_-]+):)?response[\s\S]*?<\/(?:(?:[A-Za-z0-9_-]+):)?response>/gi) || [];
+  const candidates = [];
   for (const item of responses) {
-    if (!/<(?:(?:[A-Za-z0-9_]+):)?calendar(?:\s|\/|>)/i.test(item)) continue;
-    if (/<(?:(?:[A-Za-z0-9_]+):)?read-only(?:\s|\/|>)/i.test(item)) continue;
-    const href = item.match(/<(?:[A-Za-z0-9_]+:)?href[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?href>/i);
-    if (href) { calendarUrl = new URL(href[1].trim().replace(/&amp;/g, "&"), listing.response.url || homeUrl).toString(); break; }
+    if (!/<(?:(?:[A-Za-z0-9_-]+):)?calendar(?:\s|\/|>)/i.test(item)) continue;
+    if (/<(?:(?:[A-Za-z0-9_-]+):)?(?:schedule-inbox|schedule-outbox|subscribed|notification)(?:\s|\/|>)/i.test(item)) continue;
+    if (/<(?:(?:[A-Za-z0-9_-]+):)?read-only(?:\s|\/|>)/i.test(item)) continue;
+    if (/supported-calendar-component-set/i.test(item) && !/name=["']VEVENT["']/i.test(item)) continue;
+    const href = item.match(/<(?:[A-Za-z0-9_-]+:)?href[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?href>/i);
+    if (!href) continue;
+    const nameMatch = item.match(/<(?:[A-Za-z0-9_-]+:)?displayname[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?displayname>/i);
+    const displayName = nameMatch ? nameMatch[1].trim() : "";
+    const resolvedUrl = new URL(href[1].trim().replace(/&amp;/g, "&"), listing.url || homeUrl).toString();
+    candidates.push({ url: resolvedUrl, displayName });
   }
-  if (!calendarUrl) throw new Error("No writable Apple Calendar was found in this iCloud account.");
-  return { auth, calendarUrl };
+  const preferred = candidates.find(c => /^(home|calendar)$/i.test(c.displayName)) || candidates[0];
+  if (!preferred) throw new Error("No writable Apple Calendar was found in this iCloud account.");
+  return { auth, calendarUrl: preferred.url };
 }
 
 async function handleAppleConnect(req, res) {
@@ -473,7 +545,7 @@ function appleEventICS(event) {
   const escape = value => String(value || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
   const date = String(event.date || "").replace(/-/g, "");
   const start = event.time ? date + "T" + String(event.time).replace(/:/g, "") + "00" : date;
-  const end = event.time ? date + "T" + String(event.endTime || event.time).replace(/:/g, "") + "00" : date;
+  const end = event.time ? date + "T" + String(event.endTime || event.time).replace(/:/g, "") + "00" : nextCalendarDate(event.date).replace(/-/g, "");
   const startLine = event.time ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + start;
   const endLine = event.time ? "DTEND:" + end : "DTEND;VALUE=DATE:" + end;
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//OmniAIHub//LifeHub//EN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")+"Z",startLine,endLine,"SUMMARY:"+escape(event.title),"DESCRIPTION:"+escape(event.notes),"END:VEVENT","END:VCALENDAR",""].join("\r\n");
@@ -485,11 +557,11 @@ async function handleAppleEvents(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     if (req.method === "GET") {
       const start = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-      const report = '<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="' + start + '" end="20301231T235959Z"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>';
-      const response = await fetch(saved.calendarUrl, { method: "REPORT", headers: { Authorization: auth, Depth: "1", "Content-Type": "application/xml; charset=utf-8" }, body: report });
+      const report = '<?xml version="1.0" encoding="utf-8"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="' + start + '" end="20301231T235959Z"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>';
+      const { response } = await appleCaldavFetch(saved.calendarUrl, { method: "REPORT", headers: { Authorization: auth, Depth: "1", "Content-Type": "text/xml; charset=utf-8" }, body: report });
       const xml = await response.text();
       if (!response.ok && response.status !== 207) throw new Error("Apple Calendar events could not be loaded (HTTP " + response.status + ").");
-      const blocks = [...xml.matchAll(/<(?:[A-Za-z0-9_]+:)?calendar-data[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?calendar-data>/gi)];
+      const blocks = [...xml.matchAll(/<(?:[A-Za-z0-9_-]+:)?calendar-data[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?calendar-data>/gi)];
       const events = blocks.flatMap(match => parseAppleCalendarICS(decodeAppleXml(match[1])));
       res.status(200).json({ events });
       return;
@@ -498,7 +570,7 @@ async function handleAppleEvents(req, res) {
       if (!body.id || !/^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ""))) throw new Error("A LifeHub event ID and valid date are required.");
       const uid = String(body.id) + "@omniaihub.net";
       const eventUrl = new URL(encodeURIComponent(String(body.id)) + ".ics", saved.calendarUrl.endsWith("/") ? saved.calendarUrl : saved.calendarUrl + "/").toString();
-      const response = await fetch(eventUrl, {
+      const { response } = await appleCaldavFetch(eventUrl, {
         method: "PUT",
         headers: { Authorization: auth, "Content-Type": "text/calendar; charset=utf-8" },
         body: appleEventICS(body).replace(/UID:[^\r\n]+/, "UID:" + uid)
@@ -510,12 +582,12 @@ async function handleAppleEvents(req, res) {
     if (req.method === "DELETE") {
       if (!body.id) throw new Error("LifeHub event ID is required for deletion.");
       const eventUrl = new URL(encodeURIComponent(String(body.id)) + ".ics", saved.calendarUrl.endsWith("/") ? saved.calendarUrl : saved.calendarUrl + "/").toString();
-      const response = await fetch(eventUrl, { method: "DELETE", headers: { Authorization: auth } });
+      const { response } = await appleCaldavFetch(eventUrl, { method: "DELETE", headers: { Authorization: auth } });
       if (!response.ok && response.status !== 404) throw new Error("Apple Calendar event deletion failed (HTTP " + response.status + ").");
       res.status(200).json({ ok: true, deleted: body.id });
       return;
     }
-    res.status(405).json({ error: "Use POST, PUT, or DELETE." });
+    res.status(405).json({ error: "Use GET, POST, PUT, or DELETE." });
   } catch (error) {
     res.status(500).json({ error: error.message || "Apple Calendar operation failed." });
   }
@@ -548,7 +620,8 @@ function appleIcsDate(value) {
 }
 
 function parseAppleCalendarICS(ics) {
-  return String(ics || "").split(/BEGIN:VEVENT/i).slice(1).map(block => {
+  const unfolded = String(ics || "").replace(/\r?\n[ \t]/g, "");
+  return unfolded.split(/BEGIN:VEVENT/i).slice(1).map(block => {
     const lines = block.split(/\r?\n/);
     const find = name => lines.find(line => new RegExp("^"+name+"(?:;[^:]*)?:","i").test(line)) || "";
     const value = line => line ? line.slice(line.indexOf(":")+1).trim() : "";
