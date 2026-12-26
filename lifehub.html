@@ -784,7 +784,8 @@ async function fetchCalendarText(primaryUrl, fallbackIcs){
   }
   throw lastErr||new Error("Calendar feed unavailable");
 }
-async async function syncGoogleCalendar(silent){
+async function syncAllConnectedCalendars(){toast("Syncing calendars...");await Promise.allSettled([syncGoogleCalendar(false),syncICloudCalendar(false)]);}
+async function syncGoogleCalendar(silent){
   try{
     const api=await fetch("/api/lifehub-sync?route=google-events",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
     if(api.ok){
