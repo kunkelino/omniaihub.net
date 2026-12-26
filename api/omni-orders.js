@@ -18,7 +18,11 @@ const SERVICES = {
   aiintegration: { name: "AI integration / automation", price: 0 },
   graphic: { name: "Promotional graphic", price: 70 },
   socialpack: { name: "Five social graphics", price: 210 },
-  videoedit: { name: "Video editing", price: 70 }
+  videoedit: { name: "Video editing", price: 70 },
+  ai15: { name: "15-second AI social ad", price: 125 },
+  ai30: { name: "30-second AI social ad", price: 175 },
+  ai45: { name: "45-second AI advertisement", price: 225 },
+  ai60: { name: "60-second AI advertisement", price: 275 }
 };
 const DATA_PATH = "omni-ai-hub/orders-v1.json";
 const paypalBase = () => (process.env.PAYPAL_ENV || "live").toLowerCase() === "sandbox"
