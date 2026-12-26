@@ -2,10 +2,23 @@ const { get, put } = require("@vercel/blob");
 const crypto = require("crypto");
 
 const SERVICES = {
-  video: { name: "Video editing", price: 0.05 },
-  promo: { name: "Promotional video", price: 129 },
-  design: { name: "Digital design", price: 49 },
-  website: { name: "Website content", price: 99 }
+  // Legacy IDs retained so older unpaid records and integrations remain readable.
+  video: { name: "Video editing (legacy)", price: 0.05 },
+  promo: { name: "Promotional video (legacy)", price: 129 },
+  design: { name: "Digital design (legacy)", price: 49 },
+  website: { name: "Website content (legacy)", price: 99 },
+  landing: { name: "One-page website", price: 450 },
+  business: { name: "Small business website", price: 1400 },
+  customsite: { name: "Custom / larger website", price: 2800 },
+  redesign: { name: "Website redesign", price: 900 },
+  ecommerce: { name: "Online store / ordering", price: 0 },
+  webedit: { name: "Website edits & fixes", price: 70 },
+  prototype: { name: "App concept / prototype", price: 1050 },
+  webapp: { name: "Interactive web app", price: 0 },
+  aiintegration: { name: "AI integration / automation", price: 0 },
+  graphic: { name: "Promotional graphic", price: 70 },
+  socialpack: { name: "Five social graphics", price: 210 },
+  videoedit: { name: "Video editing", price: 70 }
 };
 const DATA_PATH = "omni-ai-hub/orders-v1.json";
 const paypalBase = () => (process.env.PAYPAL_ENV || "live").toLowerCase() === "sandbox"
@@ -13,10 +26,10 @@ const paypalBase = () => (process.env.PAYPAL_ENV || "live").toLowerCase() === "s
 
 async function readData() {
   const blob = await get(DATA_PATH, { access: "private", useCache: false });
-  if (!blob) return { orders: [], availability: { video: true, promo: true, design: true, website: true } };
+  if (!blob) return { orders: [], availability: Object.fromEntries(Object.keys(SERVICES).map(id => [id, true])) };
   const data = JSON.parse(await new Response(blob.stream).text());
   data.orders = Array.isArray(data.orders) ? data.orders : [];
-  data.availability = { video: true, promo: true, design: true, website: true, ...(data.availability || {}) };
+  data.availability = { ...Object.fromEntries(Object.keys(SERVICES).map(id => [id, true])), ...(data.availability || {}) };
   return data;
 }
 async function writeData(data) {
@@ -61,6 +74,59 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET" && req.query?.action === "public") {
       const data = await readData();
       return json(res, 200, { services: Object.entries(SERVICES).map(([id, s]) => ({ id, ...s, available: data.availability[id] !== false })) });
+    }
+
+    if (req.method === "POST" && req.query?.action === "request") {
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+      // Quietly discard simple bot submissions caught by the hidden honeypot field.
+      if (clean(body.companyWebsite, 200)) return json(res, 200, { ok: true, orderId: "Received" });
+      const serviceId = clean(body.serviceId, 30);
+      const service = SERVICES[serviceId];
+      if (!service) return json(res, 400, { error: "Choose a valid service." });
+      const data = await readData();
+      if (data.availability[serviceId] === false) return json(res, 409, { error: "This service is temporarily unavailable. Please contact OmniAIHub." });
+      const customer = {
+        name: clean(body.name, 120),
+        email: clean(body.email, 254).toLowerCase(),
+        company: clean(body.company, 120),
+        referenceUrl: clean(body.referenceUrl, 500),
+        instructions: clean(body.instructions, 4000),
+        dueDate: clean(body.dueDate, 10)
+      };
+      if (!customer.name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer.email) || customer.instructions.length < 10) {
+        return json(res, 400, { error: "Please provide your name, a valid email address, and at least 10 characters describing the project." });
+      }
+      if (customer.referenceUrl && !/^https?:\\/\\//i.test(customer.referenceUrl)) {
+        return json(res, 400, { error: "Please enter a complete website link beginning with https:// or http://." });
+      }
+      if (customer.dueDate) {
+        const due = new Date(customer.dueDate + "T12:00:00");
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(customer.dueDate) || !Number.isFinite(due.getTime()) || due <= new Date()) {
+          return json(res, 400, { error: "Choose a future target date, or leave the date blank." });
+        }
+      }
+      const orderId = "OMNI-Q-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomBytes(3).toString("hex").toUpperCase();
+      const amount = service.price > 0 ? "Starting at $" + service.price.toFixed(2) : "Custom quote";
+      const order = {
+        id: orderId, serviceId, service: service.name, amount, currency: "USD",
+        customer, status: "Quote requested", paymentStatus: "Not due",
+        quoteRequest: true, createdAt: new Date().toISOString()
+      };
+      data.orders.unshift(order);
+      await writeData(data);
+      const escapeHtml = value => String(value || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      const details = "<p>New OmniAIHub quote request <strong>" + orderId + "</strong></p>" +
+        "<p>" + escapeHtml(customer.name) + " · " + escapeHtml(customer.email) + "</p>" +
+        "<p>" + escapeHtml(customer.company) + " · " + escapeHtml(service.name) + " · " + escapeHtml(amount) + "</p>" +
+        "<p>Target date: " + escapeHtml(customer.dueDate || "Not specified") + "</p>" +
+        "<p>Website: " + escapeHtml(customer.referenceUrl || "Not provided") + "</p>" +
+        "<p>Project details:<br>" + escapeHtml(customer.instructions).replace(/\\n/g, "<br>") + "</p>";
+      await Promise.all([
+        sendEmail(process.env.OMNI_ORDER_EMAIL || "Jonathan@OmniAIHub.net", "New OmniAIHub quote request " + orderId, details),
+        sendEmail(customer.email, "We received your OmniAIHub quote request " + orderId,
+          "<p>Thank you, " + escapeHtml(customer.name) + ". Your request for <strong>" + escapeHtml(service.name) + "</strong> has been received.</p><p>Reference: <strong>" + orderId + "</strong></p><p>Jonathan will review the project and follow up with a written scope, exact price, and proposed timeline. No work or payment is due until the scope is approved.</p>")
+      ]);
+      return json(res, 200, { ok: true, orderId, status: "Quote requested" });
     }
 
     if (req.method === "POST" && req.query?.action === "create") {
@@ -152,7 +218,7 @@ module.exports = async function handler(req, res) {
       } else if (body.orderId && body.status) {
         const order = data.orders.find(o => o.id === body.orderId);
         if (!order) return json(res, 404, { error: "Order not found." });
-        if (!["New order", "In progress", "Waiting for customer", "Completed", "Cancelled"].includes(body.status)) return json(res, 400, { error: "Invalid order status." });
+        if (!["Quote requested", "Contacted", "Quote sent", "Awaiting deposit", "New order", "In progress", "Waiting for customer", "Completed", "Declined", "Cancelled"].includes(body.status)) return json(res, 400, { error: "Invalid order status." });
         order.status = body.status;
         order.updatedAt = new Date().toISOString();
       } else return json(res, 400, { error: "Unsupported admin update." });
