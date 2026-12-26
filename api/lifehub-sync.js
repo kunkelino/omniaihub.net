@@ -1,3 +1,5 @@
+import { get, put } from "@vercel/blob";
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -19,24 +21,18 @@ export default async function handler(req, res) {
     return;
   }
 
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) {
-    res.status(501).json({ error: "Cloud notebook is not connected yet" });
-    return;
-  }
-
   const pathname = "lifehub-sync.json";
 
   try {
     if (req.method === "GET") {
-      const data = await readBlob(token, pathname);
+      const data = await readBlob(pathname);
       res.status(200).json(data || { empty: true, updatedAt: 0 });
       return;
     }
 
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-      const existing = await readBlob(token, pathname);
+      const existing = await readBlob(pathname);
       const incomingAt = Number(body.updatedAt) || Date.now();
       const existingAt = Number(existing && existing.updatedAt) || 0;
       if (existing && existingAt > incomingAt) {
@@ -50,7 +46,7 @@ export default async function handler(req, res) {
         notes: Array.isArray(body.notes) ? body.notes : [],
         updatedAt: incomingAt
       };
-      await writeBlob(token, pathname, payload);
+      await writeBlob(pathname, payload);
       res.status(200).json({ ok: true, updatedAt: payload.updatedAt });
       return;
     }
@@ -62,9 +58,8 @@ export default async function handler(req, res) {
 }
 
 async function handleCalendarFeed(req, res) {
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
   const feedToken = process.env.LIFEHUB_CALENDAR_FEED_TOKEN;
-  if (!blobToken || !feedToken) {
+  if (!feedToken || !process.env.BLOB_READ_WRITE_TOKEN) {
     res.status(503).json({ error: "Calendar feed storage is not configured." });
     return;
   }
@@ -78,7 +73,7 @@ async function handleCalendarFeed(req, res) {
       }
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
       const events = Array.isArray(body.events) ? body.events : [];
-      await writeBlob(blobToken, "lifehub-calendar-events.json", { events, updatedAt: Date.now() });
+      await writeBlob("lifehub-calendar-events.json", { events, updatedAt: Date.now() });
       res.status(200).json({
         ok: true,
         count: events.length,
@@ -93,7 +88,7 @@ async function handleCalendarFeed(req, res) {
         res.status(401).send("Unauthorized");
         return;
       }
-      const data = await readBlob(blobToken, "lifehub-calendar-events.json");
+      const data = await readBlob("lifehub-calendar-events.json");
       const events = data && Array.isArray(data.events) ? data.events : [];
       res.setHeader("Content-Type", "text/calendar; charset=utf-8");
       res.setHeader("Content-Disposition", 'inline; filename="lifehub.ics"');
@@ -145,45 +140,22 @@ function toICS(events) {
   return lines.join("\r\n") + "\r\n";
 }
 
-async function readBlob(token, pathname) {
-  const listed = await fetch("https://vercel.com/api/blob?" + new URLSearchParams({ prefix: pathname, limit: "5" }), {
-    headers: {
-      Authorization: "Bearer " + token,
-      "x-api-version": "12"
-    }
-  });
-  if (!listed.ok) {
-    if (listed.status === 404) return null;
-    throw new Error("list " + listed.status + " " + (await listed.text()).slice(0, 160));
+async function readBlob(pathname) {
+  try {
+    const result = await get(pathname, { access: "private" });
+    if (!result) return null;
+    const response = new Response(result.stream);
+    return await response.json();
+  } catch (error) {
+    if (error && (error.name === "BlobNotFoundError" || error.status === 404)) return null;
+    throw error;
   }
-  const info = await listed.json();
-  const blobs = info.blobs || info.files || [];
-  const hit = blobs.find(function (b) { return (b.pathname || "") === pathname; }) || blobs[0];
-  if (!hit || !hit.url) return null;
-  const got = await fetch(hit.url, {
-    headers: { Authorization: "Bearer " + token, "x-api-version": "12" },
-    cache: "no-store"
-  });
-  if (got.status === 404) return null;
-  if (!got.ok) throw new Error("read " + got.status);
-  return await got.json();
 }
 
-async function writeBlob(token, pathname, payload) {
-  const r = await fetch("https://vercel.com/api/blob/?" + new URLSearchParams({ pathname: pathname }), {
-    method: "PUT",
-    headers: {
-      Authorization: "Bearer " + token,
-      "x-api-version": "12",
-      "x-content-type": "application/json",
-      "x-allow-overwrite": "true",
-      "x-vercel-blob-access": "private"
-    },
-    body: JSON.stringify(payload)
+async function writeBlob(pathname, payload) {
+  return await put(pathname, JSON.stringify(payload), {
+    access: "private",
+    allowOverwrite: true,
+    contentType: "application/json"
   });
-  if (!r.ok) {
-    const text = await r.text();
-    throw new Error("write " + r.status + " " + text.slice(0, 220));
-  }
-  return r.json().catch(function () { return {}; });
 }
