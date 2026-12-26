@@ -320,7 +320,9 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>📅 Connected Calendars</h2>\n    <button class="primary" onclick="copyLifeHubCalendarLink()">📤 Copy LifeHub subscription link</button>\n    <p style="margin:8px 0;color:#6b7280;font-size:13px">This publishes your LifeHub events for Google Calendar and Apple Calendar to subscribe to. New or deleted LifeHub events update this feed automatically.</p>
     <button class="primary" onclick="syncAllConnectedCalendars()">🔄 Sync All</button>
+    <button class="action-google" onclick="connectGoogleCalendar()">🔐 Connect Google Calendar</button>
     <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
+    <div id="googleOAuthStatus" style="margin:8px 0;color:#6b7280;font-size:13px"></div>
     <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple</button>
     <p style="margin:12px 0 6px;color:#6b7280;font-size:13px">Paste the secret iCal / ICS link from Google Calendar settings and from iCloud.com calendar sharing, tap Save calendar links, then Sync. webcal links are fine.</p>
     <input id="googleIcsUrl" placeholder="Google Calendar secret iCal URL" style="margin-bottom:8px">
@@ -817,6 +819,25 @@ async function syncICloudCalendar(silent){
     if(!silent)toast("Apple sync failed. Need the Home calendar ICS link.");
   }
 }
+async function connectGoogleCalendar(){
+  window.location.href="/api/lifehub-sync?route=google-auth";
+}
+async function checkGoogleConnection(){
+  try{
+    const response=await fetch("/api/lifehub-sync?route=google-status",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
+    const data=await response.json();
+    const el=document.getElementById("googleOAuthStatus");
+    if(el) el.textContent=response.ok?(data.connected?"Google connected"+(data.email?" as "+data.email:"")+".":"Google not connected yet."):"Google connection status unavailable.";
+    const params=new URLSearchParams(window.location.search);
+    if(params.get("calendarConnected")==="google"){
+      toast("Google Calendar connected.");
+      window.history.replaceState({},document.title,window.location.pathname);
+    }
+  }catch(error){
+    const el=document.getElementById("googleOAuthStatus");
+    if(el) el.textContent="Google connection status unavailable.";
+  }
+}
 async function syncAllConnectedCalendars(){toast("Syncing...");await Promise.allSettled([syncGoogleCalendar(false),syncICloudCalendar(false)]);}
 async function publishLifeHubCalendar(showMessage){
   try{
@@ -1302,6 +1323,7 @@ function renderHome(){renderHomeTasks();renderHomeBuy();renderMiniCalendar();ren
 function renderAll(){renderHome();renderTasks();renderBuy();renderEvents();renderNotes();}
 initializeTodayData();
 loadCalendarFeedInputs();
+checkGoogleConnection();
 renderAll();
 loadSavedHomeMedia();
 syncGoogleCalendar(true);
