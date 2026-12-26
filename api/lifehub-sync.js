@@ -327,10 +327,11 @@ async function handleGoogleEvents(req, res) {
     const token = await googleAccessToken();
     const base = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
     if (req.method === "GET") {
+      const nyToday = nyDateTimeParts(new Date().toISOString()).date;
       const params = new URLSearchParams({
         singleEvents: "true",
         orderBy: "startTime",
-        timeMin: new Date().toISOString(),
+        timeMin: googleLocalDateTime(nyToday, "00:00"),
         timeZone: "America/New_York",
         maxResults: "250"
       });
@@ -499,18 +500,21 @@ async function discoverAppleCalendar(appleId, appPassword) {
   for (const item of responses) {
     if (!/<(?:(?:[A-Za-z0-9_-]+):)?calendar(?:\s|\/|>)/i.test(item)) continue;
     if (/<(?:(?:[A-Za-z0-9_-]+):)?(?:schedule-inbox|schedule-outbox|subscribed|notification)(?:\s|\/|>)/i.test(item)) continue;
-    if (/<(?:(?:[A-Za-z0-9_-]+):)?read-only(?:\s|\/|>)/i.test(item)) continue;
     if (/supported-calendar-component-set/i.test(item) && !/name=["']VEVENT["']/i.test(item)) continue;
     const href = item.match(/<(?:[A-Za-z0-9_-]+:)?href[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?href>/i);
     if (!href) continue;
     const nameMatch = item.match(/<(?:[A-Za-z0-9_-]+:)?displayname[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?displayname>/i);
     const displayName = nameMatch ? nameMatch[1].trim() : "";
+    const readOnly = /<(?:(?:[A-Za-z0-9_-]+):)?read-only(?:\s|\/|>)/i.test(item);
     const resolvedUrl = new URL(href[1].trim().replace(/&amp;/g, "&"), listing.url || homeUrl).toString();
-    candidates.push({ url: resolvedUrl, displayName });
+    candidates.push({ url: resolvedUrl, displayName, readOnly });
   }
-  const preferred = candidates.find(c => /^(home|calendar)$/i.test(c.displayName)) || candidates[0];
+  const writable = candidates.filter(c => !c.readOnly);
+  const preferred = writable.find(c => /^home$/i.test(c.displayName))
+    || writable.find(c => /^calendar$/i.test(c.displayName))
+    || writable[0];
   if (!preferred) throw new Error("No writable Apple Calendar was found in this iCloud account.");
-  return { auth, calendarUrl: preferred.url };
+  return { auth, calendarUrl: preferred.url, calendarUrls: candidates.map(c => c.url) };
 }
 
 async function handleAppleConnect(req, res) {
@@ -526,6 +530,7 @@ async function handleAppleConnect(req, res) {
       appleId,
       appPassword: encryptCalendarSecret(appPassword),
       calendarUrl: found.calendarUrl,
+      calendarUrls: found.calendarUrls,
       connectedAt: Date.now()
     });
     res.status(200).json({ ok: true, connected: true, appleId });
@@ -537,7 +542,8 @@ async function handleAppleConnect(req, res) {
 async function appleCalendarCredentials() {
   const saved = await readBlob("lifehub-apple-caldav.json");
   if (!saved || !saved.appPassword || !saved.calendarUrl) throw new Error("Apple Calendar is not connected yet.");
-  return { saved, auth: appleBasicAuth(saved.appleId, decryptCalendarSecret(saved.appPassword)) };
+  const appPassword = decryptCalendarSecret(saved.appPassword);
+  return { saved, appPassword, auth: appleBasicAuth(saved.appleId, appPassword) };
 }
 
 function appleEventICS(event) {
@@ -553,16 +559,37 @@ function appleEventICS(event) {
 
 async function handleAppleEvents(req, res) {
   try {
-    const { saved, auth } = await appleCalendarCredentials();
+    let { saved, appPassword, auth } = await appleCalendarCredentials();
+    if (!Array.isArray(saved.calendarUrls) || !saved.calendarUrls.length) {
+      const found = await discoverAppleCalendar(saved.appleId, appPassword);
+      saved = Object.assign({}, saved, { calendarUrl: found.calendarUrl, calendarUrls: found.calendarUrls });
+      await writeBlob("lifehub-apple-caldav.json", saved);
+    }
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     if (req.method === "GET") {
-      const start = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      const nyToday = nyDateTimeParts(new Date().toISOString()).date;
+      const start = nyToday.replace(/-/g, "") + "T000000Z";
       const report = '<?xml version="1.0" encoding="utf-8"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="' + start + '" end="20301231T235959Z"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>';
-      const { response } = await appleCaldavFetch(saved.calendarUrl, { method: "REPORT", headers: { Authorization: auth, Depth: "1", "Content-Type": "text/xml; charset=utf-8" }, body: report });
-      const xml = await response.text();
-      if (!response.ok && response.status !== 207) throw new Error("Apple Calendar events could not be loaded (HTTP " + response.status + ").");
-      const blocks = [...xml.matchAll(/<(?:[A-Za-z0-9_-]+:)?calendar-data[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?calendar-data>/gi)];
-      const events = blocks.flatMap(match => parseAppleCalendarICS(decodeAppleXml(match[1])));
+      const targets = (saved.calendarUrls && saved.calendarUrls.length) ? saved.calendarUrls : [saved.calendarUrl];
+      const settled = await Promise.allSettled(targets.map(async calUrl => {
+        const { response } = await appleCaldavFetch(calUrl, { method: "REPORT", headers: { Authorization: auth, Depth: "1", "Content-Type": "text/xml; charset=utf-8" }, body: report });
+        const xml = await response.text();
+        if (!response.ok && response.status !== 207) throw new Error("Apple Calendar events could not be loaded (HTTP " + response.status + ").");
+        const blocks = [...xml.matchAll(/<(?:[A-Za-z0-9_-]+:)?calendar-data[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_-]+:)?calendar-data>/gi)];
+        return blocks.flatMap(match => parseAppleCalendarICS(decodeAppleXml(match[1])));
+      }));
+      const fulfilled = settled.filter(r => r.status === "fulfilled");
+      if (!fulfilled.length) throw settled[0].reason;
+      const seen = new Set();
+      const events = [];
+      for (const resItem of fulfilled) {
+        for (const ev of resItem.value) {
+          const key = String(ev.appleEventId || ev.id || "");
+          if (key && seen.has(key)) continue;
+          if (key) seen.add(key);
+          events.push(ev);
+        }
+      }
       res.status(200).json({ events });
       return;
     }
