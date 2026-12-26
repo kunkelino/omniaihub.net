@@ -77,7 +77,13 @@
 </aside>
 </div>
 </form>
-<footer class="footer">OMNIAIHUB.NET · Independent digital services by Jonathan Kunkel<br><a class="admin-link" href="/orders.html?view=admin">Order management</a></footer>
+<section id="adminArea" class="panel hidden" style="margin-top:36px">
+<h3>Private order management</h3>
+<p class="hint">Sign in with the administrator password configured for OmniAIHub.</p>
+<form id="adminLoginForm"><div class="field"><label for="adminPassword">Administrator password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Sign in</button><div id="adminStatus" class="status"></div></form>
+<div id="adminOrders" class="hidden"></div>
+</section>
+<footer class="footer">OMNIAIHUB.NET · Independent digital services by Jonathan Kunkel<br><a class="admin-link" href="/orders.html?view=admin">Private order management</a></footer>
 </div>
 <script>
 (() => {
