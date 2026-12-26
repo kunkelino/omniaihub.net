@@ -1,4 +1,5 @@
 import { get, put } from "@vercel/blob";
+import { randomBytes, createCipheriv, createDecipheriv, createHash } from "node:crypto";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -12,6 +13,24 @@ export default async function handler(req, res) {
   const route = String((req.query && req.query.route) || new URL(req.url, "https://omniaihub.net").searchParams.get("route") || "");
   if (route === "calendar") {
     await handleCalendarFeed(req, res);
+    return;
+  }
+  if (route === "google-auth") {
+    await handleGoogleAuth(req, res);
+    return;
+  }
+  if (route === "google-callback") {
+    await handleGoogleCallback(req, res);
+    return;
+  }
+  if (route === "google-status") {
+    const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
+    if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
+      res.status(401).json({ error: "Need LifeHub code" });
+      return;
+    }
+    const saved = await readBlob("lifehub-google-token.json");
+    res.status(200).json({ connected: !!(saved && saved.refreshToken), email: saved && saved.email || null });
     return;
   }
 
@@ -158,4 +177,95 @@ async function writeBlob(pathname, payload) {
     allowOverwrite: true,
     contentType: "application/json"
   });
+}
+
+
+const GOOGLE_REDIRECT_URI = "https://omniaihub.net/api/lifehub-sync?route=google-callback";
+
+function lifeHubEncryptionKey() {
+  const key = process.env.LIFEHUB_CREDENTIAL_ENCRYPTION_KEY;
+  if (!key) throw new Error("LifeHub credential encryption is not configured.");
+  return createHash("sha256").update(key).digest();
+}
+
+function encryptCalendarSecret(value) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", lifeHubEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(String(value), "utf8"), cipher.final()]);
+  return { version: 1, iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url"), data: encrypted.toString("base64url") };
+}
+
+function decryptCalendarSecret(value) {
+  if (!value || value.version !== 1) throw new Error("Saved calendar credentials are invalid.");
+  const decipher = createDecipheriv("aes-256-gcm", lifeHubEncryptionKey(), Buffer.from(value.iv, "base64url"));
+  decipher.setAuthTag(Buffer.from(value.tag, "base64url"));
+  return Buffer.concat([decipher.update(Buffer.from(value.data, "base64url")), decipher.final()]).toString("utf8");
+}
+
+async function handleGoogleAuth(req, res) {
+  if (req.method !== "GET") { res.status(405).json({ error: "Use GET." }); return; }
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId || !process.env.GOOGLE_CLIENT_SECRET) throw new Error("Google OAuth settings are missing.");
+    const state = randomBytes(32).toString("base64url");
+    await writeBlob("lifehub-google-oauth-state.json", { state, expiresAt: Date.now() + 600000 });
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: GOOGLE_REDIRECT_URI,
+      response_type: "code",
+      scope: "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email",
+      access_type: "offline",
+      prompt: "consent",
+      state
+    });
+    res.status(302).setHeader("Location", "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString());
+    res.end();
+  } catch (error) {
+    res.status(500).json({ error: error.message || "Could not start Google authorization." });
+  }
+}
+
+async function handleGoogleCallback(req, res) {
+  if (req.method !== "GET") { res.status(405).send("Use GET."); return; }
+  try {
+    const url = new URL(req.url, "https://omniaihub.net");
+    const code = String((req.query && req.query.code) || url.searchParams.get("code") || "");
+    const state = String((req.query && req.query.state) || url.searchParams.get("state") || "");
+    const oauthError = String((req.query && req.query.error) || url.searchParams.get("error") || "");
+    if (oauthError) throw new Error("Google authorization was declined: " + oauthError);
+    const savedState = await readBlob("lifehub-google-oauth-state.json");
+    if (!state || !savedState || savedState.state !== state || savedState.expiresAt < Date.now()) {
+      throw new Error("Google authorization expired. Please connect again.");
+    }
+    await writeBlob("lifehub-google-oauth-state.json", { state: "", expiresAt: 0 });
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: GOOGLE_REDIRECT_URI,
+        grant_type: "authorization_code"
+      })
+    });
+    const tokens = await tokenResponse.json();
+    if (!tokenResponse.ok) throw new Error(tokens.error_description || tokens.error || "Google token exchange failed.");
+    const previous = await readBlob("lifehub-google-token.json");
+    const refreshToken = tokens.refresh_token || (previous && previous.refreshToken ? decryptCalendarSecret(previous.refreshToken) : "");
+    if (!refreshToken) throw new Error("Google did not issue a refresh token. Revoke the existing LifeHub grant and connect again.");
+    const profileResponse = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+      headers: { Authorization: "Bearer " + tokens.access_token }
+    });
+    const profile = profileResponse.ok ? await profileResponse.json() : {};
+    await writeBlob("lifehub-google-token.json", {
+      refreshToken: encryptCalendarSecret(refreshToken),
+      email: profile.email || previous && previous.email || null,
+      connectedAt: Date.now()
+    });
+    res.status(302).setHeader("Location", "https://omniaihub.net/api/lifehub.html?calendarConnected=google");
+    res.end();
+  } catch (error) {
+    res.status(400).send("Google Calendar connection failed: " + (error.message || "Please try again."));
+  }
 }
