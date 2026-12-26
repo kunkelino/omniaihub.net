@@ -478,7 +478,7 @@ async function handleAppleEvents(req, res) {
     const { saved, auth } = await appleCalendarCredentials();
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     if (req.method === "POST" || req.method === "PUT") {
-      if (!body.id || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.date || ""))) throw new Error("A LifeHub event ID and valid date are required.");
+      if (!body.id || !/^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ""))) throw new Error("A LifeHub event ID and valid date are required.");
       const uid = String(body.id) + "@omniaihub.net";
       const eventUrl = new URL(encodeURIComponent(String(body.id)) + ".ics", saved.calendarUrl.endsWith("/") ? saved.calendarUrl : saved.calendarUrl + "/").toString();
       const response = await fetch(eventUrl, {
