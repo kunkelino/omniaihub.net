@@ -816,10 +816,21 @@ async function syncGoogleCalendar(silent){
 }
 async function syncICloudCalendar(silent){
   try{
+    const api=await fetch("/api/lifehub-sync?route=apple-events",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
+    if(api.ok){
+      const data=await api.json();
+      icloudEvents=sortEvents((data.events||[]).filter(i=>dismissedIcloudIds.indexOf(String(i.id))===-1));
+      saveAll();renderAll();
+      const today=getTodayString();
+      const todayN=icloudEvents.filter(function(e){return e.date===today;}).length;
+      setCalStatus("icloudCalendarStatus","Apple CalDAV connected: "+icloudEvents.length+" upcoming, "+todayN+" today.");
+      if(!silent)toast("Apple Calendar synced.");
+      return;
+    }
     const urls=splitIcsUrls(localStorage.getItem(KEY.appleIcs)||"", localStorage.getItem(KEY.appleIcsHome)||"");
     if(!urls.length){
-      setCalStatus("icloudCalendarStatus","Add the iCloud Home calendar ICS link (pink Home) then Save and Sync.");
-      if(!silent) toast("Apple sync needs the Home calendar ICS link.");
+      setCalStatus("icloudCalendarStatus","Connect Apple Calendar with an app-specific password for two-way sync.");
+      if(!silent)toast("Connect Apple Calendar to enable two-way sync.");
       return;
     }
     const text=await fetchManyCalendars(urls, BACKEND_WORKER_URL?BACKEND_WORKER_URL+"/api/icloud-feed":"");
@@ -827,11 +838,11 @@ async function syncICloudCalendar(silent){
     saveAll();renderAll();
     const today=getTodayString();
     const todayN=icloudEvents.filter(function(e){return e.date===today;}).length;
-    setCalStatus("icloudCalendarStatus","Apple: "+icloudEvents.length+" upcoming, "+todayN+" today.");
-    if(!silent)toast("Apple Calendar synced: "+todayN+" today / "+icloudEvents.length+" upcoming.");
+    setCalStatus("icloudCalendarStatus","Apple ICS (read-only): "+icloudEvents.length+" upcoming, "+todayN+" today.");
+    if(!silent)toast("Apple read-only feed synced.");
   }catch(e){
-    setCalStatus("icloudCalendarStatus","Apple sync failed. On iCloud.com open the pink Home calendar → Share Calendar → copy the ICS link.");
-    if(!silent)toast("Apple sync failed. Need the Home calendar ICS link.");
+    setCalStatus("icloudCalendarStatus","Apple sync failed. Check the Apple Calendar connection.");
+    if(!silent)toast("Apple Calendar sync failed.");
   }
 }
 async function connectAppleCalendar(button){
@@ -902,16 +913,39 @@ async function copyLifeHubCalendarLink(){
     toast("LifeHub calendar link copied. Add it as a subscribed calendar in Google and Apple.");
   }catch(error){toast("Could not create the calendar link. "+(error.message||""));}
 }
-async function pushLifeHubEventToGoogle(event){
+async function pushLifeHubEventToGoogle(item){
   try{
-    const response=await fetch("/api/lifehub-sync?route=google-events",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(event)});
+    const method=item.googleEventId?"PATCH":"POST";
+    const response=await fetch("/api/lifehub-sync?route=google-events",{method,headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(item)});
     if(!response.ok)return;
     const data=await response.json();
-    const saved=events.find(x=>x.id===event.id);
+    const saved=events.find(x=>x.id===item.id);
     if(saved&&data.event){saved.googleEventId=data.event.googleEventId;saveAll();}
   }catch(error){}
 }
-function saveEvent(e){e.preventDefault();const item={id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()};events.push(item);events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});pushLifeHubEventToGoogle(item);pushLifeHubEventToApple(item);toast("Event added.");}
+function editEvent(id){
+  const item=events.find(e=>e.id===id);if(!item)return;
+  window.editingLifeHubEventId=id;
+  document.getElementById("eventTitle").value=item.title||"";
+  document.getElementById("eventDate").value=item.date||getTodayString();
+  document.getElementById("eventTime").value=item.time||"";
+  document.getElementById("eventEndTime").value=item.endTime||"";
+  document.getElementById("eventNotes").value=item.notes||"";
+  const form=document.querySelector('#calendar form[onsubmit="saveEvent(event)"]');
+  const button=form&&form.querySelector('button[type="submit"],button:not([type])');
+  if(button)button.textContent="Update Calendar Event";
+  document.getElementById("eventTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function saveEvent(e){
+  e.preventDefault();
+  const id=window.editingLifeHubEventId;
+  let item=id?events.find(x=>x.id===id):null;
+  const values={title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()};
+  if(item)Object.assign(item,values);else{item=Object.assign({id:crypto.randomUUID()},values);events.push(item);}
+  events=sortEvents(events);window.editingLifeHubEventId=null;e.target.reset();document.getElementById("eventDate").value=getTodayString();
+  const submit=e.target.querySelector("button[type='submit'],button:not([type])");if(submit)submit.textContent="Add Calendar Event";
+  saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});pushLifeHubEventToGoogle(item);pushLifeHubEventToApple(item);toast(id?"Event updated.":"Event added.");
+}
 async function deleteEvent(id){const item=events.find(e=>e.id===id);if(item){try{await fetch("/api/lifehub-sync?route=apple-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({id:item.id})});}catch(error){}}if(item&&item.googleEventId){try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:item.googleEventId})});}catch(error){}}events=events.filter(e=>e.id!==id);saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});}
 async function deleteGoogleEvent(id){id=String(id);try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:id})});}catch(error){}if(dismissedGoogleIds.indexOf(id)===-1)dismissedGoogleIds.push(id);googleEvents=googleEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function deleteICloudEvent(id){id=String(id);if(dismissedIcloudIds.indexOf(id)===-1)dismissedIcloudIds.push(id);icloudEvents=icloudEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
@@ -922,7 +956,7 @@ function renderEvents(){
   const todayStr=getTodayString();
   const combined=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"iCloud"}))).filter(e=>(e.date||"")>=todayStr&&(e.title+" "+(e.notes||"")+" "+(e.date||"")).toLowerCase().indexOf(search)!==-1));
   if(!combined.length){container.innerHTML='<div class="empty">No upcoming calendar events scheduled.</div>';return;}
-  container.innerHTML=combined.map(ev=>'<div class="item"><div class="item-title">'+escapeHtml(ev.title)+'</div><div class="item-meta">📅 '+formatDate(ev.date)+(ev.time?" · "+escapeHtml(ev.time):"")+'</div><div class="item-actions"><button class="secondary" onclick="openItemNote(\'event\',\''+escapeAttribute(ev.id)+'\',\''+ev._source+'\',\''+escapeHtml(ev.title)+'\')">📝 Note</button><button class="danger" onclick="removeCalendarItem(\''+escapeAttribute(ev.id)+'\',\''+ev._source+'\')">🗑️ Delete</button></div></div>').join("");
+  container.innerHTML=combined.map(ev=>'<div class="item"><div class="item-title">'+escapeHtml(ev.title)+'</div><div class="item-meta">📅 '+formatDate(ev.date)+(ev.time?" · "+escapeHtml(ev.time):"")+'</div><div class="item-actions">'+(ev._source==="LifeHub"?'<button class="secondary" onclick="editEvent(\\''+escapeAttribute(ev.id)+'\\')">✏️ Edit</button>':'')+'<button class="secondary" onclick="openItemNote(\\'event\\',\\''+escapeAttribute(ev.id)+'\\',\\''+ev._source+'\\',\\''+escapeHtml(ev.title)+'\\')">📝 Note</button><button class="danger" onclick="removeCalendarItem(\\''+escapeAttribute(ev.id)+'\\',\\''+ev._source+'\\')">🗑️ Delete</button></div></div>').join("");
 }
 function saveTask(e){e.preventDefault();tasks.push({id:crypto.randomUUID(),title:document.getElementById("taskTitle").value.trim(),due:document.getElementById("taskDue").value,notes:document.getElementById("taskNotes").value.trim(),done:false});e.target.reset();document.getElementById("taskDue").value=getTodayString();saveAll();renderAll();toast("To-Do added.");}
 function toggleTask(id){const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;saveAll();renderAll();}}
