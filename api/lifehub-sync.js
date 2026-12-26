@@ -207,6 +207,7 @@ async function writeBlob(pathname, payload) {
 }
 
 
+// Must also be listed verbatim in Google Cloud Console > OAuth client > Authorized redirect URIs.
 const GOOGLE_REDIRECT_URI = "https://omniaihub.net/api/lifehub-sync?route=google-callback";
 
 function lifeHubEncryptionKey() {
@@ -386,7 +387,7 @@ function mapGoogleCalendarEvent(event) {
 
 
 function appleBasicAuth(appleId, appPassword) {
-  return "Basic " + Buffer.from(String(appleId) + ":" + String(appPassword).replace(/\\s/g, "")).toString("base64");
+  return "Basic " + Buffer.from(String(appleId) + ":" + String(appPassword).replace(/\s/g, "")).toString("base64");
 }
 
 function hrefFromBlock(xml, tag) {
@@ -442,7 +443,7 @@ async function handleAppleConnect(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const appleId = String(body.appleId || "").trim();
     const appPassword = String(body.appPassword || "").trim();
-    if (!appleId || !appPassword) throw new Error("Apple ID and app-specific password are required.");
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(appleId)) throw new Error("Enter your full Apple ID email address, not a short name.");\n    if (!appPassword) throw new Error("Enter an Apple app-specific password generated at account.apple.com. Do not use your regular iCloud password.");
     const found = await discoverAppleCalendar(appleId, appPassword);
     await writeBlob("lifehub-apple-caldav.json", {
       appleId,
