@@ -34,6 +34,15 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (route === "google-events") {
+    const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
+    if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
+      res.status(401).json({ error: "Need LifeHub code" });
+      return;
+    }
+    await handleGoogleEvents(req, res);
+    return;
+  }
   const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
   if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\D/g, "")) {
     res.status(401).json({ error: "Need LifeHub code" });
@@ -268,4 +277,91 @@ async function handleGoogleCallback(req, res) {
   } catch (error) {
     res.status(400).send("Google Calendar connection failed: " + (error.message || "Please try again."));
   }
+}
+
+
+async function googleAccessToken() {
+  const saved = await readBlob("lifehub-google-token.json");
+  if (!saved || !saved.refreshToken) throw new Error("Google Calendar is not connected yet.");
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET,
+      refresh_token: decryptCalendarSecret(saved.refreshToken),
+      grant_type: "refresh_token"
+    })
+  });
+  const tokens = await response.json();
+  if (!response.ok) throw new Error(tokens.error_description || tokens.error || "Google token refresh failed.");
+  return tokens.access_token;
+}
+
+async function handleGoogleEvents(req, res) {
+  try {
+    const token = await googleAccessToken();
+    const base = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+    if (req.method === "GET") {
+      const params = new URLSearchParams({
+        singleEvents: "true",
+        orderBy: "startTime",
+        timeMin: new Date().toISOString(),
+        maxResults: "250"
+      });
+      const response = await fetch(base + "?" + params.toString(), { headers: { Authorization: "Bearer " + token } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error && data.error.message || "Google events could not be loaded.");
+      res.status(200).json({ events: (data.items || []).map(mapGoogleCalendarEvent) });
+      return;
+    }
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const eventId = String(body.googleEventId || body.eventId || "");
+    if (req.method === "DELETE") {
+      if (!eventId) throw new Error("Google event ID is required.");
+      const response = await fetch(base + "/" + encodeURIComponent(eventId), { method: "DELETE", headers: { Authorization: "Bearer " + token } });
+      if (!response.ok && response.status !== 404) throw new Error("Google event deletion failed.");
+      res.status(200).json({ ok: true, deleted: eventId });
+      return;
+    }
+    if (req.method !== "POST" && req.method !== "PATCH" && req.method !== "PUT") {
+      res.status(405).json({ error: "Use GET, POST, PATCH, PUT, or DELETE." });
+      return;
+    }
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.date || ""))) throw new Error("A valid event date is required.");
+    const timed = !!body.time;
+    const event = {
+      summary: String(body.title || "LifeHub event"),
+      description: String(body.notes || ""),
+      start: timed ? { dateTime: new Date(body.date + "T" + body.time + ":00-05:00").toISOString(), timeZone: "America/New_York" } : { date: body.date },
+      end: timed ? { dateTime: new Date(body.date + "T" + (body.endTime || body.time) + ":00-05:00").toISOString(), timeZone: "America/New_York" } : { date: body.date }
+    };
+    const updating = (req.method === "PATCH" || req.method === "PUT") && eventId;
+    const response = await fetch(updating ? base + "/" + encodeURIComponent(eventId) : base, {
+      method: updating ? "PATCH" : "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(event)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error && data.error.message || "Google event could not be saved.");
+    res.status(200).json({ ok: true, event: mapGoogleCalendarEvent(data) });
+  } catch (error) {
+    res.status(500).json({ error: error.message || "Google Calendar operation failed." });
+  }
+}
+
+function mapGoogleCalendarEvent(event) {
+  const start = event.start || {};
+  const end = event.end || {};
+  const startValue = start.dateTime || start.date || "";
+  const endValue = end.dateTime || end.date || "";
+  return {
+    id: event.id,
+    googleEventId: event.id,
+    title: event.summary || "(No title)",
+    date: startValue.slice(0,10),
+    time: start.dateTime ? startValue.slice(11,16) : "",
+    endTime: end.dateTime ? endValue.slice(11,16) : "",
+    notes: event.description || ""
+  };
 }
