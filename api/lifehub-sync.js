@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   }
 
   const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
-  if (pin !== "435777") {
+  if (pin !== "4357") {
     res.status(401).json({ error: "Need LifeHub code" });
     return;
   }
