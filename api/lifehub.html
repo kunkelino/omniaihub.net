@@ -318,7 +318,7 @@ body.lh-video-full{overflow:hidden;}
 </section>
 <section id="calendar" class="page">
   <div class="card">
-    <h2>📅 Connected Calendars</h2>
+    <h2>📅 Connected Calendars</h2>\n    <button class="primary" onclick="copyLifeHubCalendarLink()">📤 Copy LifeHub subscription link</button>\n    <p style="margin:8px 0;color:#6b7280;font-size:13px">This publishes your LifeHub events for Google Calendar and Apple Calendar to subscribe to. New or deleted LifeHub events update this feed automatically.</p>
     <button class="primary" onclick="syncAllConnectedCalendars()">🔄 Sync All</button>
     <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
     <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple</button>
@@ -818,8 +818,27 @@ async function syncICloudCalendar(silent){
   }
 }
 async function syncAllConnectedCalendars(){toast("Syncing...");await Promise.allSettled([syncGoogleCalendar(false),syncICloudCalendar(false)]);}
-function saveEvent(e){e.preventDefault();events.push({id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()});events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();toast("Event added.");}
-function deleteEvent(id){events=events.filter(e=>e.id!==id);saveAll();renderAll();}
+async function publishLifeHubCalendar(showMessage){
+  try{
+    const response=await fetch("/api/lifehub-calendar",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({events:events||[]})});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Publish failed");
+    if(showMessage) toast("LifeHub calendar link copied.");
+    return data.feedUrl;
+  }catch(error){
+    if(showMessage) toast("Calendar publishing failed: "+(error.message||"Please try again."));
+    throw error;
+  }
+}
+async function copyLifeHubCalendarLink(){
+  try{
+    const url=await publishLifeHubCalendar(false);
+    await navigator.clipboard.writeText(url);
+    toast("LifeHub calendar link copied. Add it as a subscribed calendar in Google and Apple.");
+  }catch(error){toast("Could not create the calendar link. "+(error.message||""));}
+}
+function saveEvent(e){e.preventDefault();events.push({id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()});events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});toast("Event added.");}
+function deleteEvent(id){events=events.filter(e=>e.id!==id);saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});}
 function deleteGoogleEvent(id){id=String(id);if(dismissedGoogleIds.indexOf(id)===-1)dismissedGoogleIds.push(id);googleEvents=googleEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function deleteICloudEvent(id){id=String(id);if(dismissedIcloudIds.indexOf(id)===-1)dismissedIcloudIds.push(id);icloudEvents=icloudEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function removeCalendarItem(id,source){if(source==="Google")deleteGoogleEvent(id);else if(source==="iCloud"||source==="Apple")deleteICloudEvent(id);else deleteEvent(id);}
