@@ -391,7 +391,8 @@ function appleBasicAuth(appleId, appPassword) {
 }
 
 function hrefFromBlock(xml, tag) {
-  const match = xml.match(new RegExp("<(?:[A-Za-z0-9_]+:)?" + tag + "[^>]*>[\s\\S]*?<(?:[A-Za-z0-9_]+:)?href[^>]*>([\s\\S]*?)</(?:[A-Za-z0-9_]+:)?href>", "i"));
+  const pattern = "<(?:[A-Za-z0-9_]+:)?" + String(tag) + "[^>]*>[\\s\\S]*?<(?:[A-Za-z0-9_]+:)?href[^>]*>([\\s\\S]*?)</(?:[A-Za-z0-9_]+:)?href>";
+  const match = String(xml || "").match(new RegExp(pattern, "i"));
   return match ? match[1].trim().replace(/&amp;/g, "&") : "";
 }
 
