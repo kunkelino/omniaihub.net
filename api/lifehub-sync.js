@@ -346,7 +346,7 @@ async function handleGoogleEvents(req, res) {
       res.status(405).json({ error: "Use GET, POST, PATCH, PUT, or DELETE." });
       return;
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.date || ""))) throw new Error("A valid event date is required.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ""))) throw new Error("A valid event date is required.");
     const timed = !!body.time;
     const event = {
       summary: String(body.title || "LifeHub event"),
@@ -424,12 +424,12 @@ async function discoverAppleCalendar(appleId, appPassword) {
   const homeUrl = new URL(homeHref, home.response.url || principalUrl).toString();
   const listRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/></d:prop></d:propfind>';
   const listing = await applePropfind(homeUrl, auth, 1, listRequest);
-  const responses = listing.text.match(/<(?:(?:[A-Za-z0-9_]+):)?response[\\s\\S]*?<\\/(?:(?:[A-Za-z0-9_]+):)?response>/gi) || [];
+  const responses = listing.text.match(/<(?:(?:[A-Za-z0-9_]+):)?response[\s\S]*?<\/(?:(?:[A-Za-z0-9_]+):)?response>/gi) || [];
   let calendarUrl = "";
   for (const item of responses) {
-    if (!/<(?:(?:[A-Za-z0-9_]+):)?calendar(?:\\s|\\/|>)/i.test(item)) continue;
-    if (/<(?:(?:[A-Za-z0-9_]+):)?read-only(?:\\s|\\/|>)/i.test(item)) continue;
-    const href = item.match(/<(?:[A-Za-z0-9_]+:)?href[^>]*>([\\s\\S]*?)<\\/(?:[A-Za-z0-9_]+:)?href>/i);
+    if (!/<(?:(?:[A-Za-z0-9_]+):)?calendar(?:\s|\/|>)/i.test(item)) continue;
+    if (/<(?:(?:[A-Za-z0-9_]+):)?read-only(?:\s|\/|>)/i.test(item)) continue;
+    const href = item.match(/<(?:[A-Za-z0-9_]+:)?href[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?href>/i);
     if (href) { calendarUrl = new URL(href[1].trim().replace(/&amp;/g, "&"), listing.response.url || homeUrl).toString(); break; }
   }
   if (!calendarUrl) throw new Error("No writable Apple Calendar was found in this iCloud account.");
@@ -464,13 +464,13 @@ async function appleCalendarCredentials() {
 
 function appleEventICS(event) {
   const uid = String(event.id || event.uid || randomBytes(12).toString("hex")) + "@omniaihub.net";
-  const escape = value => String(value || "").replace(/\\\\/g, "\\\\\\\\").replace(/\\r?\\n/g, "\\\\n").replace(/,/g, "\\\\,").replace(/;/g, "\\\\;");
+  const escape = value => String(value || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
   const date = String(event.date || "").replace(/-/g, "");
   const start = event.time ? date + "T" + String(event.time).replace(/:/g, "") + "00" : date;
   const end = event.time ? date + "T" + String(event.endTime || event.time).replace(/:/g, "") + "00" : date;
   const startLine = event.time ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + start;
   const endLine = event.time ? "DTEND:" + end : "DTEND;VALUE=DATE:" + end;
-  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//OmniAIHub//LifeHub//EN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\\.\\d{3}/,"")+"Z",startLine,endLine,"SUMMARY:"+escape(event.title),"DESCRIPTION:"+escape(event.notes),"END:VEVENT","END:VCALENDAR",""].join("\\r\\n");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//OmniAIHub//LifeHub//EN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")+"Z",startLine,endLine,"SUMMARY:"+escape(event.title),"DESCRIPTION:"+escape(event.notes),"END:VEVENT","END:VCALENDAR",""].join("\r\n");
 }
 
 async function handleAppleEvents(req, res) {
@@ -484,7 +484,7 @@ async function handleAppleEvents(req, res) {
       const response = await fetch(eventUrl, {
         method: "PUT",
         headers: { Authorization: auth, "Content-Type": "text/calendar; charset=utf-8" },
-        body: appleEventICS(body).replace(/UID:[^\\r\\n]+/, "UID:" + uid)
+        body: appleEventICS(body).replace(/UID:[^\r\n]+/, "UID:" + uid)
       });
       if (!response.ok) throw new Error("Apple Calendar event save failed (HTTP " + response.status + ").");
       res.status(200).json({ ok: true, appleEventUrl: eventUrl });
