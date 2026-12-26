@@ -843,7 +843,8 @@ async function checkGoogleConnection(){
 async function connectAppleCalendar(button){
   const appleId=document.getElementById("appleAccountId").value.trim();
   const appPassword=document.getElementById("appleAppPassword").value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(appleId)){toast("Enter your full Apple ID email address (for example, name@example.com).");document.getElementById("appleAccountId").focus();return;}\n  if(!appPassword){toast("Enter an Apple app-specific password generated at account.apple.com. Do not use your regular iCloud password.");document.getElementById("appleAppPassword").focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(appleId)){toast("Enter your full Apple ID email address (for example, name@example.com).");document.getElementById("appleAccountId").focus();return;}
+  if(!appPassword){toast("Enter an Apple app-specific password generated at account.apple.com. Do not use your regular iCloud password.");document.getElementById("appleAppPassword").focus();return;}
   if(button)button.disabled=true;
   try{
     const response=await fetch("/api/lifehub-sync?route=apple-connect",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({appleId,appPassword})});
