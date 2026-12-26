@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   }
 
   const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
-  if (pin !== "4357") {
+  if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\D/g, "")) {
     res.status(401).json({ error: "Need LifeHub code" });
     return;
   }
@@ -67,7 +67,7 @@ async function handleCalendarFeed(req, res) {
   try {
     if (req.method === "POST") {
       const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\D/g, "");
-      if (pin !== "4357") {
+      if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\D/g, "")) {
         res.status(401).json({ error: "LifeHub code required." });
         return;
       }
