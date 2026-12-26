@@ -107,6 +107,11 @@ textarea{min-height:100px;}
 .item-title{font-weight:800;font-size:17px;}
 .item-meta{color:#6b7280;font-size:14px;margin-top:5px;}
 .item-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
+.calendar-actions{margin:12px 0 8px;}
+.calendar-provider{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-width:620px;padding:12px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:#f8fafc;}
+.calendar-provider input{max-width:100%;}
+.calendar-status{display:block;min-height:18px;margin:8px 0;padding:8px 10px;border-radius:9px;background:#f8fafc;color:#475569;font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
+.calendar-status:empty{display:none;}
 .action-google{background:#047857;color:#fff;border:0;padding:9px 12px;border-radius:10px;}
 .action-apple{background:#111827;color:#fff;border:0;padding:9px 12px;border-radius:10px;}
 .today-list{margin:0;padding:0;list-style:none;}
@@ -318,11 +323,13 @@ body.lh-video-full{overflow:hidden;}
 <section id="calendar" class="page">
   <div class="card">
     <h2>📅 Connected Calendars</h2>
-    <div class="item-actions">
+    <div class="item-actions calendar-actions">
     <button class="primary" onclick="syncAllConnectedCalendars()">🔄 Sync All</button>
     <button class="action-google" onclick="connectGoogleCalendar()">🔐 Connect Google Calendar</button>
     <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
-    <div id="googleOAuthStatus" style="margin:8px 0;color:#6b7280;font-size:13px"></div>
+    </div>
+    <div id="googleOAuthStatus" class="calendar-status"></div>
+    <div class="calendar-provider">
     <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple (read-only feed)</button>
     <label for="appleAccountId" style="display:block;margin-top:10px;font-size:13px;font-weight:600">Full Apple ID email</label>
     <input id="appleAccountId" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" aria-describedby="appleCredentialHelp" style="margin-top:4px">
@@ -335,8 +342,8 @@ body.lh-video-full{overflow:hidden;}
     <input id="googleIcsUrl" type="hidden">
     <input id="appleIcsUrl" type="hidden">
     <input id="appleIcsHomeUrl" type="hidden">
-    <div id="googleCalendarStatus" style="display:none"></div>
-    <div id="icloudCalendarStatus" style="display:none"></div>
+    <div id="googleCalendarStatus" class="calendar-status"></div>
+    <div id="icloudCalendarStatus" class="calendar-status"></div>
   </div>
   <div class="card">
     <div class="cal-split">
