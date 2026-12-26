@@ -324,8 +324,11 @@ body.lh-video-full{overflow:hidden;}
     <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
     <div id="googleOAuthStatus" style="margin:8px 0;color:#6b7280;font-size:13px"></div>
     <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple (read-only feed)</button>
-    <input id="appleAccountId" type="email" placeholder="Apple ID email for two-way sync" style="margin-top:8px">
-    <input id="appleAppPassword" type="password" placeholder="Apple app-specific password (not your regular password)" autocomplete="off" style="margin-top:8px">
+    <label for="appleAccountId" style="display:block;margin-top:10px;font-size:13px;font-weight:600">Full Apple ID email</label>
+    <input id="appleAccountId" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" aria-describedby="appleCredentialHelp" style="margin-top:4px">
+    <label for="appleAppPassword" style="display:block;margin-top:10px;font-size:13px;font-weight:600">Apple app-specific password</label>
+    <input id="appleAppPassword" type="password" autocomplete="new-password" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="appleCredentialHelp" style="margin-top:4px">
+    <p id="appleCredentialHelp" style="margin:6px 0;color:#6b7280;font-size:12px;line-height:1.45">Enter your complete Apple ID email address (not a short name such as “jk”) and an Apple app-specific password. Generate it at <a href="https://account.apple.com/" target="_blank" rel="noopener noreferrer">account.apple.com</a> under Sign-In and Security → App-Specific Passwords. Do not use your regular iCloud password.</p>
     <button class="action-apple" onclick="connectAppleCalendar(this)">🔐 Connect Apple Calendar</button>
     <div id="appleOAuthStatus" style="margin:8px 0;color:#6b7280;font-size:13px"></div>
     </div>
@@ -840,7 +843,7 @@ async function checkGoogleConnection(){
 async function connectAppleCalendar(button){
   const appleId=document.getElementById("appleAccountId").value.trim();
   const appPassword=document.getElementById("appleAppPassword").value.trim();
-  if(!appleId||!appPassword){toast("Enter your Apple ID and an app-specific password.");return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(appleId)){toast("Enter your full Apple ID email address (for example, name@example.com).");document.getElementById("appleAccountId").focus();return;}\n  if(!appPassword){toast("Enter an Apple app-specific password generated at account.apple.com. Do not use your regular iCloud password.");document.getElementById("appleAppPassword").focus();return;}
   if(button)button.disabled=true;
   try{
     const response=await fetch("/api/lifehub-sync?route=apple-connect",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({appleId,appPassword})});
