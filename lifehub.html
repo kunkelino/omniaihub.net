@@ -198,8 +198,8 @@ body.lh-video-full{overflow:hidden;}
 <div id="gate">
   <div class="lock">
     <h1>LifeHub</h1>
-    <p>Enter the 6-digit code</p>
-    <input id="gatePin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <p>Enter the 4-digit code</p>
+    <input id="gatePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
     <button type="button" onclick="unlockGate()">Enter</button>
     <div class="err" id="gateErr"></div>
     <a class="back" href="index.html">Back to portfolio</a>
@@ -207,7 +207,7 @@ body.lh-video-full{overflow:hidden;}
 </div>
 <script>
 (function(){
-  var PIN="435777";
+  var PIN="4357";
   var KEY="jk_gate_ok";
   function openSite(){ var g=document.getElementById("gate"); if(g) g.classList.add("ok"); }
   function unlockGate(){
