@@ -93,15 +93,15 @@ module.exports = async function handler(req, res) {
         instructions: clean(body.instructions, 4000),
         dueDate: clean(body.dueDate, 10)
       };
-      if (!customer.name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer.email) || customer.instructions.length < 10) {
+      if (!customer.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email) || customer.instructions.length < 10) {
         return json(res, 400, { error: "Please provide your name, a valid email address, and at least 10 characters describing the project." });
       }
-      if (customer.referenceUrl && !/^https?:\\/\\//i.test(customer.referenceUrl)) {
+      if (customer.referenceUrl && !/^https?:\/\//i.test(customer.referenceUrl)) {
         return json(res, 400, { error: "Please enter a complete website link beginning with https:// or http://." });
       }
       if (customer.dueDate) {
         const due = new Date(customer.dueDate + "T12:00:00");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(customer.dueDate) || !Number.isFinite(due.getTime()) || due <= new Date()) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(customer.dueDate) || !Number.isFinite(due.getTime()) || due <= new Date()) {
           return json(res, 400, { error: "Choose a future target date, or leave the date blank." });
         }
       }
@@ -120,7 +120,7 @@ module.exports = async function handler(req, res) {
         "<p>" + escapeHtml(customer.company) + " · " + escapeHtml(service.name) + " · " + escapeHtml(amount) + "</p>" +
         "<p>Target date: " + escapeHtml(customer.dueDate || "Not specified") + "</p>" +
         "<p>Website: " + escapeHtml(customer.referenceUrl || "Not provided") + "</p>" +
-        "<p>Project details:<br>" + escapeHtml(customer.instructions).replace(/\\n/g, "<br>") + "</p>";
+        "<p>Project details:<br>" + escapeHtml(customer.instructions).replace(/\n/g, "<br>") + "</p>";
       await Promise.all([
         sendEmail(process.env.OMNI_ORDER_EMAIL || "Jonathan@OmniAIHub.net", "New OmniAIHub quote request " + orderId, details),
         sendEmail(customer.email, "We received your OmniAIHub quote request " + orderId,
