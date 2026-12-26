@@ -34,6 +34,24 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (route === "apple-connect" || route === "apple-status" || route === "apple-events") {
+    const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
+    if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
+      res.status(401).json({ error: "Need LifeHub code" });
+      return;
+    }
+    if (route === "apple-connect") {
+      await handleAppleConnect(req, res);
+      return;
+    }
+    if (route === "apple-status") {
+      const saved = await readBlob("lifehub-apple-caldav.json");
+      res.status(200).json({ connected: !!(saved && saved.appleId), appleId: saved && saved.appleId || null });
+      return;
+    }
+    await handleAppleEvents(req, res);
+    return;
+  }
   if (route === "google-events") {
     const pin = String((req.headers && (req.headers["x-lifehub-pin"] || req.headers["X-Lifehub-Pin"])) || "").replace(/\\D/g, "");
     if (pin !== String(process.env.LIFEHUB_PIN || "").replace(/\\D/g, "")) {
@@ -364,4 +382,124 @@ function mapGoogleCalendarEvent(event) {
     endTime: end.dateTime ? endValue.slice(11,16) : "",
     notes: event.description || ""
   };
+}
+
+
+function appleBasicAuth(appleId, appPassword) {
+  return "Basic " + Buffer.from(String(appleId) + ":" + String(appPassword).replace(/\\s/g, "")).toString("base64");
+}
+
+function hrefFromBlock(xml, tag) {
+  const match = xml.match(new RegExp("<(?:[A-Za-z0-9_]+:)?" + tag + "[^>]*>[\\s\\S]*?<(?:[A-Za-z0-9_]+:)?href[^>]*>([\\s\\S]*?)</(?:[A-Za-z0-9_]+:)?href>", "i"));
+  return match ? match[1].trim().replace(/&amp;/g, "&") : "";
+}
+
+async function applePropfind(url, auth, depth, body) {
+  const response = await fetch(url, {
+    method: "PROPFIND",
+    redirect: "follow",
+    headers: {
+      Authorization: auth,
+      Depth: String(depth),
+      "Content-Type": "application/xml; charset=utf-8"
+    },
+    body
+  });
+  const text = await response.text();
+  if (!response.ok && response.status !== 207) throw new Error("Apple CalDAV authorization failed (HTTP " + response.status + "). Check the Apple ID and app-specific password.");
+  return { response, text };
+}
+
+async function discoverAppleCalendar(appleId, appPassword) {
+  const auth = appleBasicAuth(appleId, appPassword);
+  const principalRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>';
+  const principal = await applePropfind("https://caldav.icloud.com/", auth, 0, principalRequest);
+  const principalHref = hrefFromBlock(principal.text, "current-user-principal");
+  if (!principalHref) throw new Error("Apple did not return a CalDAV principal.");
+  const principalUrl = new URL(principalHref, principal.response.url || "https://caldav.icloud.com/").toString();
+  const homeRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-home-set/></d:prop></d:propfind>';
+  const home = await applePropfind(principalUrl, auth, 0, homeRequest);
+  const homeHref = hrefFromBlock(home.text, "calendar-home-set");
+  if (!homeHref) throw new Error("Apple did not return a calendar home.");
+  const homeUrl = new URL(homeHref, home.response.url || principalUrl).toString();
+  const listRequest = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/></d:prop></d:propfind>';
+  const listing = await applePropfind(homeUrl, auth, 1, listRequest);
+  const responses = listing.text.match(/<(?:(?:[A-Za-z0-9_]+):)?response[\\s\\S]*?<\\/(?:(?:[A-Za-z0-9_]+):)?response>/gi) || [];
+  let calendarUrl = "";
+  for (const item of responses) {
+    if (!/<(?:(?:[A-Za-z0-9_]+):)?calendar(?:\\s|\\/|>)/i.test(item)) continue;
+    if (/<(?:(?:[A-Za-z0-9_]+):)?read-only(?:\\s|\\/|>)/i.test(item)) continue;
+    const href = item.match(/<(?:[A-Za-z0-9_]+:)?href[^>]*>([\\s\\S]*?)<\\/(?:[A-Za-z0-9_]+:)?href>/i);
+    if (href) { calendarUrl = new URL(href[1].trim().replace(/&amp;/g, "&"), listing.response.url || homeUrl).toString(); break; }
+  }
+  if (!calendarUrl) throw new Error("No writable Apple Calendar was found in this iCloud account.");
+  return { auth, calendarUrl };
+}
+
+async function handleAppleConnect(req, res) {
+  if (req.method !== "POST") { res.status(405).json({ error: "Use POST." }); return; }
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const appleId = String(body.appleId || "").trim();
+    const appPassword = String(body.appPassword || "").trim();
+    if (!appleId || !appPassword) throw new Error("Apple ID and app-specific password are required.");
+    const found = await discoverAppleCalendar(appleId, appPassword);
+    await writeBlob("lifehub-apple-caldav.json", {
+      appleId,
+      appPassword: encryptCalendarSecret(appPassword),
+      calendarUrl: found.calendarUrl,
+      connectedAt: Date.now()
+    });
+    res.status(200).json({ ok: true, connected: true, appleId });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Apple Calendar connection failed." });
+  }
+}
+
+async function appleCalendarCredentials() {
+  const saved = await readBlob("lifehub-apple-caldav.json");
+  if (!saved || !saved.appPassword || !saved.calendarUrl) throw new Error("Apple Calendar is not connected yet.");
+  return { saved, auth: appleBasicAuth(saved.appleId, decryptCalendarSecret(saved.appPassword)) };
+}
+
+function appleEventICS(event) {
+  const uid = String(event.id || event.uid || randomBytes(12).toString("hex")) + "@omniaihub.net";
+  const escape = value => String(value || "").replace(/\\\\/g, "\\\\\\\\").replace(/\\r?\\n/g, "\\\\n").replace(/,/g, "\\\\,").replace(/;/g, "\\\\;");
+  const date = String(event.date || "").replace(/-/g, "");
+  const start = event.time ? date + "T" + String(event.time).replace(/:/g, "") + "00" : date;
+  const end = event.time ? date + "T" + String(event.endTime || event.time).replace(/:/g, "") + "00" : date;
+  const startLine = event.time ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + start;
+  const endLine = event.time ? "DTEND:" + end : "DTEND;VALUE=DATE:" + end;
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//OmniAIHub//LifeHub//EN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\\.\\d{3}/,"")+"Z",startLine,endLine,"SUMMARY:"+escape(event.title),"DESCRIPTION:"+escape(event.notes),"END:VEVENT","END:VCALENDAR",""].join("\\r\\n");
+}
+
+async function handleAppleEvents(req, res) {
+  try {
+    const { saved, auth } = await appleCalendarCredentials();
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    if (req.method === "POST" || req.method === "PUT") {
+      if (!body.id || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.date || ""))) throw new Error("A LifeHub event ID and valid date are required.");
+      const uid = String(body.id) + "@omniaihub.net";
+      const eventUrl = new URL(encodeURIComponent(String(body.id)) + ".ics", saved.calendarUrl.endsWith("/") ? saved.calendarUrl : saved.calendarUrl + "/").toString();
+      const response = await fetch(eventUrl, {
+        method: "PUT",
+        headers: { Authorization: auth, "Content-Type": "text/calendar; charset=utf-8" },
+        body: appleEventICS(body).replace(/UID:[^\\r\\n]+/, "UID:" + uid)
+      });
+      if (!response.ok) throw new Error("Apple Calendar event save failed (HTTP " + response.status + ").");
+      res.status(200).json({ ok: true, appleEventUrl: eventUrl });
+      return;
+    }
+    if (req.method === "DELETE") {
+      if (!body.id) throw new Error("LifeHub event ID is required for deletion.");
+      const eventUrl = new URL(encodeURIComponent(String(body.id)) + ".ics", saved.calendarUrl.endsWith("/") ? saved.calendarUrl : saved.calendarUrl + "/").toString();
+      const response = await fetch(eventUrl, { method: "DELETE", headers: { Authorization: auth } });
+      if (!response.ok && response.status !== 404) throw new Error("Apple Calendar event deletion failed (HTTP " + response.status + ").");
+      res.status(200).json({ ok: true, deleted: body.id });
+      return;
+    }
+    res.status(405).json({ error: "Use POST, PUT, or DELETE." });
+  } catch (error) {
+    res.status(500).json({ error: error.message || "Apple Calendar operation failed." });
+  }
 }
