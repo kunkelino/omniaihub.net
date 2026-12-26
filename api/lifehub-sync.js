@@ -351,8 +351,8 @@ async function handleGoogleEvents(req, res) {
     const event = {
       summary: String(body.title || "LifeHub event"),
       description: String(body.notes || ""),
-      start: timed ? { dateTime: new Date(body.date + "T" + body.time + ":00-05:00").toISOString(), timeZone: "America/New_York" } : { date: body.date },
-      end: timed ? { dateTime: new Date(body.date + "T" + (body.endTime || body.time) + ":00-05:00").toISOString(), timeZone: "America/New_York" } : { date: body.date }
+      start: timed ? { dateTime: googleLocalDateTime(body.date, body.time), timeZone: "America/New_York" } : { date: body.date },
+      end: timed ? { dateTime: googleLocalDateTime(body.date, body.endTime || body.time), timeZone: "America/New_York" } : { date: body.date }
     };
     const updating = (req.method === "PATCH" || req.method === "PUT") && eventId;
     const response = await fetch(updating ? base + "/" + encodeURIComponent(eventId) : base, {
@@ -552,4 +552,13 @@ function parseAppleCalendarICS(ics) {
     if (!start.date || !uid) return null;
     return { id: uid.replace(/@omniaihub\.net$/,""), appleEventId: uid, title: unescapeAppleIcs(value(find("SUMMARY"))) || "(No title)", date: start.date, time: start.time, endTime: end.time, notes: unescapeAppleIcs(value(find("DESCRIPTION"))) };
   }).filter(Boolean);
+}
+
+
+function googleLocalDateTime(date, time) {
+  const probe = new Date(String(date) + "T12:00:00Z");
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeZoneName: "longOffset" }).formatToParts(probe);
+  const zone = (parts.find(part => part.type === "timeZoneName") || {}).value || "GMT-05:00";
+  const offset = zone === "GMT" ? "+00:00" : zone.replace("GMT", "");
+  return String(date) + "T" + String(time) + ":00" + offset;
 }
