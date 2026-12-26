@@ -1,4 +1,7 @@
 import { get, put } from "@vercel/blob";
+
+// Calendar providers can take several network round trips; allow enough time for CalDAV/OAuth.
+export const config = { maxDuration: 60 };
 import { randomBytes, createCipheriv, createDecipheriv, createHash } from "node:crypto";
 
 export default async function handler(req, res) {
