@@ -290,7 +290,7 @@ async function handleGoogleCallback(req, res) {
       email: profile.email || previous && previous.email || null,
       connectedAt: Date.now()
     });
-    res.status(302).setHeader("Location", "https://omniaihub.net/api/lifehub.html?calendarConnected=google");
+    res.status(302).setHeader("Location", "https://omniaihub.net/lifehub.html?calendarConnected=google");
     res.end();
   } catch (error) {
     res.status(400).send("Google Calendar connection failed: " + (error.message || "Please try again."));
