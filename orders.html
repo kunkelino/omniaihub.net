@@ -140,10 +140,29 @@ $("quoteForm").addEventListener("submit",async e=>{
  }catch(err){status.className="status error";status.textContent=err.message;}
  finally{btn.disabled=false;btn.textContent="Request my project quote";}
 });
-const params=new URLSearchParams(location.search);
-if(params.get("view")==="admin"){
- document.querySelector(".admin-link").scrollIntoView({behavior:"smooth",block:"center"});
+let adminPassword="";
+const adminArea=$("adminArea"),adminStatus=$("adminStatus"),adminOrders=$("adminOrders");
+async function loadAdminOrders(){
+ const response=await fetch("/api/omni-orders?action=admin",{headers:{"x-admin-password":adminPassword}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok) throw new Error(data.error||"Admin sign-in failed.");
+ adminOrders.innerHTML="";
+ if(!data.orders||!data.orders.length){adminOrders.textContent="No requests yet.";adminOrders.classList.remove("hidden");return;}
+ data.orders.forEach(order=>{
+  const card=document.createElement("article");card.className="scope";
+  const title=document.createElement("strong");title.textContent=order.id+" · "+order.service;
+  const detail=document.createElement("p");detail.textContent=(order.customer?.name||"")+" · "+(order.customer?.email||"")+" · "+order.amount+" · "+order.status;
+  const body=document.createElement("p");body.textContent="Company: "+(order.customer?.company||"—")+"\\nRequested date: "+(order.customer?.dueDate||"Not specified")+"\\nWebsite: "+(order.customer?.referenceUrl||"—")+"\\nProject: "+(order.customer?.instructions||"");
+  const select=document.createElement("select");select.className="field";select.style.maxWidth="260px";
+  ["Quote requested","Contacted","Quote sent","Awaiting deposit","In progress","Waiting for customer","Completed","Declined"].forEach(status=>{const option=document.createElement("option");option.value=status;option.textContent=status;option.selected=order.status===status;select.append(option);});
+  select.addEventListener("change",async()=>{select.disabled=true;try{const r=await fetch("/api/omni-orders?action=admin",{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-password":adminPassword},body:JSON.stringify({orderId:order.id,status:select.value})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Update failed.");}catch(err){adminStatus.textContent=err.message;adminStatus.className="status error";}finally{select.disabled=false;}});
+  card.append(title,detail,body,select);adminOrders.append(card);
+ });
+ adminOrders.classList.remove("hidden");
 }
+$("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();adminPassword=$("adminPassword").value;adminStatus.textContent="Signing in…";try{await loadAdminOrders();adminStatus.textContent="Signed in. Requests are shown below.";adminStatus.className="status success";}catch(err){adminPassword="";adminStatus.textContent=err.message;adminStatus.className="status error";}});
+const params=new URLSearchParams(location.search);
+if(params.get("view")==="admin"){adminArea.classList.remove("hidden");setTimeout(()=>adminArea.scrollIntoView({behavior:"smooth",block:"start"}),80);}
 })();
 </script>
 </body>
