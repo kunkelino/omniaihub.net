@@ -443,7 +443,8 @@ async function handleAppleConnect(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const appleId = String(body.appleId || "").trim();
     const appPassword = String(body.appPassword || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(appleId)) throw new Error("Enter your full Apple ID email address, not a short name.");\n    if (!appPassword) throw new Error("Enter an Apple app-specific password generated at account.apple.com. Do not use your regular iCloud password.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(appleId)) throw new Error("Enter your full Apple ID email address, not a short name.");
+    if (!appPassword) throw new Error("Enter an Apple app-specific password generated at account.apple.com. Do not use your regular iCloud password.");
     const found = await discoverAppleCalendar(appleId, appPassword);
     await writeBlob("lifehub-apple-caldav.json", {
       appleId,
