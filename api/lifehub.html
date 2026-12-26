@@ -793,7 +793,7 @@ async function syncGoogleCalendar(silent){
     const api=await fetch("/api/lifehub-sync?route=google-events",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
     if(api.ok){
       const data=await api.json();
-      googleEvents=sortEvents((data.events||[]).filter(i=>dismissedGoogleIds.indexOf(String(i.id))===-1));
+      googleEvents=sortEvents((data.events||[]).filter(i=>dismissedGoogleIds.indexOf(String(i.id))===-1&&!events.some(local=>local.googleEventId&&local.googleEventId===i.googleEventId)));
       saveAll();renderAll();
       const today=getTodayString();
       const todayN=googleEvents.filter(function(e){return e.date===today;}).length;
@@ -819,7 +819,7 @@ async function syncICloudCalendar(silent){
     const api=await fetch("/api/lifehub-sync?route=apple-events",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
     if(api.ok){
       const data=await api.json();
-      icloudEvents=sortEvents((data.events||[]).filter(i=>dismissedIcloudIds.indexOf(String(i.id))===-1));
+      icloudEvents=sortEvents((data.events||[]).filter(i=>dismissedIcloudIds.indexOf(String(i.id))===-1&&!events.some(local=>local.id===i.id)));
       saveAll();renderAll();
       const today=getTodayString();
       const todayN=icloudEvents.filter(function(e){return e.date===today;}).length;
@@ -866,12 +866,13 @@ async function checkAppleConnection(){
     const response=await fetch("/api/lifehub-sync?route=apple-status",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
     const data=await response.json();
     const el=document.getElementById("appleOAuthStatus");
-    if(el&&response.ok)el.textContent=data.connected?"Apple two-way sync connected as "+data.appleId+".":"Apple two-way sync not connected.";
+    if(el&&response.ok)el.textContent=data.connected?"Apple two-way sync connected as "+data.appleId+".":"Apple two-way sync not connected.";if(response.ok&&data.connected)(events||[]).filter(x=>!x.appleSynced).forEach(pushLifeHubEventToApple);
   }catch(error){}
 }
 async function pushLifeHubEventToApple(item){
   try{
-    await fetch("/api/lifehub-sync?route=apple-events",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(item)});
+    const response=await fetch("/api/lifehub-sync?route=apple-events",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(item)});
+    if(response.ok){const saved=events.find(x=>x.id===item.id);if(saved){saved.appleSynced=true;saveAll();}}
   }catch(error){}
 }
 async function connectGoogleCalendar(){
@@ -882,7 +883,7 @@ async function checkGoogleConnection(){
     const response=await fetch("/api/lifehub-sync?route=google-status",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
     const data=await response.json();
     const el=document.getElementById("googleOAuthStatus");
-    if(el) el.textContent=response.ok?(data.connected?"Google connected"+(data.email?" as "+data.email:"")+".":"Google not connected yet."):"Google connection status unavailable.";
+    if(el) el.textContent=response.ok?(data.connected?"Google connected"+(data.email?" as "+data.email:"")+".":"Google not connected yet."):"Google connection status unavailable.";if(response.ok&&data.connected)(events||[]).filter(x=>!x.googleEventId).forEach(pushLifeHubEventToGoogle);
     const params=new URLSearchParams(window.location.search);
     if(params.get("calendarConnected")==="google"){
       toast("Google Calendar connected.");
