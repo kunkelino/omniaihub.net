@@ -110,7 +110,8 @@ textarea{min-height:100px;}
 .calendar-actions{margin:12px 0 8px;}
 .calendar-provider{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:620px;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:#f8fafc;}
 .calendar-provider-title{font-weight:700;font-size:14px;color:#111827;}
-.calendar-provider input{max-width:100%;box-sizing:border-box;}
+.calendar-provider input{max-width:100%;box-sizing:border-box;background:#fff;}
+.masked-secret{-webkit-text-security:disc;}
 .calendar-provider button{justify-self:start;}
 .calendar-status{display:block;min-height:18px;margin:4px 0;padding:8px 10px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
 .calendar-status.is-error{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;}
@@ -341,9 +342,9 @@ body.lh-video-full{overflow:hidden;}
     <div class="calendar-provider">
       <div class="calendar-provider-title">Apple Calendar (Two-Way Sync via CalDAV)</div>
       <label for="appleAccountId" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Full Apple ID email</label>
-      <input id="appleAccountId" name="apple_caldav_email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="name@example.com" aria-describedby="appleCredentialHelp">
+      <input id="appleAccountId" name="caldav_apple_email_input" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="name@example.com" aria-describedby="appleCredentialHelp">
       <label for="appleAppPassword" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Apple app-specific password</label>
-      <input id="appleAppPassword" name="apple_caldav_app_pw" type="password" autocomplete="off" data-lpignore="true" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="appleCredentialHelp">
+      <input id="appleAppPassword" class="masked-secret" name="caldav_apple_token_input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="appleCredentialHelp">
       <p id="appleCredentialHelp" style="margin:2px 0;color:#6b7280;font-size:12px;line-height:1.45">Enter your complete Apple ID email address (not a short name such as “jk”) and an Apple app-specific password. Generate it at <a href="https://account.apple.com/" target="_blank" rel="noopener noreferrer">account.apple.com</a> under Sign-In and Security → App-Specific Passwords. Do not use your regular iCloud password.</p>
       <button class="action-apple" onclick="connectAppleCalendar(this)">🔐 Connect Apple Calendar</button>
       <div id="appleOAuthStatus" class="calendar-status"></div>
@@ -542,6 +543,7 @@ function showPage(id,button){
   if(button) button.classList.add("active");
   window.scrollTo({top:0,behavior:"smooth"});
   renderAll();
+  if(id==="calendar") clearAppleAutofill();
   if(id==="home") setTimeout(updateNewsDockFromScroll, 50);
   else setNewsDock(false);
 }
@@ -1578,11 +1580,17 @@ initializeTodayData();
   saveAll();
   localStorage.setItem(marker, "1");
 })(); 
-loadCalendarFeedInputs();
-setTimeout(function(){
+function clearAppleAutofill(){
   const a=document.getElementById("appleAccountId");
-  if(a&&document.activeElement!==a&&a.value&&a.value.indexOf("@")===-1) a.value="";
-},150);
+  const p=document.getElementById("appleAppPassword");
+  if(a&&document.activeElement!==a&&a.value&&a.value.indexOf("@")===-1){
+    a.value="";
+    if(p&&document.activeElement!==p) p.value="";
+  }
+}
+loadCalendarFeedInputs();
+setTimeout(clearAppleAutofill,150);
+setTimeout(clearAppleAutofill,800);
 checkGoogleConnection();
 checkAppleConnection();
 renderAll();
