@@ -477,6 +477,17 @@ async function handleAppleEvents(req, res) {
   try {
     const { saved, auth } = await appleCalendarCredentials();
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    if (req.method === "GET") {
+      const start = new Date().toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}/, "");
+      const report = '<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="' + start + '" end="20301231T235959Z"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>';
+      const response = await fetch(saved.calendarUrl, { method: "REPORT", headers: { Authorization: auth, Depth: "1", "Content-Type": "application/xml; charset=utf-8" }, body: report });
+      const xml = await response.text();
+      if (!response.ok && response.status !== 207) throw new Error("Apple Calendar events could not be loaded (HTTP " + response.status + ").");
+      const blocks = [...xml.matchAll(/<(?:[A-Za-z0-9_]+:)?calendar-data[^>]*>([\\s\\S]*?)<\\/(?:[A-Za-z0-9_]+:)?calendar-data>/gi)];
+      const events = blocks.flatMap(match => parseAppleCalendarICS(decodeAppleXml(match[1])));
+      res.status(200).json({ events });
+      return;
+    }
     if (req.method === "POST" || req.method === "PUT") {
       if (!body.id || !/^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ""))) throw new Error("A LifeHub event ID and valid date are required.");
       const uid = String(body.id) + "@omniaihub.net";
@@ -502,4 +513,45 @@ async function handleAppleEvents(req, res) {
   } catch (error) {
     res.status(500).json({ error: error.message || "Apple Calendar operation failed." });
   }
+}
+
+
+function decodeAppleXml(value) {
+  return String(value || "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+}
+
+function unescapeAppleIcs(value) {
+  return String(value || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+}
+
+function appleIcsDate(value, dateOnly) {
+  const raw = String(value || "").trim();
+  if (/^\\d{8}$/.test(raw)) return { date: raw.slice(0,4)+"-"+raw.slice(4,6)+"-"+raw.slice(6,8), time: "" };
+  const utc = /Z$/.test(raw);
+  const normalized = raw.replace(/Z$/, "");
+  const date = normalized.slice(0,8);
+  const time = normalized.length >= 15 ? normalized.slice(9,15) : "";
+  if (!date || !time) return { date: date.slice(0,4)+"-"+date.slice(4,6)+"-"+date.slice(6,8), time: "" };
+  if (utc) {
+    const instant = new Date(raw.slice(0,4)+"-"+raw.slice(4,6)+"-"+raw.slice(6,8)+"T"+raw.slice(9,11)+":"+raw.slice(11,13)+":"+raw.slice(13,15)+"Z");
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(instant);
+    const getPart = type => (parts.find(part => part.type === type) || {}).value || "";
+    return { date: getPart("year")+"-"+getPart("month")+"-"+getPart("day"), time: getPart("hour")+":"+getPart("minute") };
+  }
+  return { date: date.slice(0,4)+"-"+date.slice(4,6)+"-"+date.slice(6,8), time: time.slice(0,2)+":"+time.slice(2,4) };
+}
+
+function parseAppleCalendarICS(ics) {
+  return String(ics || "").split(/BEGIN:VEVENT/i).slice(1).map(block => {
+    const lines = block.split(/\r?\n/);
+    const find = name => lines.find(line => new RegExp("^"+name+"(?:;[^:]*)?:","i").test(line)) || "";
+    const value = line => line ? line.slice(line.indexOf(":")+1).trim() : "";
+    const startLine = find("DTSTART");
+    const endLine = find("DTEND");
+    const start = appleIcsDate(value(startLine));
+    const end = appleIcsDate(value(endLine));
+    const uid = value(find("UID"));
+    if (!start.date || !uid) return null;
+    return { id: uid.replace(/@omniaihub\\.net$/,""), appleEventId: uid, title: unescapeAppleIcs(value(find("SUMMARY"))) || "(No title)", date: start.date, time: start.time, endTime: end.time, notes: unescapeAppleIcs(value(find("DESCRIPTION"))) };
+  }).filter(Boolean);
 }
