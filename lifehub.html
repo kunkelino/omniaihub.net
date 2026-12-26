@@ -107,7 +107,9 @@ textarea{min-height:100px;}
 .item-title{font-weight:800;font-size:17px;}
 .item-meta{color:#6b7280;font-size:14px;margin-top:5px;}
 .item-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
-.calendar-actions{margin:12px 0 8px;}
+.calendar-actions{margin:12px 0 8px;align-items:center;}
+.calendar-setup-panel{display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+.calendar-setup-panel.open{display:block;}
 .calendar-provider{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:620px;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:#f8fafc;}
 .calendar-provider-title{font-weight:700;font-size:14px;color:#111827;}
 .calendar-provider input{max-width:100%;box-sizing:border-box;background:#fff;}
@@ -332,23 +334,26 @@ body.lh-video-full{overflow:hidden;}
       <button class="primary" onclick="syncAllConnectedCalendars()">🔄 Sync All</button>
       <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
       <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple</button>
+      <button type="button" class="secondary" id="calendarSetupToggle" onclick="toggleCalendarSetup()">⚙️ Calendar Setup</button>
     </div>
-    <div class="calendar-provider">
-      <div class="calendar-provider-title">Google Calendar (Two-Way Sync)</div>
-      <button class="action-google" onclick="connectGoogleCalendar()">🔐 Connect Google Calendar</button>
-      <div id="googleOAuthStatus" class="calendar-status"></div>
-      <div id="googleCalendarStatus" class="calendar-status"></div>
-    </div>
-    <div class="calendar-provider">
-      <div class="calendar-provider-title">Apple Calendar (Two-Way Sync via CalDAV)</div>
-      <label for="appleAccountId" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Full Apple ID email</label>
-      <input id="appleAccountId" name="caldav_apple_email_input" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="name@example.com" aria-describedby="appleCredentialHelp">
-      <label for="appleAppPassword" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Apple app-specific password</label>
-      <input id="appleAppPassword" class="masked-secret" name="caldav_apple_token_input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="appleCredentialHelp">
-      <p id="appleCredentialHelp" style="margin:2px 0;color:#6b7280;font-size:12px;line-height:1.45">Enter your complete Apple ID email address (not a short name such as “jk”) and an Apple app-specific password. Generate it at <a href="https://account.apple.com/" target="_blank" rel="noopener noreferrer">account.apple.com</a> under Sign-In and Security → App-Specific Passwords. Do not use your regular iCloud password.</p>
-      <button class="action-apple" onclick="connectAppleCalendar(this)">🔐 Connect Apple Calendar</button>
-      <div id="appleOAuthStatus" class="calendar-status"></div>
-      <div id="icloudCalendarStatus" class="calendar-status"></div>
+    <div id="googleCalendarStatus" class="calendar-status"></div>
+    <div id="icloudCalendarStatus" class="calendar-status"></div>
+    <div id="calendarSetupPanel" class="calendar-setup-panel">
+      <div class="calendar-provider">
+        <div class="calendar-provider-title">Google Calendar (Two-Way Sync)</div>
+        <button class="action-google" onclick="connectGoogleCalendar()">🔐 Connect Google Calendar</button>
+        <div id="googleOAuthStatus" class="calendar-status"></div>
+      </div>
+      <div class="calendar-provider">
+        <div class="calendar-provider-title">Apple Calendar (Two-Way Sync via CalDAV)</div>
+        <label for="appleAccountId" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Full Apple ID email</label>
+        <input id="appleAccountId" name="caldav_apple_email_input" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="name@example.com" aria-describedby="appleCredentialHelp">
+        <label for="appleAppPassword" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Apple app-specific password</label>
+        <input id="appleAppPassword" class="masked-secret" name="caldav_apple_token_input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="appleCredentialHelp">
+        <p id="appleCredentialHelp" style="margin:2px 0;color:#6b7280;font-size:12px;line-height:1.45">Enter your complete Apple ID email address (not a short name such as “jk”) and an Apple app-specific password. Generate it at <a href="https://account.apple.com/" target="_blank" rel="noopener noreferrer">account.apple.com</a> under Sign-In and Security → App-Specific Passwords. Do not use your regular iCloud password.</p>
+        <button class="action-apple" onclick="connectAppleCalendar(this)">🔐 Connect Apple Calendar</button>
+        <div id="appleOAuthStatus" class="calendar-status"></div>
+      </div>
     </div>
     <input id="googleIcsUrl" type="hidden">
     <input id="appleIcsUrl" type="hidden">
@@ -853,6 +858,15 @@ async function syncICloudCalendar(silent){
     if(!silent)toast("Apple read-only feed synced.");
   }catch(e){setCalStatus("icloudCalendarStatus","Apple sync failed: "+(e&&e.message||"Check the Apple Calendar connection."),"error");if(!silent)toast("Apple Calendar sync failed.");}
 }
+function toggleCalendarSetup(forceOpen){
+  const panel=document.getElementById("calendarSetupPanel");
+  const btn=document.getElementById("calendarSetupToggle");
+  if(!panel)return;
+  const open=typeof forceOpen==="boolean"?forceOpen:!panel.classList.contains("open");
+  panel.classList.toggle("open",open);
+  if(btn)btn.textContent=open?"✕ Hide Setup":"⚙️ Calendar Setup";
+  if(open)clearAppleAutofill();
+}
 async function connectGoogleCalendar(){window.location.href="/api/lifehub-sync?route=google-auth";}
 async function checkGoogleConnection(){
   const params=new URLSearchParams(window.location.search);
@@ -864,6 +878,8 @@ async function checkGoogleConnection(){
     const data=await response.json();
     if(oauthErr){
       setCalStatus("googleOAuthStatus",oauthErr,"error");
+      setCalStatus("googleCalendarStatus","Google authorization error: "+oauthErr,"error");
+      toggleCalendarSetup(true);
       toast(oauthErr);
       return;
     }
