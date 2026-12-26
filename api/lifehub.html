@@ -323,7 +323,11 @@ body.lh-video-full{overflow:hidden;}
     <button class="action-google" onclick="connectGoogleCalendar()">🔐 Connect Google Calendar</button>
     <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
     <div id="googleOAuthStatus" style="margin:8px 0;color:#6b7280;font-size:13px"></div>
-    <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple</button>
+    <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple (read-only feed)</button>
+    <input id="appleAccountId" type="email" placeholder="Apple ID email for two-way sync" style="margin-top:8px">
+    <input id="appleAppPassword" type="password" placeholder="Apple app-specific password (not your regular password)" autocomplete="off" style="margin-top:8px">
+    <button class="action-apple" onclick="connectAppleCalendar()">🔐 Connect Apple Calendar</button>
+    <div id="appleOAuthStatus" style="margin:8px 0;color:#6b7280;font-size:13px"></div>
     <p style="margin:12px 0 6px;color:#6b7280;font-size:13px">Paste the secret iCal / ICS link from Google Calendar settings and from iCloud.com calendar sharing, tap Save calendar links, then Sync. webcal links are fine.</p>
     <input id="googleIcsUrl" placeholder="Google Calendar secret iCal URL" style="margin-bottom:8px">
     <input id="appleIcsUrl" placeholder="iCloud Calendar ICS URL (blue Calendar)" style="margin-bottom:8px">
@@ -830,6 +834,36 @@ async function syncICloudCalendar(silent){
     if(!silent)toast("Apple sync failed. Need the Home calendar ICS link.");
   }
 }
+async function connectAppleCalendar(){
+  const appleId=document.getElementById("appleAccountId").value.trim();
+  const appPassword=document.getElementById("appleAppPassword").value.trim();
+  if(!appleId||!appPassword){toast("Enter your Apple ID and an app-specific password.");return;}
+  const button=event && event.target;
+  if(button)button.disabled=true;
+  try{
+    const response=await fetch("/api/lifehub-sync?route=apple-connect",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({appleId,appPassword})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Apple connection failed.");
+    document.getElementById("appleAppPassword").value="";
+    const status=document.getElementById("appleOAuthStatus");
+    if(status)status.textContent="Apple Calendar connected as "+data.appleId+".";
+    toast("Apple Calendar connected.");
+  }catch(error){toast(error.message||"Apple Calendar connection failed.");}
+  finally{if(button)button.disabled=false;}
+}
+async function checkAppleConnection(){
+  try{
+    const response=await fetch("/api/lifehub-sync?route=apple-status",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
+    const data=await response.json();
+    const el=document.getElementById("appleOAuthStatus");
+    if(el&&response.ok)el.textContent=data.connected?"Apple two-way sync connected as "+data.appleId+".":"Apple two-way sync not connected.";
+  }catch(error){}
+}
+async function pushLifeHubEventToApple(item){
+  try{
+    await fetch("/api/lifehub-sync?route=apple-events",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(item)});
+  }catch(error){}
+}
 async function connectGoogleCalendar(){
   window.location.href="/api/lifehub-sync?route=google-auth";
 }
@@ -878,8 +912,8 @@ async function pushLifeHubEventToGoogle(event){
     if(saved&&data.event){saved.googleEventId=data.event.googleEventId;saveAll();}
   }catch(error){}
 }
-function saveEvent(e){e.preventDefault();const item={id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()};events.push(item);events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});pushLifeHubEventToGoogle(item);toast("Event added.");}
-async function deleteEvent(id){const item=events.find(e=>e.id===id);if(item&&item.googleEventId){try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:item.googleEventId})});}catch(error){}}events=events.filter(e=>e.id!==id);saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});}
+function saveEvent(e){e.preventDefault();const item={id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()};events.push(item);events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});pushLifeHubEventToGoogle(item);pushLifeHubEventToApple(item);toast("Event added.");}
+async function deleteEvent(id){const item=events.find(e=>e.id===id);if(item){try{await fetch("/api/lifehub-sync?route=apple-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({id:item.id})});}catch(error){}}if(item&&item.googleEventId){try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:item.googleEventId})});}catch(error){}}events=events.filter(e=>e.id!==id);saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});}
 async function deleteGoogleEvent(id){id=String(id);try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:id})});}catch(error){}if(dismissedGoogleIds.indexOf(id)===-1)dismissedGoogleIds.push(id);googleEvents=googleEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function deleteICloudEvent(id){id=String(id);if(dismissedIcloudIds.indexOf(id)===-1)dismissedIcloudIds.push(id);icloudEvents=icloudEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function removeCalendarItem(id,source){if(source==="Google")deleteGoogleEvent(id);else if(source==="iCloud"||source==="Apple")deleteICloudEvent(id);else deleteEvent(id);}
@@ -1344,6 +1378,7 @@ function renderAll(){renderHome();renderTasks();renderBuy();renderEvents();rende
 initializeTodayData();
 loadCalendarFeedInputs();
 checkGoogleConnection();
+checkAppleConnection();
 renderAll();
 loadSavedHomeMedia();
 syncGoogleCalendar(true);
