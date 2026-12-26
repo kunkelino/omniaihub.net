@@ -786,17 +786,28 @@ async function fetchCalendarText(primaryUrl, fallbackIcs){
 }
 async function syncGoogleCalendar(silent){
   try{
+    const api=await fetch("/api/lifehub-sync?route=google-events",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
+    if(api.ok){
+      const data=await api.json();
+      googleEvents=sortEvents((data.events||[]).filter(i=>dismissedGoogleIds.indexOf(String(i.id))===-1));
+      saveAll();renderAll();
+      const today=getTodayString();
+      const todayN=googleEvents.filter(function(e){return e.date===today;}).length;
+      setCalStatus("googleCalendarStatus","Google connected: "+googleEvents.length+" upcoming, "+todayN+" today.");
+      if(!silent)toast("Google Calendar synced.");
+      return;
+    }
     const ics=localStorage.getItem(KEY.googleIcs)||"";
     const text=await fetchCalendarText(BACKEND_WORKER_URL+"/api/google-feed", ics);
     googleEvents=sortEvents(parseICS(text).map(i=>({id:String(i.id||crypto.randomUUID()),title:i.title,date:i.date,time:i.time||"",notes:i.notes||""})).filter(i=>dismissedGoogleIds.indexOf(String(i.id))===-1));
     saveAll();renderAll();
     const today=getTodayString();
     const todayN=googleEvents.filter(function(e){return e.date===today;}).length;
-    setCalStatus("googleCalendarStatus","Google: "+googleEvents.length+" upcoming, "+todayN+" today.");
-    if(!silent)toast("Google Calendar synced: "+todayN+" today / "+googleEvents.length+" upcoming.");
+    setCalStatus("googleCalendarStatus","Google ICS (read-only): "+googleEvents.length+" upcoming, "+todayN+" today.");
+    if(!silent)toast("Google read-only feed synced.");
   }catch(e){
-    setCalStatus("googleCalendarStatus","Google sync failed. Paste the secret iCal address from Google Calendar settings.");
-    if(!silent)toast("Google sync failed. Save your Google iCal URL.");
+    setCalStatus("googleCalendarStatus","Google not connected. Use Connect Google Calendar.");
+    if(!silent)toast("Google Calendar connection is needed for two-way sync.");
   }
 }
 async function syncICloudCalendar(silent){
@@ -858,9 +869,18 @@ async function copyLifeHubCalendarLink(){
     toast("LifeHub calendar link copied. Add it as a subscribed calendar in Google and Apple.");
   }catch(error){toast("Could not create the calendar link. "+(error.message||""));}
 }
-function saveEvent(e){e.preventDefault();events.push({id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()});events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});toast("Event added.");}
-function deleteEvent(id){events=events.filter(e=>e.id!==id);saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});}
-function deleteGoogleEvent(id){id=String(id);if(dismissedGoogleIds.indexOf(id)===-1)dismissedGoogleIds.push(id);googleEvents=googleEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
+async function pushLifeHubEventToGoogle(event){
+  try{
+    const response=await fetch("/api/lifehub-sync?route=google-events",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(event)});
+    if(!response.ok)return;
+    const data=await response.json();
+    const saved=events.find(x=>x.id===event.id);
+    if(saved&&data.event){saved.googleEventId=data.event.googleEventId;saveAll();}
+  }catch(error){}
+}
+function saveEvent(e){e.preventDefault();const item={id:crypto.randomUUID(),title:document.getElementById("eventTitle").value.trim(),date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,endTime:document.getElementById("eventEndTime").value,notes:document.getElementById("eventNotes").value.trim()};events.push(item);events=sortEvents(events);e.target.reset();document.getElementById("eventDate").value=getTodayString();saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});pushLifeHubEventToGoogle(item);toast("Event added.");}
+async function deleteEvent(id){const item=events.find(e=>e.id===id);if(item&&item.googleEventId){try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:item.googleEventId})});}catch(error){}}events=events.filter(e=>e.id!==id);saveAll();renderAll();publishLifeHubCalendar(false).catch(function(){});}
+async function deleteGoogleEvent(id){id=String(id);try{await fetch("/api/lifehub-sync?route=google-events",{method:"DELETE",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify({googleEventId:id})});}catch(error){}if(dismissedGoogleIds.indexOf(id)===-1)dismissedGoogleIds.push(id);googleEvents=googleEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function deleteICloudEvent(id){id=String(id);if(dismissedIcloudIds.indexOf(id)===-1)dismissedIcloudIds.push(id);icloudEvents=icloudEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function removeCalendarItem(id,source){if(source==="Google")deleteGoogleEvent(id);else if(source==="iCloud"||source==="Apple")deleteICloudEvent(id);else deleteEvent(id);}
 function renderEvents(){
