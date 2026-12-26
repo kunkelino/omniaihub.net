@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/lifehub-calendar", "destination": "/api/lifehub-sync?route=calendar" },
     { "source": "/api/stripe-webhook", "destination": "/api/store?route=stripe-webhook" },
     { "source": "/api/blob-upload", "destination": "/api/store?route=blob-upload" },
     { "source": "/live", "destination": "/ofn.html" },
