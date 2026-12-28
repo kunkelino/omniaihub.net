@@ -42,7 +42,7 @@ h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.04em;margin:7px 0 0;color:var
 .contact-lines{display:grid;gap:10px;margin-top:14px;font-size:14px}
 footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:#718096;font-size:12px}
 .avatar-corner{position:fixed;top:88px;right:18px;z-index:45;width:156px;height:208px;pointer-events:auto;background:transparent;border:0;box-shadow:none;overflow:visible;transition:width .2s ease,height .2s ease}
-.avatar-corner lemon-slice-widget{display:block;width:100%;height:100%;min-height:0;transform-origin:bottom right;transition:transform .2s ease}
+.avatar-corner lemon-slice-widget{display:block;width:100%;height:100%;min-height:0;transform-origin:top right;transition:transform .2s ease;cursor:move;touch-action:pan-y}
 .avatar-corner.expanded lemon-slice-widget{transform:scale(1.8)}
 .avatar-controls{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:6px;z-index:5;white-space:nowrap}
 .avatar-controls button{border:0;border-radius:999px;padding:7px 12px;font:700 12px Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -102,6 +102,7 @@ document.querySelectorAll(".video-play-link").forEach(function(link){
  const w=document.getElementById("jonathan-avatar-widget"),call=document.getElementById("jonathan-avatar-call"),expand=document.getElementById("jonathan-avatar-expand"),display=document.getElementById("jonathan-avatar-display");
  if(!w||!call||!expand||!display)return;
  expand.addEventListener("click",function(){const open=display.classList.toggle("expanded");expand.setAttribute("aria-pressed",String(open));});
+ let drag=null;display.addEventListener("pointerdown",function(e){if(e.target.closest(".avatar-controls"))return;if(e.button!==0&&e.pointerType!=="touch")return;const r=display.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};});display.addEventListener("pointermove",function(e){if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;display.style.left=Math.max(0,Math.min(window.innerWidth-display.offsetWidth,drag.left+dx))+"px";display.style.top=Math.max(0,Math.min(window.innerHeight-display.offsetHeight,drag.top+dy))+"px";display.style.right="auto";});function stopDrag(e){if(drag&&drag.id===e.pointerId){if(drag.moved){display.dataset.dragged="1";setTimeout(function(){delete display.dataset.dragged;},0);}drag=null;}}display.addEventListener("pointerup",stopDrag);display.addEventListener("pointercancel",stopDrag);display.addEventListener("click",function(e){if(display.dataset.dragged==="1"){e.preventDefault();e.stopPropagation();}},true);
  call.addEventListener("click",async function(){call.disabled=true;try{await w.micOn();await w.unmute();await w.sendMessage("Please greet the visitor now. Introduce yourself as Jonathan and invite them to talk with you.");}catch(e){console.error(e);alert("The call could not start. Please allow microphone access and try again.");}finally{call.disabled=false;}});
 })();
 </script>
