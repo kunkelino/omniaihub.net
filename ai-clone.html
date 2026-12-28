@@ -18,7 +18,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
 <body>
 <button class="clone-call-button" id="clone-call" type="button">Call Jonathan</button>
 <main class="clone-stage" aria-label="Large centered AI clone and voice experience">
-<lemon-slice-widget id="clone-widget" agent-id="agent_85c199489c7893dd" inline initial-state="active" custom-active-width="432" custom-active-height="768"></lemon-slice-widget>
+<lemon-slice-widget id="clone-widget" agent-id="agent_85c199489c7893dd" inline hide-ui initial-state="active" custom-active-width="432" custom-active-height="768"></lemon-slice-widget>
 </main>
 
 <script>
@@ -44,7 +44,6 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
     try{
       await widget.micOn();
       await widget.unmute();
-      await widget.sendMessage("Please greet the visitor now. Introduce yourself as Jonathan and invite them to talk with you.");
     }catch(error){
       console.error(error);
       alert("The call could not start. Please allow microphone access and try again.");
