@@ -1,140 +1,90 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Omni AI Hub — AI-powered apps, digital experiences, websites, and creative services by Jonathan Kunkel.">
 <title>Omni AI Hub | Project Preview</title>
-<script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script>
 <style>
-:root{--navy:#10172b;--blue:#263b78;--cyan:#59d7df;--ink:#172033;--muted:#64748b;--paper:#f4f7fc;--white:#fff;--line:#e5eaf2;--shadow:0 16px 40px rgba(15,23,42,.10)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif}a{color:inherit}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.navbar{max-width:1240px;margin:auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{font-size:23px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}.brand span{color:#3e69c9}
+:root{--navy:#10172b;--blue:#263b78;--cyan:#59d7df;--ink:#172033;--muted:#64748b;--paper:#f4f7fc;--white:#fff;--line:#e5eaf2;--shadow:0 12px 28px rgba(15,23,42,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}a{color:inherit}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{max-width:1240px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:22px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}.brand span{color:#3e69c9}
 nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}nav a{text-decoration:none;color:#34415d;font-size:14px;font-weight:700}nav a:hover{color:#315ec2}
-.hero{background:radial-gradient(circle at 82% 22%,rgba(89,215,223,.25),transparent 28%),linear-gradient(125deg,#111a33,#263b78 72%,#294e8d);color:#fff;padding:74px 24px 66px}
-.hero-inner{max-width:1240px;margin:auto;display:grid;grid-template-columns:1.2fr .8fr;gap:42px;align-items:center}
-.eyebrow{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 13px;color:#c8f8f7;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-h1{font-size:clamp(38px,5.5vw,68px);line-height:1.02;letter-spacing:-.055em;margin:20px 0 18px;max-width:760px}
-.hero p{font-size:18px;line-height:1.65;color:#e2e9fa;max-width:690px;margin:0}
-.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:13px 18px;text-decoration:none;font-size:14px;font-weight:800;border:1px solid transparent;cursor:pointer}
+.hero{background:linear-gradient(115deg,#111a33,#263b78 72%,#294e8d);color:#fff;padding:27px 24px 29px}
+.hero-inner{max-width:1240px;margin:auto;display:block}
+.eyebrow{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;color:#c8f8f7;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:clamp(27px,3.4vw,43px);line-height:1.08;letter-spacing:-.045em;margin:9px 0;max-width:900px}
+.hero p{font-size:15px;line-height:1.5;color:#e2e9fa;max-width:850px;margin:0}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:10px 15px;text-decoration:none;font-size:13px;font-weight:800;border:1px solid transparent;cursor:pointer}
 .btn-light{background:#fff;color:#1d2d58}.btn-outline{border-color:rgba(255,255,255,.45);color:#fff;background:transparent}
-.avatar-card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
-.avatar-heading{font-size:15px;font-weight:800;margin:0 0 12px}
-.avatar-frame{position:relative;min-height:300px;border-radius:16px;overflow:hidden;background:rgba(3,9,24,.35)}
-.avatar-frame lemon-slice-widget{display:block;width:100%;min-height:300px}
-.unmute{position:absolute;left:50%;bottom:15px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#17264d;border:0;border-radius:999px;padding:12px 18px;font-weight:900;font-size:13px;box-shadow:0 8px 25px rgba(0,0,0,.22);cursor:pointer;z-index:3}
-.unmute:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-.avatar-note{font-size:11px;color:#dbe6ff;margin:10px 2px 0;line-height:1.45}
-main{max-width:1240px;margin:auto;padding:58px 24px 80px}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
+main{max-width:1240px;margin:auto;padding:46px 24px 70px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}
 .kicker{color:#4568b6;text-transform:uppercase;font-size:11px;font-weight:900;letter-spacing:.14em}
-h2{font-size:clamp(27px,3vw,38px);letter-spacing:-.04em;margin:7px 0 0;color:var(--navy)}
+h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.04em;margin:7px 0 0;color:var(--navy)}
 .section-intro{max-width:510px;color:var(--muted);font-size:14px;line-height:1.6;margin:0}
-.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.project{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
-.project-image{position:relative;aspect-ratio:16/9;background:#17213a;overflow:hidden}
-.project-image img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
-.project:hover .project-image img{transform:scale(1.035)}
-.project-image .label{position:absolute;left:12px;top:12px;background:rgba(12,22,48,.78);color:#fff;border-radius:999px;padding:6px 9px;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-.project-body{padding:17px 18px 18px;display:flex;flex-direction:column;flex:1}
-.project h3{font-size:17px;margin:0 0 8px;color:var(--navy)}
-.project p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 16px}
-.project-action{margin-top:auto;color:#315ec2;font-weight:900;font-size:13px;text-decoration:none}
+.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:20px;align-items:stretch}
+.project{background:var(--white);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;height:100%;min-height:350px}
+.project-image{position:relative;display:block;width:100%;aspect-ratio:16/9;flex:0 0 auto;background:#17213a;overflow:hidden}
+.project-image img,.project-image video{width:100%;height:100%;display:block;object-fit:cover}
+.project-image .label{position:absolute;left:11px;top:11px;background:rgba(12,22,48,.8);color:#fff;border-radius:999px;padding:6px 9px;font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;pointer-events:none}
+.project-body{padding:15px 17px 17px;display:flex;flex-direction:column;flex:1;min-height:155px}
+.project h3{font-size:16px;line-height:1.3;margin:0 0 8px;color:var(--navy)}
+.project p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.project-action{margin-top:auto;color:#315ec2;font-weight:900;font-size:13px;text-decoration:none;align-self:flex-start}
 .project-action:hover{text-decoration:underline}
-.about-contact{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:70px}
-.info-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
+.about-contact{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:58px}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:23px;box-shadow:var(--shadow)}
 .info-card p{font-size:14px;line-height:1.7;color:var(--muted)}
-.info-card a{color:#315ec2;font-weight:800;text-decoration:none}
-.info-card a:hover{text-decoration:underline}
-.social-placeholder{border:1px dashed #bdc9dd;border-radius:12px;padding:15px;color:#64748b;font-size:13px;line-height:1.6;background:#f9fbff}
-.contact-lines{display:grid;gap:10px;margin-top:16px;font-size:14px}
-footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:#718096;font-size:12px}
-@media(max-width:900px){.hero-inner{grid-template-columns:1fr}.avatar-card{max-width:540px}.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:14px 18px}.navbar nav{gap:14px}.hero{padding:48px 18px}.hero-inner{gap:28px}main{padding:42px 18px 60px}.section-head{align-items:flex-start;flex-direction:column}.projects,.about-contact{grid-template-columns:1fr}.avatar-frame,.avatar-frame lemon-slice-widget{min-height:270px}}
+.info-card a{color:#315ec2;font-weight:800;text-decoration:none}.info-card a:hover{text-decoration:underline}
+.social-placeholder{border:1px dashed #bdc9dd;border-radius:12px;padding:14px;color:#64748b;font-size:13px;line-height:1.6;background:#f9fbff}
+.contact-lines{display:grid;gap:10px;margin-top:14px;font-size:14px}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:#718096;font-size:12px}
+@media(max-width:900px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}.about-contact{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px}.navbar nav{gap:14px}.hero{padding:23px 18px}main{padding:36px 18px 52px}.section-head{align-items:flex-start;flex-direction:column}.projects,.about-contact{grid-template-columns:1fr}.project{min-height:0}}
 </style>
 </head>
 <body>
-<header>
- <div class="navbar">
-  <a class="brand" href="#top">Omni <span>AI</span> Hub</a>
-  <nav aria-label="Main navigation">
-   <a href="resume.html">About Us</a>
-   <a href="#projects">Projects</a>
-   <a href="#social">Social Media</a>
-   <a href="#contact">Contact</a>
-  </nav>
- </div>
-</header>
-<section class="hero" id="top">
- <div class="hero-inner">
-  <div>
-   <span class="eyebrow">Creative technology · AI solutions</span>
-   <h1>Ideas turned into useful digital experiences.</h1>
-   <p>Welcome to Omni AI Hub. Explore a selection of apps, AI-powered experiences, websites, and creative projects built to help people and businesses move forward.</p>
-   <div class="hero-cta">
-    <a class="btn btn-light" href="#projects">Explore the projects</a>
-    <a class="btn btn-outline" href="mailto:Jonathan@omniaihub.net?subject=Omni%20AI%20Hub%20demonstration%20request">Request a demonstration</a>
-   </div>
-  </div>
-  <aside class="avatar-card" aria-label="Meet Jonathan's AI avatar">
-   <div class="avatar-heading">Meet Jonathan's AI assistant</div>
-   <div class="avatar-frame">
-    <lemon-slice-widget id="jonathan-avatar" agent-id="agent_85c199489c7893dd"></lemon-slice-widget>
-    <button class="unmute" id="unmute-avatar" type="button">Click here to unmute</button>
-   </div>
-   <div class="avatar-note" id="avatar-status">Tap the button to turn on the avatar's audio. The greeting is being prepared for the agent.</div>
-  </aside>
+<header><div class="navbar">
+ <a class="brand" href="#top">Omni <span>AI</span> Hub</a>
+ <nav aria-label="Main navigation"><a href="resume.html">About Us</a><a href="#projects">Projects</a><a href="#social">Social Media</a><a href="#contact">Contact</a></nav>
+</div></header>
+<section class="hero" id="top"><div class="hero-inner">
+ <span class="eyebrow">Welcome to Omni AI Hub · Boston, Massachusetts</span>
+ <h1>Ideas turned into useful digital experiences.</h1>
+ <p>Explore my apps, AI-powered projects, websites, and creative work. Choose a project below to see a preview, watch a video, or request a demonstration to discover how I can help your business grow.</p>
+ <div class="hero-cta"><a class="btn btn-light" href="#projects">Explore the projects</a><a class="btn btn-outline" href="mailto:Jonathan@omniaihub.net?subject=Omni%20AI%20Hub%20demonstration%20request">Request a demonstration</a></div>
+</div></section>
+<main>
+<section id="projects">
+ <div class="section-head"><div><div class="kicker">Selected work</div><h2>Projects &amp; demonstrations</h2></div><p class="section-intro">Choose a project you're curious about. These are portfolio previews—not unrestricted access to private applications. Ask for a guided demonstration of the features that matter to your business.</p></div>
+ <div class="projects">
+  <article class="project"><div class="project-image"><img src="lifehub-preview.jpg" alt="LifeHub project preview"><span class="label">App preview</span></div><div class="project-body"><h3>LifeHub</h3><p>A personal organization and productivity concept designed to bring everyday tools and information together.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=LifeHub%20demonstration%20request">Request a demonstration →</a></div></article>
+  <article class="project"><div class="project-image"><img src="lifehub-preview.jpg" alt="LifeHub Beta preview"><span class="label">App preview</span></div><div class="project-body"><h3>LifeHub Beta Version</h3><p>An expanded multi-user direction for the LifeHub experience. Ask to see the current feature set.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=LifeHub%20Beta%20demonstration%20request">Request a demonstration →</a></div></article>
+  <article class="project"><div class="project-image"><img src="speak4-preview.jpg" alt="Speak for Glenn project preview"><span class="label">AI accessibility</span></div><div class="project-body"><h3>Speak for Glenn</h3><p>An accessibility-focused communication concept bringing sign language, speech, and AI-assisted interaction together.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=Speak%20for%20Glenn%20demonstration%20request">Request a demonstration →</a></div></article>
+  <article class="project"><a class="project-image" href="ofn.html" aria-label="Open One From Now"><img src="ofn-preview.jpg" alt="One From Now community support project"><span class="label">Community support</span></a><div class="project-body"><h3>How We Got Here &amp; How We Survive — One From Now</h3><p>A community-support website focused on helping people find resources, support, and a path forward.</p><a class="project-action" href="ofn.html">Open One From Now →</a></div></article>
+  <article class="project"><div class="project-image"><img src="games/room/talk.jpg" alt="Games project preview"><span class="label">Interactive project</span></div><div class="project-body"><h3>Games</h3><p>An interactive entertainment project. Ask for a guided look at the experience.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=Games%20project%20demonstration%20request">Request a demonstration →</a></div></article>
+  <article class="project"><div class="project-image"><img src="ai-clone-tile.jpg" alt="AI clone and voice project preview"><span class="label">AI avatar</span></div><div class="project-body"><h3>Make Your Own AI Clone and Voice</h3><p>An AI avatar concept exploring personalized digital faces and voice experiences.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=AI%20Clone%20demonstration%20request">Request a demonstration →</a></div></article>
+  <article class="project"><div class="project-image"><img src="https://img.youtube.com/vi/iSAq5QqCaFI/hqdefault.jpg" alt="Sample AI commercial video thumbnail"><span class="label">Video production</span></div><div class="project-body"><h3>Sample AI Commercial</h3><p>A sample of AI-assisted commercial and promotional video production.</p><a class="project-action" href="https://www.youtube.com/watch?v=iSAq5QqCaFI" target="_blank" rel="noopener noreferrer">Watch sample video →</a></div></article>
+  <article class="project"><div class="project-image"><img src="https://img.youtube.com/vi/6lhyfMfMqyE/hqdefault.jpg" alt="Client social media advertisement thumbnail"><span class="label">Client work</span></div><div class="project-body"><h3>Actual Social Media Ad for a Client</h3><p>A published example of short-form promotional content created for a client.</p><a class="project-action" href="https://www.youtube.com/watch?v=6lhyfMfMqyE" target="_blank" rel="noopener noreferrer">Watch sample video →</a></div></article>
+  <article class="project"><div class="project-image"><img src="holy-family-tile.jpg" alt="Sample website preview"><span class="label">Web design</span></div><div class="project-body"><h3>Sample Cologne Website</h3><p>A sample website project showing a branded product and retail-style digital experience.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=Sample%20website%20demonstration%20request">Request a demonstration →</a></div></article>
+  <article class="project"><a class="project-image" href="https://gofund.me/2f60b2c52" target="_blank" rel="noopener noreferrer" aria-label="Open A Village for John's New Beginning GoFundMe"><img src="jk.png" alt="A Village for John's New Beginning GoFundMe campaign"><span class="label">Campaign project</span></a><div class="project-body"><h3>A Village for John's New Beginning</h3><p>My GoFundMe campaign and the story behind this community effort.</p><a class="project-action" href="https://gofund.me/2f60b2c52" target="_blank" rel="noopener noreferrer">Visit my GoFundMe →</a></div></article>
+  <article class="project"><div class="project-image"><video class="preview-video" controls preload="metadata" playsinline><source src="video5.mp4" type="video/mp4"></video><span class="label">Video preview</span></div><div class="project-body"><h3>Dog Video</h3><p>Click the video controls to play.</p><a class="project-action video-play-link" href="#">Play video →</a></div></article>
+  <article class="project"><div class="project-image"><video class="preview-video" controls preload="metadata" playsinline><source src="Download%20(1).mp4" type="video/mp4"></video><span class="label">Video preview</span></div><div class="project-body"><h3>People Around the Barn</h3><p>Click the video controls to play.</p><a class="project-action video-play-link" href="#">Play video →</a></div></article>
  </div>
 </section>
-<main>
- <section id="projects">
-  <div class="section-head">
-   <div><div class="kicker">Selected work</div><h2>Projects & demonstrations</h2></div>
-   <p class="section-intro">Choose a project you're curious about. These are portfolio previews—not unrestricted access to private applications. Ask for a guided demonstration of the features that matter to your business.</p>
-  </div>
-  <div class="projects">
-   <article class="project"><div class="project-image"><img src="lifehub-preview.jpg" alt="LifeHub project preview"><span class="label">App preview</span></div><div class="project-body"><h3>LifeHub</h3><p>A personal organization and productivity concept designed to bring everyday tools and information together.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=LifeHub%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="lifehub-preview.png" alt="LifeHub Beta preview"><span class="label">App preview</span></div><div class="project-body"><h3>LifeHub Beta Version</h3><p>An expanded multi-user direction for the LifeHub experience. Ask to see the current feature set.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=LifeHub%20Beta%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="speak4-preview.jpg" alt="Speak for Glenn project preview"><span class="label">AI accessibility</span></div><div class="project-body"><h3>Speak for Glenn</h3><p>An accessibility-focused communication concept bringing sign language, speech, and AI-assisted interaction together.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=Speak%20for%20Glenn%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="ofn-preview.jpg" alt="One From Now project preview"><span class="label">Community support</span></div><div class="project-body"><h3>One From Now — Homeless and Helpless Assistance</h3><p>A community-support concept focused on helping people find information, resources, and a path toward stability.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=One%20From%20Now%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="games/room/talk.jpg" alt="Games project preview"><span class="label">Interactive project</span></div><div class="project-body"><h3>Games</h3><p>An interactive entertainment project. Ask for a guided look at the experience.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=Games%20project%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="ai-clone-tile.jpg" alt="AI clone and voice project preview"><span class="label">AI avatar</span></div><div class="project-body"><h3>Make Your Own AI Clone and Voice</h3><p>An AI avatar concept exploring personalized digital faces and voice experiences.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=AI%20Clone%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="https://img.youtube.com/vi/iSAq5QqCaFI/hqdefault.jpg" alt="Sample AI commercial video thumbnail"><span class="label">Video production</span></div><div class="project-body"><h3>Sample AI Commercial</h3><p>A sample of AI-assisted commercial and promotional video production.</p><a class="project-action" href="https://www.youtube.com/watch?v=iSAq5QqCaFI" target="_blank" rel="noopener noreferrer">Watch sample video →</a></div></article>
-   <article class="project"><div class="project-image"><img src="https://img.youtube.com/vi/6lhyfMfMqyE/hqdefault.jpg" alt="Client social media advertisement thumbnail"><span class="label">Client work</span></div><div class="project-body"><h3>Actual Social Media Ad for a Client</h3><p>A published example of short-form promotional content created for a client.</p><a class="project-action" href="https://www.youtube.com/watch?v=6lhyfMfMqyE" target="_blank" rel="noopener noreferrer">Watch sample video →</a></div></article>
-   <article class="project"><div class="project-image"><img src="holy-family-tile.jpg" alt="Sample website preview"><span class="label">Web design</span></div><div class="project-body"><h3>Sample Cologne Website</h3><p>A sample website project showing a branded product and retail-style digital experience.</p><a class="project-action" href="mailto:Jonathan@omniaihub.net?subject=Sample%20website%20demonstration%20request">Request a demonstration →</a></div></article>
-   <article class="project"><div class="project-image"><img src="gofundme-portfolio-tile.webp" alt="A Village for John's New Beginning campaign preview"><span class="label">Campaign project</span></div><div class="project-body"><h3>A Village for John's New Beginning</h3><p>A fundraising campaign and storytelling project.</p><a class="project-action" href="https://gofund.me/2f60b2c52" target="_blank" rel="noopener noreferrer">View campaign →</a></div></article>
-  </div>
- </section>
- <section class="about-contact">
-  <article class="info-card" id="about"><div class="kicker">About</div><h2>About Omni AI Hub</h2><p>Omni AI Hub is the creative technology portfolio of Jonathan Kunkel, showcasing AI-assisted apps, digital experiences, website projects, and media production.</p><p><a href="resume.html">View Jonathan's résumé →</a></p></article>
-  <article class="info-card" id="social"><div class="kicker">Stay connected</div><h2>Social Media</h2><p>Follow along for project updates, new demonstrations, and creative work.</p><div class="social-placeholder">Social media profile links will be added here once the exact account URLs are supplied. No unverified accounts are linked.</div></article>
-  <article class="info-card" id="contact"><div class="kicker">Get in touch</div><h2>Contact</h2><p>Have a project in mind? Contact Jonathan to discuss a website, AI tool, video, or custom digital experience.</p><div class="contact-lines"><a href="mailto:jonmichaelsjon@gmail.com">Personal: jonmichaelsjon@gmail.com</a><a href="mailto:Jonathan@omniaihub.net">Business: Jonathan@omniaihub.net</a><a href="tel:6464384703">Phone: 646-438-4703</a><span>Boston, Massachusetts</span></div></article>
- </section>
+<section class="about-contact">
+ <article class="info-card" id="about"><div class="kicker">About</div><h2>About Omni AI Hub</h2><p>Omni AI Hub is the creative technology portfolio of Jonathan Kunkel, showcasing AI-assisted apps, digital experiences, website projects, and media production.</p><p><a href="resume.html">View Jonathan's résumé →</a></p></article>
+ <article class="info-card" id="social"><div class="kicker">Stay connected</div><h2>Social Media</h2><p>Follow along for project updates, new demonstrations, and creative work.</p><div class="social-placeholder">Social media profile links will be added here once the exact account URLs are supplied. No unverified accounts are linked.</div></article>
+ <article class="info-card" id="contact"><div class="kicker">Get in touch</div><h2>Contact</h2><p>Have a project in mind? Contact Jonathan to discuss a website, AI tool, video, or custom digital experience.</p><div class="contact-lines"><a href="mailto:jonmichaelsjon@gmail.com">Personal: jonmichaelsjon@gmail.com</a><a href="mailto:Jonathan@omniaihub.net">Business: Jonathan@omniaihub.net</a><a href="tel:6464384703">Phone: 646-438-4703</a><span>Boston, Massachusetts</span></div></article>
+</section>
 </main>
 <footer>© <span id="year"></span> Omni AI Hub · Jonathan Kunkel</footer>
 <script>
 document.getElementById("year").textContent=new Date().getFullYear();
-const unmuteButton=document.getElementById("unmute-avatar");
-const avatarStatus=document.getElementById("avatar-status");
-unmuteButton.addEventListener("click",async function(){
- const widget=document.getElementById("jonathan-avatar");
- unmuteButton.disabled=true;
- unmuteButton.textContent="Connecting…";
- try{
-  await customElements.whenDefined("lemon-slice-widget");
-  if(typeof widget.unmute==="function") await widget.unmute();
-  widget.setAttribute("controlled-widget-state","active");
-  unmuteButton.textContent="Audio enabled";
-  avatarStatus.textContent="Your avatar is opening. Its spoken welcome message must be set as the agent's opening greeting in Lemon Slice.";
- }catch(error){
-  unmuteButton.disabled=false;
-  unmuteButton.textContent="Click here to unmute";
-  avatarStatus.textContent="The avatar could not be unmuted just now. Please try again.";
- }
+document.querySelectorAll(".video-play-link").forEach(function(link){
+ link.addEventListener("click",function(event){event.preventDefault();const video=link.closest(".project").querySelector("video");if(video.paused){video.play().catch(function(){});}else{video.pause();}});
 });
 </script>
-</body>
-</html>
+</body></html>
