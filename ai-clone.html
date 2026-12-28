@@ -8,7 +8,9 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;min-height:100%;margin:0;padding:0}
 body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f7fc}
-.clone-stage{width:100vw;height:100vh;height:100dvh;margin:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}\n.clone-frame{flex:0 0 auto;position:relative;padding:2px;border:2px solid #a9dbe5;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 8px 24px rgba(16,23,43,.22);overflow:hidden}\n.clone-frame lemon-slice-widget{display:block;width:432px;height:768px;max-width:none;max-height:none;margin:0;aspect-ratio:9/16;border-radius:14px;overflow:hidden}
+.clone-stage{width:100vw;height:100vh;height:100dvh;margin:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.clone-frame{flex:0 0 auto;position:relative;padding:2px;border:2px solid #a9dbe5;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 8px 24px rgba(16,23,43,.22);overflow:hidden}
+.clone-frame lemon-slice-widget{display:block;width:432px;height:768px;max-width:none;max-height:none;margin:0;aspect-ratio:9/16;border-radius:14px;overflow:hidden}
 .clone-call-button{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;border:0;border-radius:999px;padding:12px 24px;background:#16a34a;color:#fff;font:700 15px Arial,Helvetica,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer}
 .clone-call-button:disabled{opacity:.7;cursor:wait}
 </style>
@@ -17,13 +19,14 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
 <body>
 <button class="clone-call-button" id="clone-call" type="button">Call Jonathan</button>
 <main class="clone-stage" aria-label="Large centered AI clone and voice experience">
-<lemon-slice-widget id="clone-widget" agent-id="agent_85c199489c7893dd" inline hide-ui initial-state="active" custom-active-width="432" custom-active-height="768"></lemon-slice-widget>
+<div class="clone-frame" id="clone-frame"><lemon-slice-widget id="clone-widget" agent-id="agent_85c199489c7893dd" inline hide-ui initial-state="active" custom-active-width="432" custom-active-height="768"></lemon-slice-widget></div>
 </main>
 
 <script>
 (function(){
   const widget=document.getElementById('clone-widget');
-  const call=document.getElementById('clone-call');\n  const frame=document.getElementById('clone-frame');
+  const call=document.getElementById('clone-call');
+  const frame=document.getElementById('clone-frame');
   function fitAvatar(){
     const pad=24;
     const maxWidth=432;
