@@ -24,7 +24,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
   function fitAvatar(){
     const pad=24;
     const maxWidth=432;
-    const width=Math.max(1,Math.min(maxWidth,window.innerWidth- pad,((window.visualViewport&&window.visualViewport.height)||window.innerHeight)-pad)*9/16);
+    const availableHeight=((window.visualViewport&&window.visualViewport.height)||window.innerHeight)-pad;\n    const width=Math.max(1,Math.min(maxWidth,window.innerWidth-pad,availableHeight*9/16));
     const height=width*16/9;
     widget.style.width=width+'px';
     widget.style.height=height+'px';
