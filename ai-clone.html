@@ -8,9 +8,9 @@
 *{box-sizing:border-box}
 html,body{width:100%;min-height:100%;margin:0;padding:0;background:#fff}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:auto}
-.clone-stage{width:min(100vw,1100px);height:100vh;min-height:640px;margin:auto;display:flex;align-items:center;justify-content:center;padding:18px}
-.clone-stage lemon-slice-widget{display:block;width:100%;height:100%;min-height:600px;max-width:1000px;margin:auto}
-@media(max-width:700px){.clone-stage{min-height:100vh;height:100vh;padding:0}.clone-stage lemon-slice-widget{min-height:100vh}}
+.clone-stage{width:100vw;height:100vh;min-height:800px;margin:auto;display:flex;align-items:stretch;justify-content:center;padding:0}
+.clone-stage lemon-slice-widget{display:block;width:100%;height:100%;min-height:800px;max-width:none;margin:0}
+@media(max-width:700px){.clone-stage{min-height:100vh;height:100vh;padding:0}.clone-stage lemon-slice-widget{width:100%;height:100vh;min-height:100vh}}
 </style>
 <script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script>
 </head>
