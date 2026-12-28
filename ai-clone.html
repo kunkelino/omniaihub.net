@@ -6,17 +6,35 @@
 <title>Make Your Own AI Clone and Voice — Jonathan Kunkel</title>
 <style>
 *{box-sizing:border-box}
-html,body{width:100%;min-height:100%;margin:0;padding:0;background:#fff}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:auto;background:#f4f7fc}
-.clone-stage{width:min(770px,100vw);min-height:min(650px,100vh);margin:0 auto;display:flex;align-items:center;justify-content:center;padding:20px}
-.clone-stage lemon-slice-widget{display:block;width:100%;height:min(546px,calc(100vh - 40px));min-height:476px;max-width:none;margin:0}
-@media(max-width:700px){.clone-stage{width:100%;min-height:100vh;padding:12px}.clone-stage lemon-slice-widget{width:100%;height:min(546px,calc(100vh - 24px));min-height:455px}}
+html,body{width:100%;height:100%;min-height:100%;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f7fc}
+.clone-stage{width:100vw;height:100vh;height:100dvh;margin:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.clone-stage lemon-slice-widget{display:block;flex:0 0 auto;width:432px;height:768px;max-width:none;max-height:none;margin:0;aspect-ratio:9/16}
 </style>
 <script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script>
 </head>
 <body>
 <main class="clone-stage" aria-label="Large centered AI clone and voice experience">
-<lemon-slice-widget agent-id="agent_85c199489c7893dd" inline initial-state="active" custom-active-width="700" custom-active-height="546"></lemon-slice-widget>
+<lemon-slice-widget agent-id="agent_85c199489c7893dd" inline initial-state="active" custom-active-width="432" custom-active-height="768"></lemon-slice-widget>
 </main>
+
+<script>
+(function(){
+  const widget=document.querySelector('.clone-stage lemon-slice-widget');
+  function fitAvatar(){
+    const pad=24;
+    const maxWidth=432;
+    const width=Math.max(1,Math.min(maxWidth,window.innerWidth- pad,((window.visualViewport&&window.visualViewport.height)||window.innerHeight)-pad)*9/16);
+    const height=width*16/9;
+    widget.style.width=width+'px';
+    widget.style.height=height+'px';
+    widget.setAttribute('custom-active-width',String(Math.round(width)));
+    widget.setAttribute('custom-active-height',String(Math.round(height)));
+  }
+  fitAvatar();
+  window.addEventListener('resize',fitAvatar);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',fitAvatar);
+})();
+</script>
 </body>
 </html>
