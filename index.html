@@ -85,29 +85,31 @@ p,li{font-size:14px;line-height:1.5;color:#334155;}
   </div>
   <h2 class="title">Portfolio</h2>
   <div id="portfolio">
-    <a class="box fundraiser-tile" href="https://gofund.me/2f60b2c52" target="_blank" rel="noopener noreferrer" aria-label="Open A Village for John’s New Beginning"><img src="jk.png" alt="A Village for John’s New Beginning, with photo and original GoFundMe QR code"></a>
+    <a class="box fundraiser-tile" href="https://gofund.me/2f60b2c52" target="_blank" rel="noopener noreferrer" aria-label="Open Jonathan's GoFundMe"><img src="jk.png" alt="Jonathan's GoFundMe, with photo and original GoFundMe QR code"><span class="cap">Jonathan's GoFundMe</span></a>
     <form class="box passcode-tile" id="lifehub-gate" action="lifehub.html">
       <div class="passcode-inner">
         <div class="passcode-title">LifeHub</div>
         <label for="lifehub-pin">Passcode</label>
-        <input id="lifehub-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Passcode">
+        <input id="lifehub-pin" name="pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Passcode">
         <button type="submit">Enter</button>
         <div class="passcode-err" id="lifehub-err"></div>
       </div>
     </form>
-    <a class="box orders-tile" href="https://lifehub-beta.omniaihub.net" target="_blank" rel="noopener noreferrer">
-      <div>
-        <div class="orders-icon">🚀</div>
-        <strong>LifeHub Beta Version</strong>
-        <small>Multi-user accounts · 4 custom video channels · 2-way Calendar &amp; Unified Inbox</small>
+    <form class="box passcode-tile" id="lifehub-beta-gate" action="https://lifehub-beta.omniaihub.net">
+      <div class="passcode-inner">
+        <div class="passcode-title">LifeHub Beta Version</div>
+        <label for="lifehub-beta-pin">Passcode</label>
+        <input id="lifehub-beta-pin" name="pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Passcode">
+        <button type="submit">Enter</button>
+        <div class="passcode-err" id="lifehub-beta-err"></div>
       </div>
-    </a>
+    </form>
     <a class="box" href="games.html"><img src="games/room/talk.jpg" alt="Games"><span class="cap">Games</span></a>
     <form class="box passcode-tile" id="speak4-gate" action="spk4gln.html">
       <div class="passcode-inner">
         <div class="passcode-title">Speak for Glenn</div>
         <label for="speak4-pin">Passcode</label>
-        <input id="speak4-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Passcode">
+        <input id="speak4-pin" name="pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Passcode">
         <button type="submit">Enter</button>
         <div class="passcode-err" id="speak4-err"></div>
       </div>
@@ -116,7 +118,7 @@ p,li{font-size:14px;line-height:1.5;color:#334155;}
       <div class="passcode-inner">
         <div class="passcode-title">Co-Pilot</div>
         <label for="copilot-pin">Passcode</label>
-        <input id="copilot-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Passcode">
+        <input id="copilot-pin" name="pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Passcode">
         <button type="submit">Enter</button>
         <div class="passcode-err" id="copilot-err"></div>
       </div>
@@ -125,17 +127,25 @@ p,li{font-size:14px;line-height:1.5;color:#334155;}
     <div class="box yt" data-id="iSAq5QqCaFI">
       <img src="https://img.youtube.com/vi/iSAq5QqCaFI/sddefault.jpg" alt="Video commercial sample">
       <span class="play-badge">▶</span>
-      <span class="cap">Sample Commercial I Made</span>
+      <span class="cap">Sample AI Commercial</span>
       <button class="expand" type="button">Expand</button>
     </div>
     <div class="box yt" data-id="6lhyfMfMqyE">
       <img src="https://img.youtube.com/vi/6lhyfMfMqyE/maxresdefault.jpg" alt="Actual client video for social media">
       <span class="play-badge">▶</span>
-      <span class="cap">Social Media Ad I Made for a Client</span>
+      <span class="cap">Actual Client Video for social media</span>
       <button class="expand" type="button">Expand</button>
     </div>
-    <a class="box" href="sample-website.html"><img src="holy-family-tile.jpg" alt="Sample Website"><span class="cap">Sample Website</span></a>
-    <a class="box" href="ofn.html"><img src="ofn-preview.jpg" alt="One From Now"><span class="cap">One From Now</span></a>
+    <a class="box" href="sample-website.html"><img src="holy-family-tile.jpg" alt="Sample Cologne Website"><span class="cap">Sample Cologne Website</span></a>
+    <form class="box passcode-tile" id="ofn-gate" action="ofn.html">
+      <div class="passcode-inner">
+        <div class="passcode-title">One From Now Homeless and Helpless Assistance</div>
+        <label for="ofn-pin">Passcode</label>
+        <input id="ofn-pin" name="pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Passcode">
+        <button type="submit">Enter</button>
+        <div class="passcode-err" id="ofn-err"></div>
+      </div>
+    </form>
     <section class="wide" id="contact">
       <div class="wide-grid">
         <div>
@@ -307,7 +317,7 @@ document.querySelectorAll(".local-vid").forEach(function(box){
 document.getElementById("lifehub-gate").addEventListener("submit", function(e){
   e.preventDefault();
   var pin=(document.getElementById("lifehub-pin").value||"").replace(/\D/g,"");
-  if(pin==="4357"){
+  if(pin==="02116"){
     sessionStorage.setItem("lifehub_ok","1");
     sessionStorage.setItem("jk_gate_ok","1");
     location.href="lifehub.html";
@@ -330,7 +340,7 @@ document.getElementById("speak4-pin").addEventListener("keydown", function(e){
 document.getElementById("speak4-gate").addEventListener("submit", function(e){
   e.preventDefault();
   var pin=(document.getElementById("speak4-pin").value||"").replace(/\D/g,"");
-  if(pin==="4357"){
+  if(pin==="02116"){
     sessionStorage.setItem("speak4_ok","1");
     location.href="spk4gln.html";
   } else {
@@ -366,10 +376,35 @@ document.addEventListener("keydown", function(e){
   document.body.classList.remove("yt-video-full");
 });
 
+document.getElementById("lifehub-beta-gate").addEventListener("submit", function(e){
+  e.preventDefault();
+  var pin=(document.getElementById("lifehub-beta-pin").value||"").replace(/\D/g,"");
+  if(pin==="02116"){
+    location.href="https://lifehub-beta.omniaihub.net";
+  } else {
+    document.getElementById("lifehub-beta-err").textContent="Wrong passcode";
+  }
+});
+document.getElementById("lifehub-beta-pin").addEventListener("keydown", function(e){
+  if(e.key==="Enter"){e.preventDefault();document.getElementById("lifehub-beta-gate").requestSubmit();}
+});
+document.getElementById("ofn-gate").addEventListener("submit", function(e){
+  e.preventDefault();
+  var pin=(document.getElementById("ofn-pin").value||"").replace(/\D/g,"");
+  if(pin==="02116"){
+    sessionStorage.setItem("ofn_ok","1");
+    location.href="ofn.html";
+  } else {
+    document.getElementById("ofn-err").textContent="Wrong passcode";
+  }
+});
+document.getElementById("ofn-pin").addEventListener("keydown", function(e){
+  if(e.key==="Enter"){e.preventDefault();document.getElementById("ofn-gate").requestSubmit();}
+});
 document.getElementById("copilot-gate").addEventListener("submit", function(e){
   e.preventDefault();
   var pin=(document.getElementById("copilot-pin").value||"").replace(/\\D/g,"");
-  if(pin==="4357"){
+  if(pin==="02116"){
     sessionStorage.setItem("copilot_ok","1");
     location.href="parent-copilot.html";
   } else {
