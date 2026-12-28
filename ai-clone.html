@@ -35,6 +35,8 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
     const height=width*16/9;
     widget.style.width=width+'px';
     widget.style.height=height+'px';
+    frame.style.width=(width+8)+'px';
+    frame.style.height=(height+8)+'px';
     widget.setAttribute('custom-active-width',String(Math.round(width)));
     widget.setAttribute('custom-active-height',String(Math.round(height)));
   }
