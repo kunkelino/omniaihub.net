@@ -204,31 +204,31 @@ body.lh-video-full{overflow:hidden;}
 .email-filters{display:flex;gap:8px;flex-wrap:wrap;}
 .email-filter-btn{border:1px solid var(--border);background:#f3f4f6;color:var(--text);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;}
 .email-filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
-.email-split{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start;}
-.email-list{display:grid;gap:8px;}
-.email-row{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;width:100%;}
+.email-list{display:grid;gap:10px;}
+.email-row{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:#fff;cursor:pointer;text-align:left;width:100%;transition:border-color .15s ease,background .15s ease;}
+.email-row:hover{border-color:#c7d2fe;background:#f9fafb;}
 .email-row.unread{background:#f5f7ff;border-color:#c7d2fe;}
-.email-row.selected{outline:2px solid var(--primary);background:#eef2ff;}
 .email-row-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
 .email-sender{font-weight:800;color:var(--text);font-size:14px;display:flex;align-items:center;gap:6px;}
 .unread-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);display:inline-block;}
 .email-subject{font-weight:700;font-size:14px;margin:4px 0 2px;color:var(--text);}
 .email-snippet{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.email-reader{border:1px solid var(--border);border-radius:16px;padding:18px;background:#f9fafb;min-height:280px;}
-.email-reader h3{margin:0 0 6px;font-size:19px;}
+.email-modal-box{position:relative;max-height:90vh;overflow-y:auto;}
+.email-close-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:#f3f4f6;color:var(--text);font-size:18px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.email-close-x:hover{background:#e5e7eb;}
+.email-modal-box h3{margin:0 42px 8px 0;font-size:20px;}
 .email-reader-meta{font-size:13px;color:var(--muted);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);}
 .email-reader-body{font-size:14px;line-height:1.65;white-space:pre-wrap;color:var(--text);}
 .email-reply-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:grid;gap:10px;}
-@media(max-width:900px){.email-split{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
 <a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
 
 <header>
-  <div class="logo">🧠 LifeHub <span style="font-size:13px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:6px">Beta Demo</span></div>
+  <div class="logo">🧠 LifeHub <span style="font-size:13px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:6px">Beta</span></div>
   <div class="tagline">Your life. One place.</div>
-  <div class="demo-banner">Interactive sample workspace · Fake demo data <button type="button" class="demo-reset-btn" onclick="resetBetaDemo()">Reset Demo</button></div>
+  <div class="demo-banner">Interactive sample workspace <button type="button" class="demo-reset-btn" onclick="resetBetaDemo()">Reset</button></div>
 </header>
 <nav id="mainNav">
   <button class="active" onclick="showPage('home',this)">🏠 Home</button>
@@ -432,7 +432,7 @@ body.lh-video-full{overflow:hidden;}
       </div>
       <div class="item-actions" style="margin-top:0">
         <button type="button" class="primary" onclick="openComposeModal()">✉️ Compose</button>
-        <button type="button" class="secondary" onclick="resetBetaDemo()">🔄 Reset Sample Data</button>
+        <button type="button" class="secondary" onclick="resetBetaDemo()">🔄 Reset</button>
       </div>
     </div>
     <div class="email-toolbar">
@@ -443,10 +443,7 @@ body.lh-video-full{overflow:hidden;}
       </div>
       <input id="emailSearch" placeholder="Search sample emails..." oninput="renderEmails()" style="max-width:280px">
     </div>
-    <div class="email-split">
-      <div class="email-list" id="emailList"></div>
-      <div class="email-reader" id="emailReader"></div>
-    </div>
+    <div class="email-list" id="emailList"></div>
   </div>
 </section>
 </div>
@@ -500,6 +497,10 @@ body.lh-video-full{overflow:hidden;}
   <button id="newsPipClose" type="button" onclick="closeNewsPip()">×</button>
   <iframe id="newsPipFrame" title="Boston news" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope" allowfullscreen playsinline></iframe>
 </div>
+<div class="modal" id="emailReaderModal" onclick="closeEmailModal()"><div class="modal-box email-modal-box" onclick="event.stopPropagation()">
+  <button type="button" class="email-close-x" aria-label="Close email" onclick="closeEmailModal()">✕</button>
+  <div id="emailReaderContent"></div>
+</div></div>
 <div class="modal" id="composeModal"><div class="modal-box" onclick="event.stopPropagation()">
   <h2>✉️ Compose Sample Email</h2>
   <form onsubmit="sendSampleEmail(event)">
@@ -639,7 +640,6 @@ function initializeTodayData(forceReset){
   if(emails === null || forceReset){
     emails=sampleEmailsSeed();
   }
-  if(!selectedEmailId && emails.length) selectedEmailId=emails[0].id;
 
   saveAll();
 }
@@ -1551,7 +1551,7 @@ function resetBetaDemo(){
   renderAll();
   syncGoogleCalendar(true);
   syncICloudCalendar(true);
-  toast("Sample demo data restored.");
+  toast("Sample workspace restored.");
 }
 function setEmailFilter(filter, btn){
   emailFilter=filter;
@@ -1559,11 +1559,22 @@ function setEmailFilter(filter, btn){
   if(btn) btn.classList.add("active");
   renderEmails();
 }
+function openEmailModal(){
+  const m=document.getElementById("emailReaderModal");
+  if(m) m.classList.add("show");
+}
+function closeEmailModal(){
+  selectedEmailId=null;
+  const m=document.getElementById("emailReaderModal");
+  if(m) m.classList.remove("show");
+}
 function selectEmail(id){
   selectedEmailId=id;
   const item=(emails||[]).find(m=>m.id===id);
   if(item && item.unread){ item.unread=false; saveAll(); }
   renderEmails();
+  renderEmailReader(id);
+  openEmailModal();
   renderDaySummary();
 }
 function toggleEmailUnread(id){
@@ -1572,11 +1583,12 @@ function toggleEmailUnread(id){
   item.unread=!item.unread;
   saveAll();
   renderEmails();
+  if(selectedEmailId===id) renderEmailReader(id);
   renderDaySummary();
 }
 function deleteEmail(id){
   emails=(emails||[]).filter(m=>m.id!==id);
-  if(selectedEmailId===id) selectedEmailId=emails[0]?emails[0].id:null;
+  if(selectedEmailId===id) closeEmailModal();
   saveAll();
   renderEmails();
   renderDaySummary();
@@ -1608,7 +1620,7 @@ function sendEmailReply(e, id){
   if(!orig) return;
   const sent={
     id:crypto.randomUUID(),
-    from:"You <demo@lifehub.example>",
+    from:"You <sample@lifehub.example>",
     to:orig.from,
     subject:"Re: "+orig.subject.replace(/^Re:\s*/i,""),
     time:"Just now",
@@ -1629,39 +1641,19 @@ function sendSampleEmail(e){
   const to=document.getElementById("composeTo").value.trim();
   const subject=document.getElementById("composeSubject").value.trim();
   const body=document.getElementById("composeBody").value.trim();
-  const sent={id:crypto.randomUUID(),from:"You <demo@lifehub.example>",to,subject,time:"Just now",unread:false,folder:"sent",body};
+  const sent={id:crypto.randomUUID(),from:"You <sample@lifehub.example>",to,subject,time:"Just now",unread:false,folder:"sent",body};
   emails.unshift(sent);
-  selectedEmailId=sent.id;
   e.target.reset();
   closeComposeModal();
   saveAll();
   renderEmails();
   toast("Sample email sent.");
 }
-function renderEmails(){
-  const listEl=document.getElementById("emailList");
-  const readerEl=document.getElementById("emailReader");
-  if(!listEl||!readerEl) return;
-  const q=(document.getElementById("emailSearch")&&document.getElementById("emailSearch").value||"").toLowerCase();
-  const filtered=(emails||[]).filter(m=>{
-    if(emailFilter==="unread" && !m.unread) return false;
-    if(emailFilter==="sent" && m.folder!=="sent") return false;
-    return (m.from+" "+m.subject+" "+m.body).toLowerCase().indexOf(q)!==-1;
-  });
-  if(!filtered.length){
-    listEl.innerHTML='<div class="empty">No matching sample emails.</div>';
-    readerEl.innerHTML='<div class="empty">Select an email to read it here.</div>';
-    return;
-  }
-  if(!filtered.some(m=>m.id===selectedEmailId)) selectedEmailId=filtered[0].id;
-  listEl.innerHTML=filtered.map(m=>
-    '<button type="button" class="email-row '+(m.unread?'unread ':'')+(m.id===selectedEmailId?'selected':'')+'" onclick="selectEmail(\''+escapeAttribute(m.id)+'\')">'+
-      '<div class="email-row-top"><span class="email-sender">'+(m.unread?'<span class="unread-dot"></span>':'')+escapeHtml(m.from.split('<')[0].trim())+'</span><span>'+escapeHtml(m.time)+'</span></div>'+
-      '<div class="email-subject">'+escapeHtml(m.subject)+'</div>'+
-      '<div class="email-snippet">'+escapeHtml(m.body.replace(/\n+/g,' '))+'</div>'+
-    '</button>'
-  ).join("");
-  const active=filtered.find(m=>m.id===selectedEmailId)||filtered[0];
+function renderEmailReader(id){
+  const readerEl=document.getElementById("emailReaderContent");
+  if(!readerEl) return;
+  const active=(emails||[]).find(m=>m.id===id);
+  if(!active){ readerEl.innerHTML=""; return; }
   readerEl.innerHTML=
     '<h3>'+escapeHtml(active.subject)+'</h3>'+
     '<div class="email-reader-meta"><strong>From:</strong> '+escapeHtml(active.from)+(active.to?'<br><strong>To:</strong> '+escapeHtml(active.to):'')+'<br><strong>Date:</strong> '+escapeHtml(active.time)+'</div>'+
@@ -1676,6 +1668,27 @@ function renderEmails(){
       '<textarea id="emailReplyText" placeholder="Write a quick sample reply..."></textarea>'+
       '<button type="submit" class="primary" style="justify-self:start">↩️ Send Sample Reply</button>'+
     '</form>';
+}
+function renderEmails(){
+  const listEl=document.getElementById("emailList");
+  if(!listEl) return;
+  const q=(document.getElementById("emailSearch")&&document.getElementById("emailSearch").value||"").toLowerCase();
+  const filtered=(emails||[]).filter(m=>{
+    if(emailFilter==="unread" && !m.unread) return false;
+    if(emailFilter==="sent" && m.folder!=="sent") return false;
+    return (m.from+" "+m.subject+" "+m.body).toLowerCase().indexOf(q)!==-1;
+  });
+  if(!filtered.length){
+    listEl.innerHTML='<div class="empty">No matching sample emails.</div>';
+    return;
+  }
+  listEl.innerHTML=filtered.map(m=>
+    '<button type="button" class="email-row '+(m.unread?'unread':'')+'" onclick="selectEmail(\''+escapeAttribute(m.id)+'\')">'+
+      '<div class="email-row-top"><span class="email-sender">'+(m.unread?'<span class="unread-dot"></span>':'')+escapeHtml(m.from.split('<')[0].trim())+'</span><span>'+escapeHtml(m.time)+'</span></div>'+
+      '<div class="email-subject">'+escapeHtml(m.subject)+'</div>'+
+      '<div class="email-snippet">'+escapeHtml(m.body.replace(/\n+/g,' '))+'</div>'+
+    '</button>'
+  ).join("");
 }
 
 function renderAll(){renderHome();renderTasks();renderBuy();renderEvents();renderNotes();renderEmails();}

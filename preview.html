@@ -11,8 +11,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdro
 .navbar{max-width:1240px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{font-size:22px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}.brand span{color:#3e69c9}
 nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}nav a{text-decoration:none;color:#34415d;font-size:14px;font-weight:700}nav a:hover{color:#315ec2}
-.hero{background:linear-gradient(115deg,#111a33,#263b78 72%,#294e8d);color:#fff;padding:27px 24px 29px}
-.hero-inner{max-width:1240px;margin:auto;display:block}
+.hero{background:linear-gradient(115deg,#111a33,#263b78 72%,#294e8d);color:#fff;padding:56px 24px;min-height:calc(100dvh - 56px);display:flex;align-items:center}
+.hero-inner{max-width:1240px;width:100%;margin:auto;display:block}
 .eyebrow{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;color:#c8f8f7;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 h1{font-size:clamp(27px,3.4vw,43px);line-height:1.08;letter-spacing:-.045em;margin:9px 0;max-width:900px}
 .hero p{font-size:15px;line-height:1.5;color:#e2e9fa;max-width:850px;margin:0}
@@ -45,7 +45,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 .avatar-expand-button{background:#263b78;color:#fff}
 @media(max-width:620px),(max-height:520px){.avatar-corner{top:72px;right:10px;width:120px;height:159px}.avatar-scale{--avatar-scale:.75}.avatar-controls{bottom:6px;gap:5px}.avatar-controls button{padding:5px 9px;font-size:11px}}
 @media(max-width:900px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px}.navbar nav{gap:14px}.hero{padding:23px 18px}main{padding:36px 18px 52px}.section-head{align-items:flex-start;flex-direction:column}.projects{grid-template-columns:1fr}.project{min-height:0}}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px}.navbar nav{gap:14px}.hero{padding:36px 18px;min-height:calc(100dvh - 88px)}main{padding:36px 18px 52px}.section-head{align-items:flex-start;flex-direction:column}.projects{grid-template-columns:1fr}.project{min-height:0}}
 .gate-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(8,15,35,.78);align-items:center;justify-content:center;padding:20px}.gate-overlay.open{display:flex}.gate-card{position:relative;width:min(100%,390px);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;gap:12px}.gate-card h2{margin:0;color:var(--navy)}.gate-card p{margin:0;color:var(--muted);font-size:14px}.gate-card label{font-weight:700;font-size:13px}.gate-card input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:18px;letter-spacing:.18em}.gate-submit{border:0;border-radius:10px;background:#315ec2;color:#fff;padding:13px;font-weight:800;cursor:pointer}.gate-close{position:absolute;right:12px;top:9px;border:0;background:transparent;font-size:26px;cursor:pointer;color:#64748b}.gate-card #lifehubGateError{color:#b91c1c;font-size:13px;min-height:16px}.video-tile{cursor:pointer}.video-tile iframe,.video-tile video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}.play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,18,38,.82);color:#fff;padding:12px 17px;border-radius:999px;font-size:14px;font-weight:800;pointer-events:none}.video-tile.playing img,.video-tile.playing .play-badge{display:none}</style></head>
 <body>
 <aside class="avatar-corner" id="jonathan-avatar-display" aria-label="Jonathan AI avatar"><div class="avatar-viewport"><div class="avatar-scale" id="jonathan-avatar-scale"><lemon-slice-widget id="jonathan-avatar-widget" agent-id="agent_85c199489c7893dd" inline initial-state="active" hide-ui custom-active-width="156" custom-active-height="208"></lemon-slice-widget></div></div><div class="avatar-controls"><button class="avatar-call-button" id="jonathan-avatar-call" type="button">Call</button><button class="avatar-expand-button" id="jonathan-avatar-expand" type="button" aria-pressed="false">Expand</button></div></aside>
@@ -61,7 +61,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 </div></section>
 <main>
 <section id="projects">
- <div class="section-head"><div><div class="kicker">Selected work</div><h2>Projects &amp; demonstrations</h2></div></div>
+ <div class="section-head"><div><h2>Projects &amp; demonstrations</h2></div></div>
  <div class="projects">
   <article class="project"><a class="project-image" href="lifehub-beta.html"><img src="lifehub-preview.jpg" alt="LifeHub Beta preview"></a><div class="project-body"><h3>LifeHub Beta Version</h3><p>Your personal organization and productivity hub.</p></div></article>
   <article class="project"><a class="project-image" href="sample-website.html"><img src="holy-family-tile.jpg" alt="Sample Website preview"></a><div class="project-body"><h3>Sample Website</h3><p>Explore the sample website design.</p></div></article>
