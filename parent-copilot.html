@@ -44,8 +44,10 @@ li{margin:8px 0;line-height:1.45}
 .back{display:inline-block;margin-top:20px;color:var(--purple);font-weight:bold;text-decoration:none}
 @media(max-width:560px){.wrap{padding:14px}.hero{padding:21px}.controls{grid-template-columns:1fr}.speed-row{gap:24px}.sign{width:94px;min-height:142px;flex-basis:94px}.sign strong{font-size:43px}.card{padding:14px}}
 </style>
+<style id="hubHomeBtnStyle">#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18);}#hubHomeBtn svg{width:18px;height:18px;display:block;}#hubHomeBtn:hover{background:rgba(255,255,255,.5);}</style>
 </head>
 <body>
+<a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
 <main class="wrap">
 <img class="hero-image" src="IMG_7594.jpeg" alt="Co-Pilot teen driving safety alerts">
 <section class="hero">
@@ -99,7 +101,6 @@ li{margin:8px 0;line-height:1.45}
 </article>
 </section>
 <div class="notice"><strong>Prototype notice:</strong> These are sample alerts, not real monitoring. Kenny’s saved number is 774-322-0945; Jonathan’s saved number is 646-438-4703. Call opens the phone app. Text and Send Msg to Car try to open the laptop’s default SMS handler with the recipient and preset message filled in. If Phone Link is installed, paired with your phone, and available as the SMS handler, it may open there; otherwise choose/configure the messaging app in Windows. Review the message and click Send on your phone or in Phone Link. This does not send automatically or connect directly to the car display.</div>
-<a class="back" href="/">← Back to OmniAIHub Portfolio</a>
 </main>
 <script>
 if(sessionStorage.getItem("copilot_ok")!=="1"){ location.replace("/"); }

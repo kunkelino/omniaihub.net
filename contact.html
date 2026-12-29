@@ -9,15 +9,16 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.navbar{max-width:1240px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.navbar{max-width:1240px;margin:auto;padding:14px 24px 14px 56px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{font-size:22px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}
 .brand span{color:#3e69c9}
 nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 nav a{text-decoration:none;color:#34415d;font-size:14px;font-weight:700}
 nav a:hover,nav a[aria-current="page"]{color:#315ec2}
 main{max-width:860px;width:100%;min-height:calc(100dvh - 58px);margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;justify-content:center}
-.back{display:inline-block;margin-bottom:18px;font-size:14px;font-weight:700;color:#315ec2;text-decoration:none}
-.back:hover{text-decoration:underline}
+#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18)}
+#hubHomeBtn svg{width:18px;height:18px;display:block}
+#hubHomeBtn:hover{background:rgba(255,255,255,.5)}
 .info-card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:44px 32px;min-height:430px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow)}
 h1{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.04em;margin:0 0 14px;color:#111827}
 .info-card p{font-size:15px;line-height:1.7;color:var(--muted);margin:0;max-width:640px}
@@ -27,16 +28,16 @@ h1{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.04em;margin:0 0 14px;color:
 .contact-location{font-weight:800;color:#111827}
 footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;color:#475569;font-size:12px;line-height:1.6}
 .footer-legal{max-width:960px;margin:6px auto 0;color:#64748b;font-size:11px;line-height:1.55}
-@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px}.navbar nav{gap:14px}main{min-height:calc(100dvh - 88px)}.info-card{padding:30px 22px;min-height:360px}}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px 13px 54px}.navbar nav{gap:14px}main{min-height:calc(100dvh - 88px)}.info-card{padding:30px 22px;min-height:360px}}
 </style>
 </head>
 <body>
+<a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
 <header><div class="navbar">
  <a class="brand" href="index.html">Omni <span>AI</span> Hub</a>
  <nav aria-label="Main navigation"><a href="resume.html">About Us</a><a href="index.html#projects">Projects</a><a href="social.html">Social Media</a><a href="contact.html" aria-current="page">Contact</a></nav>
 </div></header>
 <main>
- <a class="back" href="index.html">← Back to Portfolio</a>
  <article class="info-card" id="contact">
   <h1>Get in Touch</h1>
   <p>Have a project in mind? Contact Jonathan to discuss a website, AI tool, video, or custom digital experience.</p>

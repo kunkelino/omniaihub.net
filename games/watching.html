@@ -32,8 +32,10 @@ h1{margin:6px 0 0;font-weight:500;letter-spacing:.08em;font-size:clamp(22px,6.4v
 .finger{position:absolute;width:28px;height:28px;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:8;opacity:0;box-shadow:0 0 0 7px rgba(255,255,255,.08)}
 .back{position:absolute;z-index:9;left:12px;top:12px;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.08em;background:rgba(0,0,0,.45);padding:7px 10px;border-radius:999px}
 </style>
+<style id="hubHomeBtnStyle">#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18);}#hubHomeBtn svg{width:18px;height:18px;display:block;}#hubHomeBtn:hover{background:rgba(255,255,255,.5);}</style>
 </head>
 <body>
+<a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
 <div class="app">
   <header class="top">
     <div class="kicker">OMNIAIHUB</div>

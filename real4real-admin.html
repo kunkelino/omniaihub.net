@@ -64,8 +64,10 @@ body{margin:0;background:#0a0612;color:#e4c56a;font-family:Arial,Helvetica,sans-
 @media(max-width:900px){.grid-2{grid-template-columns:1fr}}
 @media(max-width:600px){.inv-row{flex-wrap:wrap}.media-list{grid-template-columns:1fr}}
 </style>
+<style id="hubHomeBtnStyle">#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18);}#hubHomeBtn svg{width:18px;height:18px;display:block;}#hubHomeBtn:hover{background:rgba(255,255,255,.5);}</style>
 </head>
 <body>
+<a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
 <div class="header">
   <h1>Real 4 Real Admin</h1>
   <button class="btn" onclick="window.open('real4real-store.html','_blank')">Open Live Store ↗</button>
