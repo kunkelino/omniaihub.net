@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Media — Omni AI Hub</title>
+<style>
+:root{--navy:#10172b;--blue:#263b78;--ink:#172033;--muted:#64748b;--paper:#f4f7fc;--white:#fff;--line:#e5eaf2;--shadow:0 12px 28px rgba(15,23,42,.09)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{max-width:1240px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:22px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}
+.brand span{color:#3e69c9}
+nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#34415d;font-size:14px;font-weight:700}
+nav a:hover,nav a[aria-current="page"]{color:#315ec2}
+main{max-width:760px;width:100%;margin:0 auto;padding:34px 20px 64px;flex:1}
+.back{display:inline-block;margin-bottom:18px;font-size:14px;font-weight:700;color:#315ec2;text-decoration:none}
+.back:hover{text-decoration:underline}
+.info-card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:32px 28px;box-shadow:var(--shadow)}
+.kicker{color:#4568b6;text-transform:uppercase;font-size:11px;font-weight:900;letter-spacing:.14em}
+h1{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.04em;margin:8px 0 12px;color:var(--navy)}
+.info-card p{font-size:15px;line-height:1.7;color:var(--muted);margin:0}
+.social-links{display:grid;gap:12px;margin-top:20px}
+footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;color:#475569;font-size:12px;line-height:1.6}
+.footer-legal{max-width:960px;margin:6px auto 0;color:#64748b;font-size:11px;line-height:1.55}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px}.navbar nav{gap:14px}.info-card{padding:24px 20px}}
+</style>
+</head>
+<body>
+<header><div class="navbar">
+ <a class="brand" href="index.html">Omni <span>AI</span> Hub</a>
+ <nav aria-label="Main navigation"><a href="resume.html">About Us</a><a href="index.html#projects">Projects</a><a href="social.html" aria-current="page">Social Media</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main>
+ <a class="back" href="index.html">← Back to Portfolio</a>
+ <article class="info-card" id="social">
+  <div class="kicker">Stay connected</div>
+  <h1>Social Media</h1>
+  <p>Follow along for project updates, new demonstrations, and creative work.</p>
+  <div class="social-links" id="socialLinks"></div>
+ </article>
+</main>
+<footer>
+ <div><strong>© <span id="year"></span> Jonathan Kunkel &amp; Omni AI Hub (OmniAIHub.net) — All Rights Reserved.</strong></div>
+ <p class="footer-legal">All content, creative works, writings, designs, graphics, videos, applications, software, concepts, branding, and other intellectual property contained on this site are the exclusive property of Jonathan Kunkel and/or Omni AI Hub unless otherwise stated. Unauthorized reproduction, distribution, modification, publication, or commercial use without prior written permission is strictly prohibited.</p>
+</footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
