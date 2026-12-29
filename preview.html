@@ -44,12 +44,17 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 .avatar-call-button{background:#16a34a;color:#fff}
 .avatar-call-button.in-call{background:#dc2626;color:#fff}
 .avatar-expand-button{background:#263b78;color:#fff}
+#appFrame{display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:40;background:#fff}
+body.app-frame-open{overflow:hidden}
+body.app-frame-open #appFrame{display:block}
+body.avatar-hidden-on-page #jonathan-avatar-display{display:none}
 @media(max-width:620px),(max-height:520px){.avatar-corner{top:72px;right:10px;width:120px;height:159px}.avatar-scale{--avatar-scale:.75}.avatar-controls{bottom:6px;gap:5px}.avatar-controls button{padding:5px 9px;font-size:11px}}
 @media(max-width:900px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px}.navbar nav{gap:14px}.hero{padding:36px 18px;min-height:calc(100dvh - 88px)}main{padding:36px 18px 52px}.section-head{align-items:flex-start;flex-direction:column}.projects{grid-template-columns:1fr}.project{min-height:0}}
 .gate-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(8,15,35,.78);align-items:center;justify-content:center;padding:20px}.gate-overlay.open{display:flex}.gate-card{position:relative;width:min(100%,390px);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;gap:12px}.gate-card h2{margin:0;color:var(--navy)}.gate-card p{margin:0;color:var(--muted);font-size:14px}.gate-card label{font-weight:700;font-size:13px}.gate-card input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:18px;letter-spacing:.18em}.gate-submit{border:0;border-radius:10px;background:#315ec2;color:#fff;padding:13px;font-weight:800;cursor:pointer}.gate-close{position:absolute;right:12px;top:9px;border:0;background:transparent;font-size:26px;cursor:pointer;color:#64748b}.gate-card #lifehubGateError{color:#b91c1c;font-size:13px;min-height:16px}.video-tile{cursor:pointer}.video-tile iframe,.video-tile video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}.play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,18,38,.82);color:#fff;padding:12px 17px;border-radius:999px;font-size:14px;font-weight:800;pointer-events:none}.video-tile.playing img,.video-tile.playing .play-badge{display:none}</style></head>
 <body>
 <aside class="avatar-corner" id="jonathan-avatar-display" aria-label="Jonathan AI avatar"><div class="avatar-viewport"><div class="avatar-scale" id="jonathan-avatar-scale"><lemon-slice-widget id="jonathan-avatar-widget" agent-id="agent_85c199489c7893dd" inline initial-state="active" hide-ui custom-active-width="156" custom-active-height="208"></lemon-slice-widget></div></div><div class="avatar-controls"><button class="avatar-call-button" id="jonathan-avatar-call" type="button">Call</button><button class="avatar-expand-button" id="jonathan-avatar-expand" type="button" aria-pressed="false">Expand</button></div></aside>
+<iframe id="appFrame" title="Page view"></iframe>
 <header><div class="navbar">
  <a class="brand" href="#top">Omni <span>AI</span> Hub</a>
  <nav aria-label="Main navigation"><a href="resume.html">About Us</a><a href="#projects">Projects</a><a href="social.html">Social Media</a><a href="contact.html">Contact</a></nav>
@@ -84,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 </footer>
 <script>
 document.getElementById("year").textContent=new Date().getFullYear();document.querySelectorAll('[data-open-gate]').forEach(function(el){el.addEventListener('click',function(e){e.preventDefault();var g=document.getElementById('lifehubGate');g.classList.add('open');g.setAttribute('aria-hidden','false');document.getElementById('lifehubGatePin').focus();});});
-(function(){var gate=document.getElementById('lifehubGate');var form=document.getElementById('lifehubGateForm');function close(){gate.classList.remove('open');gate.setAttribute('aria-hidden','true');document.getElementById('lifehubGateError').textContent='';}gate.querySelector('.gate-close').addEventListener('click',close);gate.addEventListener('click',function(e){if(e.target===gate)close();});form.addEventListener('submit',function(e){e.preventDefault();if(document.getElementById('lifehubGatePin').value==='02116'){sessionStorage.setItem('lifehub_ok','1');sessionStorage.setItem('jk_gate_ok','1');location.href='lifehub.html';}else{document.getElementById('lifehubGateError').textContent='Incorrect passcode. Please try again.';}});})();
+(function(){var gate=document.getElementById('lifehubGate');var form=document.getElementById('lifehubGateForm');function close(){gate.classList.remove('open');gate.setAttribute('aria-hidden','true');document.getElementById('lifehubGateError').textContent='';}gate.querySelector('.gate-close').addEventListener('click',close);gate.addEventListener('click',function(e){if(e.target===gate)close();});form.addEventListener('submit',function(e){e.preventDefault();if(document.getElementById('lifehubGatePin').value==='02116'){sessionStorage.setItem('lifehub_ok','1');sessionStorage.setItem('jk_gate_ok','1');close();if(window.__omniOpenFrame){window.__omniOpenFrame('lifehub.html');}else{location.href='lifehub.html';}}else{document.getElementById('lifehubGateError').textContent='Incorrect passcode. Please try again.';}});})();
 function playVideoTile(tile){if(tile.classList.contains('playing'))return;tile.classList.add('playing');var yt=tile.dataset.youtubeId;if(yt){var frame=document.createElement('iframe');frame.src='https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;tile.insertBefore(frame,tile.firstChild);return;}var src=tile.dataset.localVideo;if(src){var video=document.createElement('video');var img=tile.querySelector('img');if(img)video.poster=img.src;video.src=src;video.preload='auto';video.controls=true;video.autoplay=true;video.playsInline=true;tile.insertBefore(video,tile.firstChild);video.play().catch(function(){});}}
 document.querySelectorAll('.video-tile').forEach(function(tile){tile.addEventListener('click',function(){playVideoTile(tile);});tile.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();playVideoTile(tile);}});});document.querySelectorAll('.video-action').forEach(function(link){link.addEventListener('click',function(e){e.preventDefault();playVideoTile(link.closest('.project').querySelector('.video-tile'));});});
 document.querySelectorAll(".video-play-link").forEach(function(link){
@@ -192,4 +197,74 @@ document.querySelectorAll(".video-play-link").forEach(function(link){
 })();
 </script>
 <script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script>
+<script>
+(function(){
+ var frame=document.getElementById("appFrame");
+ if(!frame)return;
+ function closeAppFrame(hash,push){
+  document.body.classList.remove("app-frame-open","avatar-hidden-on-page");
+  if(frame.getAttribute("src")&&frame.getAttribute("src")!=="about:blank")frame.src="about:blank";
+  if(push!==false)history.pushState({frameUrl:""},"","/"+(hash||""));
+  if(hash){
+   var target=document.querySelector(hash);
+   if(target)target.scrollIntoView({behavior:"smooth"});
+  }
+ }
+ function openAppFrame(url,push){
+  var u;
+  try{u=new URL(url,location.href);}catch(e){return false;}
+  if(u.origin!==location.origin)return false;
+  if(u.pathname==="/"||u.pathname==="/index.html"){
+   closeAppFrame(u.hash,push);
+   return true;
+  }
+  var dest=u.pathname+u.search+u.hash;
+  if(push!==false)history.pushState({frameUrl:dest},"",dest);
+  document.body.classList.toggle("avatar-hidden-on-page",/\/ai-clone\.html$/i.test(u.pathname));
+  if(frame.getAttribute("src")!==dest)frame.src=dest;
+  document.body.classList.add("app-frame-open");
+  return true;
+ }
+ function attachNav(doc){
+  if(!doc||doc.__omniNavBound)return;
+  doc.__omniNavBound=true;
+  doc.addEventListener("click",function(e){
+   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+   if(!a)return;
+   var href=a.getAttribute("href")||"";
+   if(!href||href[0]==="#"||a.hasAttribute("data-open-gate")||a.hasAttribute("download"))return;
+   if(a.target==="_blank"||/^(mailto:|tel:|javascript:)/i.test(href))return;
+   var u;
+   try{u=new URL(a.href,doc.location.href);}catch(err){return;}
+   if(u.origin!==location.origin)return;
+   if(!/(\/|\.html)$/i.test(u.pathname)&&u.pathname!=="/")return;
+   e.preventDefault();
+   openAppFrame(u.href,true);
+  });
+ }
+ window.__omniOpenFrame=function(url){return openAppFrame(url,true);};
+ window.__omniAttachFrameNav=attachNav;
+ attachNav(document);
+ frame.addEventListener("load",function(){
+  try{
+   var win=frame.contentWindow;
+   var loc=win&&win.location;
+   if(!loc||loc.href==="about:blank")return;
+   if(loc.pathname==="/"||loc.pathname==="/index.html"){
+    closeAppFrame(loc.hash,true);
+    return;
+   }
+   attachNav(frame.contentDocument);
+  }catch(err){}
+ });
+ window.addEventListener("popstate",function(){
+  if(location.pathname==="/"||location.pathname==="/index.html"){
+   closeAppFrame(location.hash,false);
+  }else{
+   openAppFrame(location.pathname+location.search+location.hash,false);
+  }
+ });
+})();
+</script>
 </body></html>
