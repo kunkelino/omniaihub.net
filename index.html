@@ -42,6 +42,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 .avatar-controls{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:5;white-space:nowrap}
 .avatar-controls button{border:0;border-radius:999px;padding:7px 12px;font:700 12px Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .avatar-call-button{background:#16a34a;color:#fff}
+.avatar-call-button.in-call{background:#dc2626;color:#fff}
 .avatar-expand-button{background:#263b78;color:#fff}
 @media(max-width:620px),(max-height:520px){.avatar-corner{top:72px;right:10px;width:120px;height:159px}.avatar-scale{--avatar-scale:.75}.avatar-controls{bottom:6px;gap:5px}.avatar-controls button{padding:5px 9px;font-size:11px}}
 @media(max-width:900px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -93,8 +94,28 @@ document.querySelectorAll(".video-play-link").forEach(function(link){
 
 <script>
 (function(){
- const w=document.getElementById("jonathan-avatar-widget"),scaleEl=document.getElementById("jonathan-avatar-scale"),call=document.getElementById("jonathan-avatar-call"),expand=document.getElementById("jonathan-avatar-expand"),display=document.getElementById("jonathan-avatar-display");
+ let w=document.getElementById("jonathan-avatar-widget");
+ const scaleEl=document.getElementById("jonathan-avatar-scale"),call=document.getElementById("jonathan-avatar-call"),expand=document.getElementById("jonathan-avatar-expand"),display=document.getElementById("jonathan-avatar-display");
  if(!w||!scaleEl||!call||!expand||!display)return;
+ let inCall=false;
+ function setCallState(active){
+  inCall=active;
+  call.classList.toggle("in-call",active);
+  call.textContent=active?"End Call":"Call";
+  call.setAttribute("aria-pressed",String(active));
+ }
+ function resetAvatarWidget(){
+  const fresh=document.createElement("lemon-slice-widget");
+  fresh.id="jonathan-avatar-widget";
+  fresh.setAttribute("agent-id",w.getAttribute("agent-id")||"agent_85c199489c7893dd");
+  fresh.setAttribute("inline","");
+  fresh.setAttribute("initial-state","active");
+  fresh.setAttribute("hide-ui","");
+  fresh.setAttribute("custom-active-width","156");
+  fresh.setAttribute("custom-active-height","208");
+  scaleEl.replaceChildren(fresh);
+  w=fresh;
+ }
  const BASE_W=156,BASE_H=208,BORDER=4;
  let hasCustomPos=false;
  function syncAvatarLayout(){
@@ -141,7 +162,33 @@ document.querySelectorAll(".video-play-link").forEach(function(link){
  if(window.visualViewport)window.visualViewport.addEventListener("resize",syncAvatarLayout);
  expand.addEventListener("click",function(){const open=display.classList.toggle("expanded");expand.setAttribute("aria-pressed",String(open));expand.textContent=open?"Shrink":"Expand";syncAvatarLayout();});
  let drag=null;display.addEventListener("pointerdown",function(e){if(e.target.closest(".avatar-controls"))return;if(e.button!==0&&e.pointerType!=="touch")return;const r=display.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};});display.addEventListener("pointermove",function(e){if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;hasCustomPos=true;const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;display.style.left=Math.max(6,Math.min(window.innerWidth-display.offsetWidth-6,drag.left+dx))+"px";display.style.top=Math.max(6,Math.min(vh-display.offsetHeight-6,drag.top+dy))+"px";display.style.right="auto";});function stopDrag(e){if(drag&&drag.id===e.pointerId){if(drag.moved){display.dataset.dragged="1";setTimeout(function(){delete display.dataset.dragged;},0);}drag=null;}}display.addEventListener("pointerup",stopDrag);display.addEventListener("pointercancel",stopDrag);display.addEventListener("click",function(e){if(display.dataset.dragged==="1"){e.preventDefault();e.stopPropagation();}},true);
- call.addEventListener("click",async function(){call.disabled=true;try{await w.micOn();await w.unmute();await w.sendMessage("Please greet the visitor now. Introduce yourself as Jonathan and invite them to talk with you.");}catch(e){console.error(e);alert("The call could not start. Please allow microphone access and try again.");}finally{call.disabled=false;}});
+ call.addEventListener("click",async function(){
+  call.disabled=true;
+  if(inCall){
+   try{
+    if(w.micOff)await w.micOff();
+    if(w.mute)await w.mute();
+   }catch(e){console.error(e);}
+   resetAvatarWidget();
+   setCallState(false);
+   call.disabled=false;
+   return;
+  }
+  call.textContent="Calling...";
+  try{
+   if(typeof w.micOn!=="function"){await new Promise(function(r){setTimeout(r,250);});}
+   await w.micOn();
+   await w.unmute();
+   await w.sendMessage("Please greet the visitor now. Introduce yourself as Jonathan and invite them to talk with you.");
+   setCallState(true);
+  }catch(e){
+   console.error(e);
+   setCallState(false);
+   alert("The call could not start. Please allow microphone access and try again.");
+  }finally{
+   call.disabled=false;
+  }
+ });
 })();
 </script>
 <script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script>
