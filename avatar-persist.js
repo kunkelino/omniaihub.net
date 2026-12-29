@@ -10,7 +10,7 @@
   if (document.getElementById("jonathan-avatar-display")) return;
 
   var css = [
-    ".avatar-corner{position:fixed;top:84px;right:18px;z-index:45;width:160px;height:212px;pointer-events:auto;background:#10172b;border:2px solid #a9dbe5;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.85),0 8px 24px rgba(16,23,43,.22);overflow:hidden;isolation:isolate;transition:width .2s ease,height .2s ease}",
+    ".avatar-corner{position:fixed;top:70px;right:18px;z-index:110;width:160px;height:212px;pointer-events:auto;background:#10172b;border:2px solid #a9dbe5;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.85),0 8px 24px rgba(16,23,43,.22);overflow:hidden;isolation:isolate;transition:width .2s ease,height .2s ease}",
     ".avatar-corner::after{content:\"\";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}",
     ".avatar-viewport{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;overflow:hidden;overflow:clip;-webkit-clip-path:inset(0 round 16px);clip-path:inset(0 round 16px);transform:translateZ(0);background:#10172b;cursor:move;touch-action:pan-y}",
     ".avatar-scale{position:absolute;left:50%;top:50%;width:156px;height:208px;transform-origin:center center;transform:translate(-50%,-50%) scale(var(--avatar-scale,1));transition:transform .2s ease}",
@@ -84,13 +84,11 @@
     function syncAvatarLayout() {
       var vw = window.innerWidth;
       var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-      var header = document.querySelector("header");
-      var headerH = header ? header.getBoundingClientRect().height : 64;
       var open = display.classList.contains("expanded");
       var isPortraitPhone = vw <= 620;
       var isLandscapePhone = vw > 620 && vh <= 520;
       var marginX = isPortraitPhone || isLandscapePhone ? 10 : 18;
-      var safeTop = Math.min(headerH + 10, Math.max(8, vh - 130));
+      var safeTop = 70;
       var maxInnerW = Math.max(96, vw - marginX * 2 - BORDER);
       var maxInnerH = Math.max(128, vh - safeTop - 12 - BORDER);
       var targetW = open
@@ -132,14 +130,16 @@
     var drag = null;
     display.addEventListener("pointerdown", function (e) {
       if (e.target.closest(".avatar-controls")) return;
-      if (e.button !== 0 && e.pointerType !== "touch") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       var r = display.getBoundingClientRect();
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
+      try { display.setPointerCapture(e.pointerId); } catch (_) {}
     });
     display.addEventListener("pointermove", function (e) {
       if (!drag || drag.id !== e.pointerId) return;
+      if (e.pointerType === "mouse" && (e.buttons & 1) === 0) { drag = null; return; }
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      if (!drag.moved && Math.hypot(dx, dy) < 12) return;
       drag.moved = true;
       hasCustomPos = true;
       var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
@@ -148,16 +148,19 @@
       display.style.right = "auto";
     });
     function stopDrag(e) {
-      if (drag && drag.id === e.pointerId) {
+      if (drag && (!e || e.pointerId === undefined || drag.id === e.pointerId)) {
         if (drag.moved) {
           display.dataset.dragged = "1";
           setTimeout(function () { delete display.dataset.dragged; }, 0);
         }
+        try { if (e && e.pointerId !== undefined) display.releasePointerCapture(e.pointerId); } catch (_) {}
         drag = null;
       }
     }
     display.addEventListener("pointerup", stopDrag);
     display.addEventListener("pointercancel", stopDrag);
+    window.addEventListener("pointerup", stopDrag);
+    window.addEventListener("blur", function () { drag = null; });
     display.addEventListener("click", function (e) {
       if (display.dataset.dragged === "1") { e.preventDefault(); e.stopPropagation(); }
     }, true);
