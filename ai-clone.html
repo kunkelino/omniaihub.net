@@ -11,24 +11,29 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
 .clone-stage{width:100vw;height:100vh;height:100dvh;margin:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
 .clone-frame{flex:0 0 auto;position:relative;padding:2px;border:2px solid #a9dbe5;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 8px 24px rgba(16,23,43,.22);overflow:hidden}
 .clone-frame lemon-slice-widget{display:block;width:432px;height:768px;max-width:none;max-height:none;margin:0;aspect-ratio:9/16;border-radius:14px;overflow:hidden}
-.clone-call-button{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;border:0;border-radius:999px;padding:12px 24px;background:#16a34a;color:#fff;font:700 15px Arial,Helvetica,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer}
+.clone-call-button{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;border:0;border-radius:999px;padding:12px 24px;background:#16a34a;color:#fff;font:700 15px Arial,Helvetica,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer;transition:background .15s ease}
+.clone-call-button.in-call{background:#dc2626;color:#fff}
 .clone-call-button:disabled{opacity:.7;cursor:wait}
+#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18);}
+#hubHomeBtn svg{width:18px;height:18px;display:block;}
+#hubHomeBtn:hover{background:rgba(255,255,255,.5);}
 </style>
 <script type="module" src="https://unpkg.com/@lemonsliceai/lemon-slice-widget"></script>
-<style id="hubHomeBtnStyle">#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18);}#hubHomeBtn svg{width:18px;height:18px;display:block;}#hubHomeBtn:hover{background:rgba(255,255,255,.5);}</style>
 </head>
 <body>
 <a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
-<button class="clone-call-button" id="clone-call" type="button">Call Jonathan</button>
+<button class="clone-call-button" id="clone-call" type="button" aria-pressed="false">Call Jonathan</button>
 <main class="clone-stage" aria-label="Large centered AI clone and voice experience">
 <div class="clone-frame" id="clone-frame"><lemon-slice-widget id="clone-widget" agent-id="agent_85c199489c7893dd" inline hide-ui initial-state="active" custom-active-width="432" custom-active-height="768"></lemon-slice-widget></div>
 </main>
 
 <script>
 (function(){
-  const widget=document.getElementById('clone-widget');
+  let widget=document.getElementById('clone-widget');
   const call=document.getElementById('clone-call');
   const frame=document.getElementById('clone-frame');
+  let inCall=false;
+
   function fitAvatar(){
     const pad=24;
     const maxWidth=432;
@@ -42,17 +47,65 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
     widget.setAttribute('custom-active-width',String(Math.round(width)));
     widget.setAttribute('custom-active-height',String(Math.round(height)));
   }
+
+  function setCallState(active){
+    inCall=active;
+    call.classList.toggle('in-call',active);
+    call.textContent=active?'End Call':'Call Jonathan';
+    call.setAttribute('aria-pressed',String(active));
+  }
+
+  function resetCloneWidget(){
+    const fresh=document.createElement('lemon-slice-widget');
+    fresh.id='clone-widget';
+    fresh.setAttribute('agent-id',widget.getAttribute('agent-id')||'agent_85c199489c7893dd');
+    fresh.setAttribute('inline','');
+    fresh.setAttribute('hide-ui','');
+    fresh.setAttribute('initial-state','active');
+    frame.replaceChildren(fresh);
+    widget=fresh;
+    fitAvatar();
+  }
+
+  async function waitForWidgetAPI(timeoutMs){
+    const start=Date.now();
+    while(Date.now()-start<(timeoutMs||8000)){
+      if(widget&&typeof widget.micOn==='function'&&typeof widget.unmute==='function'&&typeof widget.sendMessage==='function'){
+        return true;
+      }
+      await new Promise(function(r){setTimeout(r,120);});
+    }
+    return false;
+  }
+
   fitAvatar();
   window.addEventListener('resize',fitAvatar);
   if(window.visualViewport) window.visualViewport.addEventListener('resize',fitAvatar);
+
   call.addEventListener('click',async function(){
     call.disabled=true;
+    if(inCall){
+      try{
+        if(widget.micOff) await widget.micOff();
+        if(widget.mute) await widget.mute();
+      }catch(e){console.error(e);}
+      resetCloneWidget();
+      setCallState(false);
+      call.disabled=false;
+      return;
+    }
+    call.textContent='Calling...';
     try{
+      const ready=await waitForWidgetAPI(8000);
+      if(!ready) throw new Error('Avatar widget is still loading. Please try again.');
       await widget.micOn();
       await widget.unmute();
+      await widget.sendMessage('Please greet the visitor now. Introduce yourself as Jonathan and invite them to talk with you.');
+      setCallState(true);
     }catch(error){
       console.error(error);
-      alert("The call could not start. Please allow microphone access and try again.");
+      setCallState(false);
+      alert('The call could not start. Please allow microphone access and try again.');
     }finally{
       call.disabled=false;
     }
