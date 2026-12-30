@@ -214,7 +214,8 @@ body.lh-video-full{overflow:hidden;}
     <input id="gatePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
     <button type="button" onclick="unlockGate()">Enter</button>
     <div class="err" id="gateErr"></div>
-    </div>
+    <a class="back" href="index.html">Back to portfolio</a>
+  </div>
 </div>
 <script>
 (function(){
@@ -252,7 +253,7 @@ body.lh-video-full{overflow:hidden;}
       <div class="hero-top">
         <h1>Good morning, Jonathan 👋</h1>
         <p>Your life. One place.</p>
-        <button class="talk-big" onclick="openTalk()">🎤 Talk to Sammy</button>
+        <button class="talk-big" onclick="openTalk()">Talk to Sammy</button>
       </div>
       <div class="hero-summary" id="daySummary">Today's appointments load here.</div>
     </div>
@@ -363,7 +364,7 @@ body.lh-video-full{overflow:hidden;}
       <div>
         <h2>➕ Add LifeHub Event</h2>
         <form onsubmit="saveEvent(event)">
-          <div class="row-speak"><input id="eventTitle" placeholder="Event title" required><button type="button" class="mic" onclick="dictateInto('eventTitle')">🎤 Speak</button></div>
+          <div class="row-speak"><input id="eventTitle" placeholder="Event title" required><button type="button" class="mic" onclick="dictateInto('eventTitle')" aria-label="Speak" title="Speak">🗣️</button></div>
           <input id="eventDate" type="date" required>
           <input id="eventTime" type="time" value="09:00">
           <input id="eventEndTime" type="time" value="10:00">
@@ -389,7 +390,7 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>✅ To-Do</h2>
     <form onsubmit="saveTask(event)">
-      <div class="row-speak"><input id="taskTitle" placeholder="What needs to be done?" required><button type="button" class="mic" onclick="dictateInto('taskTitle')">🎤 Speak</button></div>
+      <div class="row-speak"><input id="taskTitle" placeholder="What needs to be done?" required><button type="button" class="mic" onclick="dictateInto('taskTitle')" aria-label="Speak" title="Speak">🗣️</button></div>
       <input id="taskDue" type="date">
       <textarea id="taskNotes" placeholder="Notes"></textarea>
       <button class="primary">Add To-Do</button>
@@ -405,7 +406,7 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>🛒 Shopping List</h2>
     <form onsubmit="saveBuy(event)">
-      <div class="row-speak"><input id="buyItem" placeholder="What do you need?" required><button type="button" class="mic" onclick="dictateInto('buyItem')">🎤 Speak</button></div>
+      <div class="row-speak"><input id="buyItem" placeholder="What do you need?" required><button type="button" class="mic" onclick="dictateInto('buyItem')" aria-label="Speak" title="Speak">🗣️</button></div>
       <input id="buyPrice" placeholder="Price (optional)">
       <button class="primary">Add to Shopping List</button>
     </form>
@@ -420,8 +421,8 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>📝 Notes</h2>
     <form onsubmit="saveNote(event)">
-      <div class="row-speak"><input id="noteTitle" placeholder="Note title" required><button type="button" class="mic" onclick="dictateInto('noteTitle')">🎤 Speak</button></div>
-      <div class="row-speak"><textarea id="noteText" placeholder="Write your note..." required></textarea><button type="button" class="mic" onclick="dictateInto('noteText')">🎤 Speak</button></div>
+      <div class="row-speak"><input id="noteTitle" placeholder="Note title" required><button type="button" class="mic" onclick="dictateInto('noteTitle')" aria-label="Speak" title="Speak">🗣️</button></div>
+      <div class="row-speak"><textarea id="noteText" placeholder="Write your note..." required></textarea><button type="button" class="mic" onclick="dictateInto('noteText')" aria-label="Speak" title="Speak">🗣️</button></div>
       <button class="primary">Save Note</button>
     </form>
   </div>
@@ -434,8 +435,8 @@ body.lh-video-full{overflow:hidden;}
 <footer>🧠 LifeHub — Your life. One place.</footer>
 
 <div class="modal" id="talkModal"><div class="modal-box">
-  <h2>🎤 Talk to Sammy</h2>
-  <button class="primary" id="sammySpeakBtn" style="width:100%;padding:18px" onclick="startListening()">🎤 Speak</button>
+  <h2>Talk to Sammy</h2>
+  <button class="primary" id="sammySpeakBtn" style="width:100%;padding:18px;font-size:22px" onclick="startListening()" aria-label="Speak" title="Speak">🗣️</button>
   <textarea id="modalSpeechText" placeholder="Add shampoo to my shopping list..."></textarea>
   <div id="sammyReply" style="display:none;margin:10px 0;padding:12px;border-radius:12px;background:#eef2ff;color:#312e81;font-weight:700;white-space:pre-wrap;"></div>
   <div class="item-actions">
@@ -494,7 +495,7 @@ let googleEvents=JSON.parse(localStorage.getItem(KEY.google)||"[]");
 let dismissedIcloudIds=JSON.parse(localStorage.getItem(KEY.dismissedIcloud)||"[]");
 let dismissedGoogleIds=JSON.parse(localStorage.getItem(KEY.dismissedGoogle)||"[]");
 let widgets=JSON.parse(localStorage.getItem(KEY.widgets)||"[]");
-const HOME_FEED_DEFAULTS=["https://www.youtube.com/embed/C96oohpWBGw","https://www.youtube.com/embed/sOocoiODEHw","https://www.youtube.com/embed/iipR5yUp36o","https://www.youtube.com/embed/wt6SIE7BXS8"];
+const HOME_FEED_DEFAULTS=["https://www.youtube.com/embed/C96oohpWBGw","https://www.youtube.com/embed/sOocoiODEHw","https://www.youtube.com/embed/Fa2nrFqehWQ","https://www.youtube.com/embed/wt6SIE7BXS8"];
 let homeFeeds=HOME_FEED_DEFAULTS.slice();
 let homeMedia=homeFeeds[0];
 let homeFeedPick=parseInt(localStorage.getItem("lifehub_home_feed_pick")||"0",10)||0;
@@ -1070,7 +1071,7 @@ const YT_CHANNELS={
   "flowers-l8q3w":"UCfHynxRkvFil1pb7f9NrsoQ"
 };
 const YT_LIVE={"boston25news":1,"livenowfox":1,"wcvb":1,"cbsboston":1,"abcnews":1,"channel7boston":1};
-const YT_LIVE_VIDEO={"livenowfox":"C96oohpWBGw","cbsboston":"sOocoiODEHw","cbs":"sOocoiODEHw"};
+const YT_LIVE_VIDEO={"livenowfox":"C96oohpWBGw","cbsboston":"sOocoiODEHw","cbs":"sOocoiODEHw","abcnews":"Fa2nrFqehWQ"};
 const YT_FALLBACK="https://www.youtube.com/embed/live_stream?channel=UCBi2mrWuNuyYy4gbM6fU18Q&autoplay=1&mute=1";
 function youtubeEmbed(url){
   const p=new URL(url, location.href);
@@ -1097,7 +1098,7 @@ function playNewsEmbed(which){
   var feeds={
     fox:{id:"C96oohpWBGw",title:"LIVE NEWS: LiveNOW FOX 24/7 LIVE STREAM"},
     cbs:{id:"sOocoiODEHw",title:"LIVE: Breaking News and Top Stories on CBS News 24/7"},
-    abc:{id:"iipR5yUp36o",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
+    abc:{id:YT_LIVE_VIDEO.abcnews||"Fa2nrFqehWQ",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
     weather:{id:"wt6SIE7BXS8",title:"FOX Weather Live"}
   };
   var f=feeds[which]; if(!f)return;
@@ -1247,12 +1248,12 @@ function dictateInto(id){
   toast("Listening...");
   r.onresult=ev=>{
     el.value=((el.value||"")+" "+ev.results[0][0].transcript).trim();
-    if(btn) btn.textContent="🎤 Speak";
+    if(btn) btn.textContent="🗣️";
     toast("Got it.");
     askSammy();
   };
-  r.onerror=function(){ if(btn) btn.textContent="🎤 Speak"; toast("Could not hear that."); };
-  r.onend=function(){ if(btn) btn.textContent="🎤 Speak"; };
+  r.onerror=function(){ if(btn) btn.textContent="🗣️"; toast("Could not hear that."); };
+  r.onend=function(){ if(btn) btn.textContent="🗣️"; };
   r.start();
 }
 function speakSammy(text){
@@ -1520,13 +1521,24 @@ function loadSavedHomeMedia(){
   const start=homeFeeds[homeFeedPick]||homeFeeds[0]||"";
   if(start) setTimeout(function(){ loadMediaUrl(start); }, 200);
   setTimeout(loadFeedPreviews, 250);
+  fetch("/api/yt-live?channel=abcnews",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+    if(d&&d.videoId){
+      YT_LIVE_VIDEO.abcnews=d.videoId;
+      const u="https://www.youtube.com/embed/"+d.videoId;
+      HOME_FEED_DEFAULTS[2]=u;
+      if(Array.isArray(homeFeeds)) homeFeeds[2]=u;
+      const mini=document.getElementById("feedMini2");
+      if(mini) mini.src=previewEmbedUrl(u);
+      if(homeFeedPick===2) playHomeFeed(2);
+    }
+  }).catch(()=>{});
 }
 function saveHomeFeeds(){}
 function playHomeFeed(i){
   const LOCKED=[
     {id:"C96oohpWBGw",title:"LIVE NEWS: LiveNOW FOX 24/7 LIVE STREAM"},
     {id:"sOocoiODEHw",title:"LIVE: Breaking News and Top Stories on CBS News 24/7"},
-    {id:"iipR5yUp36o",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
+    {id:YT_LIVE_VIDEO.abcnews||"Fa2nrFqehWQ",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
     {id:"wt6SIE7BXS8",title:"FOX Weather Live"}
   ];
   const item=LOCKED[i];
@@ -1614,6 +1626,5 @@ syncGoogleCalendar(true);
 syncICloudCalendar(true);
 
 </script>
-<script src="/avatar-persist.js"></script>
 </body>
 </html>

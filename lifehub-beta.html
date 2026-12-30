@@ -121,6 +121,9 @@ textarea{min-height:100px;}
 .calendar-status:empty{display:none;}
 .action-google{background:#047857;color:#fff;border:0;padding:9px 12px;border-radius:10px;}
 .action-apple{background:#111827;color:#fff;border:0;padding:9px 12px;border-radius:10px;}
+.action-microsoft{background:#0078d4;color:#fff;border:0;padding:9px 12px;border-radius:10px;}
+.connected-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:12px;font-weight:800;vertical-align:middle;margin-left:8px;}
+.cal-source-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#312e81;font-size:11px;font-weight:800;vertical-align:middle;}
 .today-list{margin:0;padding:0;list-style:none;}
 .today-list li{padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
 .today-list .row-main{display:flex;align-items:center;gap:8px;width:100%;}
@@ -200,6 +203,12 @@ body.lh-video-full{overflow:hidden;}
 .demo-banner{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:700;}
 .demo-reset-btn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;}
 .demo-reset-btn:hover{background:rgba(255,255,255,.15);}
+.email-provider-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.email-provider-tabs{display:flex;flex-wrap:wrap;gap:8px;}
+.email-provider-btn{border:1px solid var(--border);background:#f3f4f6;color:var(--text);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:800;}
+.email-provider-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.email-add-server-btn{border:1px dashed #6366f1;background:#eef2ff;color:#312e81;padding:9px 14px;border-radius:12px;font-size:13px;font-weight:800;}
+.email-add-server-btn:hover{background:#e0e7ff;}
 .email-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;}
 .email-filters{display:flex;gap:8px;flex-wrap:wrap;}
 .email-filter-btn{border:1px solid var(--border);background:#f3f4f6;color:var(--text);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;}
@@ -245,7 +254,7 @@ body.lh-video-full{overflow:hidden;}
       <div class="hero-top">
         <h1>Good morning! 👋</h1>
         <p>Your life. One place.</p>
-        <button class="talk-big" onclick="openTalk()">🎤 Talk to Sammy</button>
+        <button class="talk-big" onclick="openTalk()">Talk to Sammy</button>
       </div>
       <div class="hero-summary" id="daySummary">Today's appointments load here.</div>
     </div>
@@ -321,15 +330,17 @@ body.lh-video-full{overflow:hidden;}
 </section>
 <section id="calendar" class="page">
   <div class="card">
-    <h2>📅 Connected Calendars</h2>
+    <h2>📅 Connected Calendars <span class="connected-pill">● Connected</span></h2>
     <div class="item-actions calendar-actions">
       <button class="primary" onclick="syncAllConnectedCalendars()">🔄 Sync All</button>
       <button class="action-google" onclick="syncGoogleCalendar()">🟢 Sync Google</button>
       <button class="action-apple" onclick="syncICloudCalendar()">☁️ Sync Apple</button>
+      <button class="action-microsoft" onclick="syncMicrosoftCalendar()">🟦 Sync Microsoft</button>
       <button type="button" class="secondary" id="calendarSetupToggle" onclick="toggleCalendarSetup()">⚙️ Calendar Setup</button>
     </div>
     <div id="googleCalendarStatus" class="calendar-status"></div>
     <div id="icloudCalendarStatus" class="calendar-status"></div>
+    <div id="microsoftCalendarStatus" class="calendar-status"></div>
     <div id="calendarSetupPanel" class="calendar-setup-panel">
       <div class="calendar-provider">
         <div class="calendar-provider-title">Google Calendar (Two-Way Sync)</div>
@@ -342,21 +353,30 @@ body.lh-video-full{overflow:hidden;}
         <input id="appleAccountId" name="caldav_apple_email_input" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="name@example.com" aria-describedby="appleCredentialHelp">
         <label for="appleAppPassword" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Apple app-specific password</label>
         <input id="appleAppPassword" class="masked-secret" name="caldav_apple_token_input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="appleCredentialHelp">
-        <p id="appleCredentialHelp" style="margin:2px 0;color:#6b7280;font-size:12px;line-height:1.45">Demo sandbox: Click Sync Google or Sync Apple above to test calendar syncing with sample events. No real account credentials are needed or stored here.</p>
+        <p id="appleCredentialHelp" style="margin:2px 0;color:#6b7280;font-size:12px;line-height:1.45">Demo sandbox: Click Sync Google, Sync Apple, or Sync Microsoft above to test calendar syncing with sample events. No real account credentials are needed or stored here.</p>
         <button class="action-apple" onclick="connectAppleCalendar(this)">🔐 Connect Apple Calendar</button>
         <div id="appleOAuthStatus" class="calendar-status"></div>
+      </div>
+      <div class="calendar-provider">
+        <div class="calendar-provider-title">Microsoft Outlook Calendar (Two-Way Sync)</div>
+        <label for="microsoftAccountId" style="display:block;margin-top:4px;font-size:13px;font-weight:600">Outlook / Microsoft 365 email</label>
+        <input id="microsoftAccountId" name="outlook_email_input" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@outlook.com">
+        <p style="margin:2px 0;color:#6b7280;font-size:12px;line-height:1.45">Demo sandbox: Click Sync Microsoft above or Connect Microsoft Calendar below to test Outlook calendar syncing with sample events.</p>
+        <button class="action-microsoft" onclick="connectMicrosoftCalendar()">🔐 Connect Microsoft Calendar</button>
+        <div id="microsoftOAuthStatus" class="calendar-status"></div>
       </div>
     </div>
     <input id="googleIcsUrl" type="hidden">
     <input id="appleIcsUrl" type="hidden">
     <input id="appleIcsHomeUrl" type="hidden">
+    <input id="microsoftIcsUrl" type="hidden">
   </div>
   <div class="card">
     <div class="cal-split">
       <div>
         <h2>➕ Add LifeHub Event</h2>
         <form onsubmit="saveEvent(event)">
-          <div class="row-speak"><input id="eventTitle" placeholder="Event title" required><button type="button" class="mic" onclick="dictateInto('eventTitle')">🎤 Speak</button></div>
+          <div class="row-speak"><input id="eventTitle" placeholder="Event title" required><button type="button" class="mic" onclick="dictateInto('eventTitle')" aria-label="Speak" title="Speak">🗣️</button></div>
           <input id="eventDate" type="date" required>
           <input id="eventTime" type="time" value="09:00">
           <input id="eventEndTime" type="time" value="10:00">
@@ -382,7 +402,7 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>✅ To-Do</h2>
     <form onsubmit="saveTask(event)">
-      <div class="row-speak"><input id="taskTitle" placeholder="What needs to be done?" required><button type="button" class="mic" onclick="dictateInto('taskTitle')">🎤 Speak</button></div>
+      <div class="row-speak"><input id="taskTitle" placeholder="What needs to be done?" required><button type="button" class="mic" onclick="dictateInto('taskTitle')" aria-label="Speak" title="Speak">🗣️</button></div>
       <input id="taskDue" type="date">
       <textarea id="taskNotes" placeholder="Notes"></textarea>
       <button class="primary">Add To-Do</button>
@@ -398,7 +418,7 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>🛒 Shopping List</h2>
     <form onsubmit="saveBuy(event)">
-      <div class="row-speak"><input id="buyItem" placeholder="What do you need?" required><button type="button" class="mic" onclick="dictateInto('buyItem')">🎤 Speak</button></div>
+      <div class="row-speak"><input id="buyItem" placeholder="What do you need?" required><button type="button" class="mic" onclick="dictateInto('buyItem')" aria-label="Speak" title="Speak">🗣️</button></div>
       <input id="buyPrice" placeholder="Price (optional)">
       <button class="primary">Add to Shopping List</button>
     </form>
@@ -413,8 +433,8 @@ body.lh-video-full{overflow:hidden;}
   <div class="card">
     <h2>📝 Notes</h2>
     <form onsubmit="saveNote(event)">
-      <div class="row-speak"><input id="noteTitle" placeholder="Note title" required><button type="button" class="mic" onclick="dictateInto('noteTitle')">🎤 Speak</button></div>
-      <div class="row-speak"><textarea id="noteText" placeholder="Write your note..." required></textarea><button type="button" class="mic" onclick="dictateInto('noteText')">🎤 Speak</button></div>
+      <div class="row-speak"><input id="noteTitle" placeholder="Note title" required><button type="button" class="mic" onclick="dictateInto('noteTitle')" aria-label="Speak" title="Speak">🗣️</button></div>
+      <div class="row-speak"><textarea id="noteText" placeholder="Write your note..." required></textarea><button type="button" class="mic" onclick="dictateInto('noteText')" aria-label="Speak" title="Speak">🗣️</button></div>
       <button class="primary">Save Note</button>
     </form>
   </div>
@@ -425,10 +445,14 @@ body.lh-video-full{overflow:hidden;}
 </section>
 <section id="email" class="page">
   <div class="card">
+    <div class="email-provider-bar">
+      <div class="email-provider-tabs" id="emailProviderTabs"></div>
+      <button type="button" class="email-add-server-btn" onclick="openEmailServerModal()">+ Add Email Server</button>
+    </div>
     <div class="email-toolbar">
       <div>
-        <h2 style="margin:0">📧 Unified Inbox (Sample Emails)</h2>
-        <div style="font-size:13px;color:#6b7280;margin-top:4px">Interactive demo inbox — click any message, reply, compose, or convert an email into a calendar event or to-do.</div>
+        <h2 id="emailInboxHeading" style="margin:0">📧 Google Inbox</h2>
+        <div id="emailInboxSub" style="font-size:13px;color:#6b7280;margin-top:4px">Switch between Google, Apple, Microsoft, or custom email servers above.</div>
       </div>
       <div class="item-actions" style="margin-top:0">
         <button type="button" class="primary" onclick="openComposeModal()">✉️ Compose</button>
@@ -450,8 +474,8 @@ body.lh-video-full{overflow:hidden;}
 <footer>🧠 LifeHub Beta — Interactive Sample Workspace</footer>
 
 <div class="modal" id="talkModal"><div class="modal-box">
-  <h2>🎤 Talk to Sammy</h2>
-  <button class="primary" id="sammySpeakBtn" style="width:100%;padding:18px" onclick="startListening()">🎤 Speak</button>
+  <h2>Talk to Sammy</h2>
+  <button class="primary" id="sammySpeakBtn" style="width:100%;padding:18px;font-size:22px" onclick="startListening()" aria-label="Speak" title="Speak">🗣️</button>
   <textarea id="modalSpeechText" placeholder="Add shampoo to my shopping list..."></textarea>
   <div id="sammyReply" style="display:none;margin:10px 0;padding:12px;border-radius:12px;background:#eef2ff;color:#312e81;font-weight:700;white-space:pre-wrap;"></div>
   <div class="item-actions">
@@ -513,23 +537,41 @@ body.lh-video-full{overflow:hidden;}
     </div>
   </form>
 </div></div>
+<div class="modal" id="emailServerModal" onclick="closeEmailServerModal()"><div class="modal-box" onclick="event.stopPropagation()">
+  <h2>➕ Add Email Server</h2>
+  <p style="margin:0 0 12px;color:#6b7280;font-size:13px">Add a custom IMAP/SMTP inbox tab alongside Google, Apple, and Microsoft.</p>
+  <form onsubmit="addCustomEmailServer(event)">
+    <input id="serverNameInput" placeholder="Server or inbox name (e.g. Work IMAP)" required>
+    <input id="serverEmailInput" type="email" placeholder="Email address (e.g. you@company.com)" required>
+    <input id="serverImapInput" placeholder="Incoming IMAP server (e.g. imap.company.com:993)" required>
+    <input id="serverSmtpInput" placeholder="Outgoing SMTP server (e.g. smtp.company.com:587)" required>
+    <div class="item-actions">
+      <button class="primary" type="submit">Add Server</button>
+      <button class="secondary" type="button" onclick="closeEmailServerModal()">Cancel</button>
+    </div>
+  </form>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const KEY={tasks:"lifehub_beta_tasks",buy:"lifehub_beta_buy",events:"lifehub_beta_events",notes:"lifehub_beta_notes",emails:"lifehub_beta_emails",icloud:"lifehub_beta_icloud_events",google:"lifehub_beta_google_events",dismissedIcloud:"lifehub_beta_dismissed_icloud_events",dismissedGoogle:"lifehub_beta_dismissed_google_events",widgets:"lifehub_beta_widgets",homeMedia:"lifehub_beta_home_media",homeFeeds:"lifehub_beta_home_feeds",googleIcs:"lifehub_beta_google_ics",appleIcs:"lifehub_beta_apple_ics",appleIcsHome:"lifehub_beta_apple_ics_home"};
+const KEY={tasks:"lifehub_beta_tasks",buy:"lifehub_beta_buy",events:"lifehub_beta_events",notes:"lifehub_beta_notes",emails:"lifehub_beta_emails",emailServers:"lifehub_beta_email_servers",icloud:"lifehub_beta_icloud_events",google:"lifehub_beta_google_events",microsoft:"lifehub_beta_microsoft_events",dismissedIcloud:"lifehub_beta_dismissed_icloud_events",dismissedGoogle:"lifehub_beta_dismissed_google_events",dismissedMicrosoft:"lifehub_beta_dismissed_microsoft_events",widgets:"lifehub_beta_widgets",homeMedia:"lifehub_beta_home_media",homeFeeds:"lifehub_beta_home_feeds",googleIcs:"lifehub_beta_google_ics",appleIcs:"lifehub_beta_apple_ics",appleIcsHome:"lifehub_beta_apple_ics_home"};
 let tasks=JSON.parse(localStorage.getItem(KEY.tasks)||"null");
 let buy=JSON.parse(localStorage.getItem(KEY.buy)||"null");
 let events=JSON.parse(localStorage.getItem(KEY.events)||"null");
 let notes=JSON.parse(localStorage.getItem(KEY.notes)||"null");
 let icloudEvents=JSON.parse(localStorage.getItem(KEY.icloud)||"null");
 let googleEvents=JSON.parse(localStorage.getItem(KEY.google)||"null");
+let microsoftEvents=JSON.parse(localStorage.getItem(KEY.microsoft)||"null");
 let emails=JSON.parse(localStorage.getItem(KEY.emails)||"null");
+let emailServers=JSON.parse(localStorage.getItem(KEY.emailServers)||"null");
+let activeEmailProvider="google";
 let selectedEmailId=null;
 let emailFilter="all";
 let dismissedIcloudIds=JSON.parse(localStorage.getItem(KEY.dismissedIcloud)||"[]");
 let dismissedGoogleIds=JSON.parse(localStorage.getItem(KEY.dismissedGoogle)||"[]");
+let dismissedMicrosoftIds=JSON.parse(localStorage.getItem(KEY.dismissedMicrosoft)||"[]");
 let widgets=JSON.parse(localStorage.getItem(KEY.widgets)||"[]");
-const HOME_FEED_DEFAULTS=["https://www.youtube.com/embed/C96oohpWBGw","https://www.youtube.com/embed/sOocoiODEHw","https://www.youtube.com/embed/iipR5yUp36o","https://www.youtube.com/embed/wt6SIE7BXS8"];
+const HOME_FEED_DEFAULTS=["https://www.youtube.com/embed/C96oohpWBGw","https://www.youtube.com/embed/sOocoiODEHw","https://www.youtube.com/embed/Fa2nrFqehWQ","https://www.youtube.com/embed/wt6SIE7BXS8"];
 let homeFeeds=HOME_FEED_DEFAULTS.slice();
 let homeMedia=homeFeeds[0];
 let homeFeedPick=parseInt(localStorage.getItem("lifehub_beta_home_feed_pick")||"0",10)||0;
@@ -541,12 +583,20 @@ function escapeHtml(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"
 function escapeAttribute(t){return String(t||"").replace(/'/g,"%27");}
 function eventSortKey(e){return String(e.date||"9999-99-99")+" "+String(e.time||"99:99");}
 function sortEvents(list){return (list||[]).slice().sort(function(a,b){return eventSortKey(a).localeCompare(eventSortKey(b));});}
+function defaultEmailServers(){
+  return [
+    {id:"google",name:"Google",label:"Google Inbox",email:"sample.user@gmail.com"},
+    {id:"apple",name:"Apple",label:"Apple Mail Inbox",email:"sample.user@icloud.com"},
+    {id:"microsoft",name:"Microsoft",label:"Microsoft Outlook Inbox",email:"sample.user@outlook.com"}
+  ];
+}
 function sampleEmailsSeed(){
   return [
     {
-      id: "mail-1",
+      id: "mail-g-1",
+      provider: "google",
       from: "Maya Lin <maya@northstarcreative.example>",
-      to: "demo@lifehub.example",
+      to: "sample.user@gmail.com",
       subject: "Re: Homepage Launch & Brand Video Review",
       time: "Today, 9:15 AM",
       unread: true,
@@ -554,9 +604,10 @@ function sampleEmailsSeed(){
       body: "Hi there,\n\nThe updated 30-second commercial cut looks great! Can we schedule a quick 20-minute walkthrough tomorrow at 10:00 AM to review the final landing page before launch?\n\nBest,\nMaya Lin"
     },
     {
-      id: "mail-2",
+      id: "mail-g-2",
+      provider: "google",
       from: "Jordan Patel <jordan@cambridgedesign.example>",
-      to: "demo@lifehub.example",
+      to: "sample.user@gmail.com",
       subject: "New Social Media Promo Campaign",
       time: "Today, 8:40 AM",
       unread: true,
@@ -564,24 +615,81 @@ function sampleEmailsSeed(){
       body: "Hello!\n\nOur team loved the first social media ad. We would like to book two more seasonal short-form videos for next month. Let me know your availability this week.\n\nThanks,\nJordan"
     },
     {
-      id: "mail-3",
-      from: "Cloud Billing <billing@demo-workspace.example>",
-      to: "demo@lifehub.example",
-      subject: "Your Monthly Workspace Summary",
+      id: "mail-g-3",
+      provider: "google",
+      from: "Google Workspace Digest <digest@google-workspace.example>",
+      to: "sample.user@gmail.com",
+      subject: "Weekly Google Workspace Activity Summary",
       time: "Yesterday",
       unread: false,
       folder: "inbox",
-      body: "Your sample workspace report is ready. All calendar integrations and automated reminders are running normally."
+      body: "All Gmail filters and Google Calendar event sync triggers are connected and running normally."
     },
     {
-      id: "mail-4",
+      id: "mail-a-1",
+      provider: "apple",
       from: "Alex Rivera <alex@bostonfounders.example>",
-      to: "demo@lifehub.example",
+      to: "sample.user@icloud.com",
       subject: "Coffee meetup on Friday?",
+      time: "Today, 10:05 AM",
+      unread: true,
+      folder: "inbox",
+      body: "Hey! Are you free for coffee later this week to catch up on the new AI avatar prototype?"
+    },
+    {
+      id: "mail-a-2",
+      provider: "apple",
+      from: "Apple iCloud Sync <noreply@icloud-demo.example>",
+      to: "sample.user@icloud.com",
+      subject: "iCloud Mail & Calendar Sync Ready",
+      time: "Yesterday",
+      unread: false,
+      folder: "inbox",
+      body: "Your sample Apple Mail inbox and iCloud Calendar demo events are linked in LifeHub Beta."
+    },
+    {
+      id: "mail-a-3",
+      provider: "apple",
+      from: "Samira Brooks <samira@creativehub.example>",
+      to: "sample.user@icloud.com",
+      subject: "Updated script notes for Friday shoot",
       time: "2 days ago",
       unread: false,
       folder: "inbox",
-      body: "Hey! Are you free for coffee later this week to catch up on the new AI avatar prototype?"
+      body: "Hi! Attached are our final talking points for the intro scene. See you at the studio."
+    },
+    {
+      id: "mail-m-1",
+      provider: "microsoft",
+      from: "Northstar Ops <ops@northstar-enterprise.example>",
+      to: "sample.user@outlook.com",
+      subject: "Microsoft Teams Sync: Client Walkthrough Invite",
+      time: "Today, 11:20 AM",
+      unread: true,
+      folder: "inbox",
+      body: "Hi,\n\nWe added the Client Demo Walkthrough to your Microsoft Outlook Calendar at 3:00 PM today. Please let us know if you need the slide deck beforehand.\n\nThanks,\nNorthstar Ops"
+    },
+    {
+      id: "mail-m-2",
+      provider: "microsoft",
+      from: "Microsoft 365 Demo <account@outlook-demo.example>",
+      to: "sample.user@outlook.com",
+      subject: "Outlook Inbox & Calendar Connected",
+      time: "Yesterday",
+      unread: false,
+      folder: "inbox",
+      body: "Your Microsoft Outlook inbox and calendar sync preview is connected in LifeHub Beta."
+    },
+    {
+      id: "mail-m-3",
+      provider: "microsoft",
+      from: "Elena Cho <elena@enterpriseclient.example>",
+      to: "sample.user@outlook.com",
+      subject: "Re: Quarterly Budget Review (Outlook)",
+      time: "2 days ago",
+      unread: false,
+      folder: "inbox",
+      body: "Following up on the quarterly budget spreadsheet — everything looks approved for next week's review."
     }
   ];
 }
@@ -630,6 +738,13 @@ function initializeTodayData(forceReset){
     ];
   }
 
+  if(microsoftEvents === null || forceReset){
+    microsoftEvents=[
+      {id:"demo-m-1",title:"Microsoft Teams Weekly Sync",date:getTodayString(),time:"15:00",notes:"Sample synced Microsoft Outlook Calendar event"},
+      {id:"demo-m-2",title:"Quarterly Budget Review (Outlook)",date:ymdShift(3),time:"11:00",notes:"Sample synced Microsoft Outlook Calendar event"}
+    ];
+  }
+
   if(notes === null || forceReset){
     notes=[
       {id:crypto.randomUUID(),title:"Launch Checklist",text:"1. Finalize hero copy\n2. Check 16:9 tile previews\n3. Test interactive demo inbox & calendar"},
@@ -637,8 +752,20 @@ function initializeTodayData(forceReset){
     ];
   }
 
+  if(!Array.isArray(emailServers) || !emailServers.length || forceReset){
+    emailServers=defaultEmailServers();
+  }
+
   if(emails === null || forceReset){
     emails=sampleEmailsSeed();
+  }else if(Array.isArray(emails)){
+    emails=emails.map(m=>m&&!m.provider?Object.assign({},m,{provider:"google"}):m);
+    const hasApple=emails.some(m=>m.provider==="apple");
+    const hasMs=emails.some(m=>m.provider==="microsoft");
+    if(!hasApple||!hasMs){
+      const extra=sampleEmailsSeed().filter(m=>(!hasApple&&m.provider==="apple")||(!hasMs&&m.provider==="microsoft"));
+      emails=emails.concat(extra);
+    }
   }
 
   saveAll();
@@ -650,9 +777,12 @@ function saveAll(){
   localStorage.setItem(KEY.notes,JSON.stringify(notes||[]));
   localStorage.setItem(KEY.icloud,JSON.stringify(icloudEvents||[]));
   localStorage.setItem(KEY.google,JSON.stringify(googleEvents||[]));
+  localStorage.setItem(KEY.microsoft,JSON.stringify(microsoftEvents||[]));
   localStorage.setItem(KEY.dismissedIcloud,JSON.stringify(dismissedIcloudIds||[]));
   localStorage.setItem(KEY.dismissedGoogle,JSON.stringify(dismissedGoogleIds||[]));
+  localStorage.setItem(KEY.dismissedMicrosoft,JSON.stringify(dismissedMicrosoftIds||[]));
   localStorage.setItem(KEY.emails,JSON.stringify(emails||[]));
+  localStorage.setItem(KEY.emailServers,JSON.stringify(emailServers||defaultEmailServers()));
   localStorage.setItem(KEY.widgets,JSON.stringify(widgets||[]));
 }
 function showPage(id,button){
@@ -672,7 +802,7 @@ function openItemNote(type,id,source,title){
   let current="";
   if(type==="task"){const t=(tasks||[]).find(x=>x.id===id);current=t&&t.notes||"";}
   if(type==="buy"){const b=(buy||[]).find(x=>x.id===id);current=b&&b.notes||"";}
-  if(type==="event"){let pool=events;if(source==="Google")pool=googleEvents;if(source==="iCloud"||source==="Apple")pool=icloudEvents;const ev=(pool||[]).find(x=>String(x.id)===String(id));current=ev&&ev.notes||"";}
+  if(type==="event"){let pool=events;if(source==="Google")pool=googleEvents;if(source==="iCloud"||source==="Apple")pool=icloudEvents;if(source==="Microsoft"||source==="Outlook")pool=microsoftEvents;const ev=(pool||[]).find(x=>String(x.id)===String(id));current=ev&&ev.notes||"";}
   document.getElementById("itemNoteTitle").textContent=title?"Note: "+title:"Note";
   document.getElementById("itemNoteText").value=current;
   document.getElementById("itemNoteModal").classList.add("show");
@@ -682,7 +812,7 @@ function saveItemNote(){
   const value=document.getElementById("itemNoteText").value;
   if(noteEdit.type==="task"){const t=(tasks||[]).find(x=>x.id===noteEdit.id);if(t)t.notes=value;}
   if(noteEdit.type==="buy"){const b=(buy||[]).find(x=>x.id===noteEdit.id);if(b)b.notes=value;}
-  if(noteEdit.type==="event"){let pool=events;if(noteEdit.source==="Google")pool=googleEvents;if(noteEdit.source==="iCloud"||noteEdit.source==="Apple")pool=icloudEvents;const ev=(pool||[]).find(x=>String(x.id)===String(noteEdit.id));if(ev)ev.notes=value;}
+  if(noteEdit.type==="event"){let pool=events;if(noteEdit.source==="Google")pool=googleEvents;if(noteEdit.source==="iCloud"||noteEdit.source==="Apple")pool=icloudEvents;if(noteEdit.source==="Microsoft"||noteEdit.source==="Outlook")pool=microsoftEvents;const ev=(pool||[]).find(x=>String(x.id)===String(noteEdit.id));if(ev)ev.notes=value;}
   saveAll();renderAll();closeItemNote();toast("Note saved.");
 }
 function renderMiniCalendar(){
@@ -730,14 +860,14 @@ function renderBigCalendar(){
   const box=document.getElementById("calDayEvents");
   if(box){
     const dateStr=selectedCalDate||getTodayString();
-    const all=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"iCloud"}))).filter(e=>e.date===dateStr));
+    const all=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"Apple"})),(microsoftEvents||[]).map(e=>Object.assign({},e,{_source:"Microsoft"}))).filter(e=>e.date===dateStr));
     box.textContent=all.length?all.map(e=>(e.time?e.time+" · ":"")+e.title).join(" · "):("No events on "+formatDate(dateStr)+".");
   }
 }
 function renderHomeDayEvents(){
   const box=document.getElementById("homeDayEvents"); if(!box)return;
   const dateStr=selectedCalDate||getTodayString();
-  const all=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"iCloud"}))).filter(e=>e.date===dateStr));
+  const all=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"Apple"})),(microsoftEvents||[]).map(e=>Object.assign({},e,{_source:"Microsoft"}))).filter(e=>e.date===dateStr));
   if(!all.length){box.textContent="No events on "+formatDate(dateStr)+".";return;}
   box.innerHTML=all.map(e=>{const src=e._source||"LifeHub";return "<div style='padding:6px 0;border-bottom:1px solid #e5e7eb'><div>"+(e.time?e.time+" · ":"")+escapeHtml(e.title)+'</div><div class="item-actions"><button class="secondary" onclick="openItemNote(\'event\',\''+escapeAttribute(e.id)+'\',\''+src+'\',\''+escapeHtml(e.title)+'\')">Note</button><button class="danger" onclick="removeCalendarItem(\''+escapeAttribute(e.id)+'\',\''+src+'\')">🗑️</button></div></div>';}).join("");
 }
@@ -923,7 +1053,7 @@ async function fetchCalendarText(primaryUrl, fallbackIcs){
   }
   throw lastErr||new Error("Calendar feed unavailable");
 }
-async function syncAllConnectedCalendars(){toast("Syncing calendars...");await Promise.allSettled([syncGoogleCalendar(false),syncICloudCalendar(false)]);}
+async function syncAllConnectedCalendars(){toast("Syncing calendars...");await Promise.allSettled([syncGoogleCalendar(false),syncICloudCalendar(false),syncMicrosoftCalendar(false)]);}
 async function syncGoogleCalendar(silent){
   if(!googleEvents||!googleEvents.length){
     googleEvents=[
@@ -933,8 +1063,8 @@ async function syncGoogleCalendar(silent){
   }
   saveAll();renderAll();
   const today=getTodayString();const todayN=googleEvents.filter(e=>e.date===today).length;
-  setCalStatus("googleCalendarStatus","Google Demo Synced: "+googleEvents.length+" sample upcoming, "+todayN+" today.","ok");
-  if(!silent)toast("Sample Google Calendar synced.");
+  setCalStatus("googleCalendarStatus","Google Connected: "+googleEvents.length+" sample upcoming, "+todayN+" today.","ok");
+  if(!silent)toast("Google Calendar synced.");
 }
 async function syncICloudCalendar(silent){
   if(!icloudEvents||!icloudEvents.length){
@@ -945,8 +1075,20 @@ async function syncICloudCalendar(silent){
   }
   saveAll();renderAll();
   const today=getTodayString();const todayN=icloudEvents.filter(e=>e.date===today).length;
-  setCalStatus("icloudCalendarStatus","Apple Demo Synced: "+icloudEvents.length+" sample upcoming, "+todayN+" today.","ok");
-  if(!silent)toast("Sample Apple Calendar synced.");
+  setCalStatus("icloudCalendarStatus","Apple Connected: "+icloudEvents.length+" sample upcoming, "+todayN+" today.","ok");
+  if(!silent)toast("Apple Calendar synced.");
+}
+async function syncMicrosoftCalendar(silent){
+  if(!microsoftEvents||!microsoftEvents.length){
+    microsoftEvents=[
+      {id:"demo-m-1",title:"Microsoft Teams Weekly Sync",date:getTodayString(),time:"15:00",notes:"Sample synced Microsoft Outlook Calendar event"},
+      {id:"demo-m-2",title:"Quarterly Budget Review (Outlook)",date:ymdShift(3),time:"11:00",notes:"Sample synced Microsoft Outlook Calendar event"}
+    ];
+  }
+  saveAll();renderAll();
+  const today=getTodayString();const todayN=microsoftEvents.filter(e=>e.date===today).length;
+  setCalStatus("microsoftCalendarStatus","Microsoft Outlook Connected: "+microsoftEvents.length+" sample upcoming, "+todayN+" today.","ok");
+  if(!silent)toast("Microsoft Outlook Calendar synced.");
 }
 function toggleCalendarSetup(forceOpen){
   const panel=document.getElementById("calendarSetupPanel");
@@ -956,10 +1098,12 @@ function toggleCalendarSetup(forceOpen){
   panel.classList.toggle("open",open);
   if(btn)btn.textContent=open?"✕ Hide Setup":"⚙️ Calendar Setup";
 }
-async function connectGoogleCalendar(){setCalStatus("googleOAuthStatus","Demo mode: sample Google Calendar is already active.","ok");toast("Demo Google Calendar ready.");}
-async function checkGoogleConnection(){setCalStatus("googleOAuthStatus","Demo mode: sample Google Calendar active (no personal account linked).","ok");}
-async function connectAppleCalendar(){setCalStatus("appleOAuthStatus","Demo mode: sample Apple Calendar is already active.","ok");toast("Demo Apple Calendar ready.");}
-async function checkAppleConnection(){setCalStatus("appleOAuthStatus","Demo mode: sample Apple Calendar active (no personal account linked).","ok");}
+async function connectGoogleCalendar(){setCalStatus("googleOAuthStatus","Connected: sample Google Calendar is active.","ok");toast("Google Calendar connected.");}
+async function checkGoogleConnection(){setCalStatus("googleOAuthStatus","Connected: sample Google Calendar active (demo sandbox).","ok");}
+async function connectAppleCalendar(){setCalStatus("appleOAuthStatus","Connected: sample Apple Calendar is active.","ok");toast("Apple Calendar connected.");}
+async function checkAppleConnection(){setCalStatus("appleOAuthStatus","Connected: sample Apple Calendar active (demo sandbox).","ok");}
+async function connectMicrosoftCalendar(){setCalStatus("microsoftOAuthStatus","Connected: sample Microsoft Outlook Calendar is active.","ok");toast("Microsoft Outlook Calendar connected.");}
+async function checkMicrosoftConnection(){setCalStatus("microsoftOAuthStatus","Connected: sample Microsoft Outlook Calendar active (demo sandbox).","ok");}
 async function pushLifeHubEventToGoogle(){}
 async function pushLifeHubEventToApple(){}
 async function publishLifeHubCalendar(){return "";}
@@ -990,14 +1134,15 @@ function deleteEvent(id){
 }
 function deleteGoogleEvent(id){id=String(id);if(dismissedGoogleIds.indexOf(id)===-1)dismissedGoogleIds.push(id);googleEvents=googleEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
 function deleteICloudEvent(id){id=String(id);if(dismissedIcloudIds.indexOf(id)===-1)dismissedIcloudIds.push(id);icloudEvents=icloudEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
-function removeCalendarItem(id,source){if(source==="Google")deleteGoogleEvent(id);else if(source==="iCloud"||source==="Apple")deleteICloudEvent(id);else deleteEvent(id);}
+function deleteMicrosoftEvent(id){id=String(id);if(dismissedMicrosoftIds.indexOf(id)===-1)dismissedMicrosoftIds.push(id);microsoftEvents=microsoftEvents.filter(e=>String(e.id)!==id);saveAll();renderAll();}
+function removeCalendarItem(id,source){if(source==="Google")deleteGoogleEvent(id);else if(source==="iCloud"||source==="Apple")deleteICloudEvent(id);else if(source==="Microsoft"||source==="Outlook")deleteMicrosoftEvent(id);else deleteEvent(id);}
 function renderEvents(){
   const container=document.getElementById("eventsList"); if(!container)return;
   const search=(document.getElementById("eventSearch")&&document.getElementById("eventSearch").value||"").toLowerCase();
   const todayStr=getTodayString();
-  const combined=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"iCloud"}))).filter(e=>(e.date||"")>=todayStr&&(e.title+" "+(e.notes||"")+" "+(e.date||"")).toLowerCase().indexOf(search)!==-1));
+  const combined=sortEvents([].concat((events||[]).map(e=>Object.assign({},e,{_source:"LifeHub"})),(googleEvents||[]).map(e=>Object.assign({},e,{_source:"Google"})),(icloudEvents||[]).map(e=>Object.assign({},e,{_source:"Apple"})),(microsoftEvents||[]).map(e=>Object.assign({},e,{_source:"Microsoft"}))).filter(e=>(e.date||"")>=todayStr&&(e.title+" "+(e.notes||"")+" "+(e.date||"")+" "+(e._source||"")).toLowerCase().indexOf(search)!==-1));
   if(!combined.length){container.innerHTML='<div class="empty">No upcoming calendar events scheduled.</div>';return;}
-  container.innerHTML=combined.map(ev=>`<div class="item"><div class="item-title">${escapeHtml(ev.title)}</div><div class="item-meta">📅 ${formatDate(ev.date)}${ev.time?" · "+escapeHtml(ev.time):""}</div><div class="item-actions">${ev._source==="LifeHub"?`<button class="secondary" onclick="editEvent('${escapeAttribute(ev.id)}')">✏️ Edit</button>`:""}<button class="secondary" onclick="openItemNote('event','${escapeAttribute(ev.id)}','${ev._source}','${escapeHtml(ev.title)}')">📝 Note</button><button class="danger" onclick="removeCalendarItem('${escapeAttribute(ev.id)}','${ev._source}')">🗑️ Delete</button></div></div>`).join("");
+  container.innerHTML=combined.map(ev=>`<div class="item"><div class="item-title">${escapeHtml(ev.title)}</div><div class="item-meta">📅 ${formatDate(ev.date)}${ev.time?" · "+escapeHtml(ev.time):""} · <span class="cal-source-tag">${escapeHtml(ev._source)}</span></div><div class="item-actions">${ev._source==="LifeHub"?`<button class="secondary" onclick="editEvent('${escapeAttribute(ev.id)}')">✏️ Edit</button>`:""}<button class="secondary" onclick="openItemNote('event','${escapeAttribute(ev.id)}','${ev._source}','${escapeHtml(ev.title)}')">📝 Note</button><button class="danger" onclick="removeCalendarItem('${escapeAttribute(ev.id)}','${ev._source}')">🗑️ Delete</button></div></div>`).join("");
 }
 function saveTask(e){e.preventDefault();tasks.push({id:crypto.randomUUID(),title:document.getElementById("taskTitle").value.trim(),due:document.getElementById("taskDue").value,notes:document.getElementById("taskNotes").value.trim(),done:false});e.target.reset();document.getElementById("taskDue").value=getTodayString();saveAll();renderAll();toast("To-Do added.");}
 function toggleTask(id){const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;saveAll();renderAll();}}
@@ -1049,7 +1194,7 @@ const YT_CHANNELS={
   "flowers-l8q3w":"UCfHynxRkvFil1pb7f9NrsoQ"
 };
 const YT_LIVE={"boston25news":1,"livenowfox":1,"wcvb":1,"cbsboston":1,"abcnews":1,"channel7boston":1};
-const YT_LIVE_VIDEO={"livenowfox":"C96oohpWBGw","cbsboston":"sOocoiODEHw","cbs":"sOocoiODEHw"};
+const YT_LIVE_VIDEO={"livenowfox":"C96oohpWBGw","cbsboston":"sOocoiODEHw","cbs":"sOocoiODEHw","abcnews":"Fa2nrFqehWQ"};
 const YT_FALLBACK="https://www.youtube.com/embed/live_stream?channel=UCBi2mrWuNuyYy4gbM6fU18Q&autoplay=1&mute=1";
 function youtubeEmbed(url){
   const p=new URL(url, location.href);
@@ -1076,7 +1221,7 @@ function playNewsEmbed(which){
   var feeds={
     fox:{id:"C96oohpWBGw",title:"LIVE NEWS: LiveNOW FOX 24/7 LIVE STREAM"},
     cbs:{id:"sOocoiODEHw",title:"LIVE: Breaking News and Top Stories on CBS News 24/7"},
-    abc:{id:"iipR5yUp36o",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
+    abc:{id:YT_LIVE_VIDEO.abcnews||"Fa2nrFqehWQ",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
     weather:{id:"wt6SIE7BXS8",title:"FOX Weather Live"}
   };
   var f=feeds[which]; if(!f)return;
@@ -1226,12 +1371,12 @@ function dictateInto(id){
   toast("Listening...");
   r.onresult=ev=>{
     el.value=((el.value||"")+" "+ev.results[0][0].transcript).trim();
-    if(btn) btn.textContent="🎤 Speak";
+    if(btn) btn.textContent="🗣️";
     toast("Got it.");
     askSammy();
   };
-  r.onerror=function(){ if(btn) btn.textContent="🎤 Speak"; toast("Could not hear that."); };
-  r.onend=function(){ if(btn) btn.textContent="🎤 Speak"; };
+  r.onerror=function(){ if(btn) btn.textContent="🗣️"; toast("Could not hear that."); };
+  r.onend=function(){ if(btn) btn.textContent="🗣️"; };
   r.start();
 }
 function speakSammy(text){
@@ -1250,7 +1395,7 @@ function sammySnapshot(){
     today:getTodayString(),
     shopping:(buy||[]).map(function(b){return {item:b.item||b.title||"",bought:!!b.bought};}),
     tasks:(tasks||[]).map(function(t){return {title:t.title,due:t.due||"",done:!!t.done};}),
-    events:sortEvents([].concat(events||[],googleEvents||[],icloudEvents||[])).slice(0,30).map(function(e){return {title:e.title,date:e.date,time:e.time||""};})
+    events:sortEvents([].concat(events||[],googleEvents||[],icloudEvents||[],microsoftEvents||[])).slice(0,30).map(function(e){return {title:e.title,date:e.date,time:e.time||""};})
   };
 }
 function matchName(list, key, val){
@@ -1332,7 +1477,7 @@ function parseSammyLocal(text){
   }
   if(/\b(what('s| is)|show|list).*(today|appointment|calendar|schedule)\b/.test(s) || /\bwhat do i have\b/.test(s)){
     var today=getTodayString();
-    var appts=sortEvents([].concat(events||[],googleEvents||[],icloudEvents||[])).filter(function(e){return e.date===today;});
+    var appts=sortEvents([].concat(events||[],googleEvents||[],icloudEvents||[],microsoftEvents||[])).filter(function(e){return e.date===today;});
     reply=appts.length?("Today: "+appts.map(function(e){return (e.time?e.time+" ":"")+e.title;}).join(", ")+"."):"No appointments today.";
     return {reply:reply,actions:[]};
   }
@@ -1403,7 +1548,7 @@ function askSammy(){
 function renderDaySummary(){
   const box=document.getElementById("daySummary"); if(!box)return;
   const today=getTodayString();
-  const appts=sortEvents([].concat((events||[]),(googleEvents||[]),(icloudEvents||[])).filter(e=>e.date===today));
+  const appts=sortEvents([].concat((events||[]),(googleEvents||[]),(icloudEvents||[]),(microsoftEvents||[])).filter(e=>e.date===today));
   const openTasks=(tasks||[]).filter(t=>!t.done && (!t.due||t.due===today));
   let html="<h3>Today's summary</h3>";
   if(appts.length) html+=appts.map(e=>"<div>"+(e.time?escapeHtml(e.time)+" · ":"")+escapeHtml(e.title)+"</div>").join("");
@@ -1413,9 +1558,9 @@ function renderDaySummary(){
   box.innerHTML=html;
 }
 function routeModalSpeech(){askSammy();}
-function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks,buy,events,notes,googleEvents,icloudEvents},null,2)],{type:"application/json"}));a.download="LifeHub-backup.json";a.click();}
-function importData(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const data=JSON.parse(e.target.result);if(Array.isArray(data.tasks))tasks=data.tasks;if(Array.isArray(data.buy))buy=data.buy;if(Array.isArray(data.events))events=data.events;if(Array.isArray(data.notes))notes=data.notes;if(Array.isArray(data.googleEvents))googleEvents=data.googleEvents;if(Array.isArray(data.icloudEvents))icloudEvents=data.icloudEvents;saveAll();renderAll();toast("Imported.");}catch(err){toast("Could not import that file.");}};reader.readAsText(file);}
-function clearAll(){if(!confirm("Clear all data?"))return;tasks=[];buy=[];events=[];notes=[];googleEvents=[];icloudEvents=[];saveAll();renderAll();toast("Data cleared.");}
+function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks,buy,events,notes,googleEvents,icloudEvents,microsoftEvents},null,2)],{type:"application/json"}));a.download="LifeHub-backup.json";a.click();}
+function importData(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const data=JSON.parse(e.target.result);if(Array.isArray(data.tasks))tasks=data.tasks;if(Array.isArray(data.buy))buy=data.buy;if(Array.isArray(data.events))events=data.events;if(Array.isArray(data.notes))notes=data.notes;if(Array.isArray(data.googleEvents))googleEvents=data.googleEvents;if(Array.isArray(data.icloudEvents))icloudEvents=data.icloudEvents;if(Array.isArray(data.microsoftEvents))microsoftEvents=data.microsoftEvents;saveAll();renderAll();toast("Imported.");}catch(err){toast("Could not import that file.");}};reader.readAsText(file);}
+function clearAll(){if(!confirm("Clear all data?"))return;tasks=[];buy=[];events=[];notes=[];googleEvents=[];icloudEvents=[];microsoftEvents=[];saveAll();renderAll();toast("Data cleared.");}
 function openWidgetModal(){document.getElementById("widgetModal").classList.add("show");}
 function closeWidgetModal(){document.getElementById("widgetModal").classList.remove("show");}
 function addWidget(kind){
@@ -1500,13 +1645,24 @@ function loadSavedHomeMedia(){
   const start=homeFeeds[homeFeedPick]||homeFeeds[0]||"";
   if(start) setTimeout(function(){ loadMediaUrl(start); }, 200);
   setTimeout(loadFeedPreviews, 250);
+  fetch("/api/yt-live?channel=abcnews",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+    if(d&&d.videoId){
+      YT_LIVE_VIDEO.abcnews=d.videoId;
+      const u="https://www.youtube.com/embed/"+d.videoId;
+      HOME_FEED_DEFAULTS[2]=u;
+      if(Array.isArray(homeFeeds)) homeFeeds[2]=u;
+      const mini=document.getElementById("feedMini2");
+      if(mini) mini.src=previewEmbedUrl(u);
+      if(homeFeedPick===2) playHomeFeed(2);
+    }
+  }).catch(()=>{});
 }
 function saveHomeFeeds(){}
 function playHomeFeed(i){
   const LOCKED=[
     {id:"C96oohpWBGw",title:"LIVE NEWS: LiveNOW FOX 24/7 LIVE STREAM"},
     {id:"sOocoiODEHw",title:"LIVE: Breaking News and Top Stories on CBS News 24/7"},
-    {id:"iipR5yUp36o",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
+    {id:YT_LIVE_VIDEO.abcnews||"Fa2nrFqehWQ",title:"LIVE: ABC News Live - 24/7 news, context and analysis"},
     {id:"wt6SIE7BXS8",title:"FOX Weather Live"}
   ];
   const item=LOCKED[i];
@@ -1537,21 +1693,88 @@ function renderHome(){renderHomeTasks();renderHomeBuy();renderMiniCalendar();ren
 
 function resetBetaDemo(){
   selectedEmailId=null;
+  activeEmailProvider="google";
   googleEvents=null;
   icloudEvents=null;
+  microsoftEvents=null;
   events=null;
   tasks=null;
   buy=null;
   notes=null;
   emails=null;
+  emailServers=null;
   dismissedGoogleIds=[];
   dismissedIcloudIds=[];
+  dismissedMicrosoftIds=[];
   widgets=[];
   initializeTodayData(true);
   renderAll();
   syncGoogleCalendar(true);
   syncICloudCalendar(true);
+  syncMicrosoftCalendar(true);
   toast("Sample workspace restored.");
+}
+function getActiveEmailServer(){
+  const list=emailServers&&emailServers.length?emailServers:defaultEmailServers();
+  return list.find(s=>s.id===activeEmailProvider)||list[0];
+}
+function renderEmailProviderTabs(){
+  const wrap=document.getElementById("emailProviderTabs");
+  const list=emailServers&&emailServers.length?emailServers:defaultEmailServers();
+  if(!list.some(s=>s.id===activeEmailProvider)) activeEmailProvider=list[0].id;
+  if(wrap){
+    wrap.innerHTML=list.map(srv=>{
+      const unreadCount=(emails||[]).filter(m=>m.provider===srv.id&&m.unread&&m.folder!=="sent").length;
+      return '<button type="button" class="email-provider-btn'+(srv.id===activeEmailProvider?' active':'')+'" onclick="setEmailProvider(\''+escapeAttribute(srv.id)+'\')">'+escapeHtml(srv.name)+(unreadCount?' ('+unreadCount+')':'')+'</button>';
+    }).join("");
+  }
+  const activeSrv=getActiveEmailServer();
+  const head=document.getElementById("emailInboxHeading");
+  const sub=document.getElementById("emailInboxSub");
+  if(head&&activeSrv) head.textContent="📧 "+activeSrv.label;
+  if(sub&&activeSrv) sub.textContent="Viewing "+activeSrv.name+" inbox ("+activeSrv.email+") — switch tabs above or add an email server.";
+}
+function setEmailProvider(id){
+  activeEmailProvider=id;
+  selectedEmailId=null;
+  renderEmails();
+}
+function openEmailServerModal(){
+  const m=document.getElementById("emailServerModal");
+  if(m) m.classList.add("show");
+}
+function closeEmailServerModal(){
+  const m=document.getElementById("emailServerModal");
+  if(m) m.classList.remove("show");
+}
+function addCustomEmailServer(e){
+  e.preventDefault();
+  const name=(document.getElementById("serverNameInput").value||"").trim();
+  const email=(document.getElementById("serverEmailInput").value||"").trim();
+  const imap=(document.getElementById("serverImapInput").value||"").trim();
+  const smtp=(document.getElementById("serverSmtpInput").value||"").trim();
+  if(!name||!email) return;
+  const id="server-"+Date.now();
+  if(!Array.isArray(emailServers)) emailServers=defaultEmailServers();
+  emailServers.push({id,name,label:name+" Inbox",email,imap,smtp});
+  emails.unshift({
+    id:crypto.randomUUID(),
+    provider:id,
+    from:name+" Mail Server <postmaster@"+(email.split("@")[1]||"mail.example")+">",
+    to:email,
+    subject:name+" Inbox Connected",
+    time:"Just now",
+    unread:true,
+    folder:"inbox",
+    body:"Your custom email server ("+name+") is connected in LifeHub Beta.\n\nEmail: "+email+"\nIMAP: "+imap+"\nSMTP: "+smtp
+  });
+  activeEmailProvider=id;
+  e.target.reset();
+  closeEmailServerModal();
+  saveAll();
+  renderEmails();
+  renderDaySummary();
+  toast(name+" server added.");
 }
 function setEmailFilter(filter, btn){
   emailFilter=filter;
@@ -1618,9 +1841,11 @@ function sendEmailReply(e, id){
   if(!text){toast("Type a reply first.");return;}
   const orig=(emails||[]).find(x=>x.id===id);
   if(!orig) return;
+  const activeSrv=getActiveEmailServer();
   const sent={
     id:crypto.randomUUID(),
-    from:"You <sample@lifehub.example>",
+    provider:orig.provider||(activeSrv&&activeSrv.id)||"google",
+    from:"You <"+((activeSrv&&activeSrv.email)||"sample@lifehub.example")+">",
     to:orig.from,
     subject:"Re: "+orig.subject.replace(/^Re:\s*/i,""),
     time:"Just now",
@@ -1641,7 +1866,8 @@ function sendSampleEmail(e){
   const to=document.getElementById("composeTo").value.trim();
   const subject=document.getElementById("composeSubject").value.trim();
   const body=document.getElementById("composeBody").value.trim();
-  const sent={id:crypto.randomUUID(),from:"You <sample@lifehub.example>",to,subject,time:"Just now",unread:false,folder:"sent",body};
+  const activeSrv=getActiveEmailServer();
+  const sent={id:crypto.randomUUID(),provider:(activeSrv&&activeSrv.id)||"google",from:"You <"+((activeSrv&&activeSrv.email)||"sample@lifehub.example")+">",to,subject,time:"Just now",unread:false,folder:"sent",body};
   emails.unshift(sent);
   e.target.reset();
   closeComposeModal();
@@ -1670,10 +1896,12 @@ function renderEmailReader(id){
     '</form>';
 }
 function renderEmails(){
+  renderEmailProviderTabs();
   const listEl=document.getElementById("emailList");
   if(!listEl) return;
   const q=(document.getElementById("emailSearch")&&document.getElementById("emailSearch").value||"").toLowerCase();
   const filtered=(emails||[]).filter(m=>{
+    if((m.provider||"google")!==activeEmailProvider) return false;
     if(emailFilter==="unread" && !m.unread) return false;
     if(emailFilter==="sent" && m.folder!=="sent") return false;
     return (m.from+" "+m.subject+" "+m.body).toLowerCase().indexOf(q)!==-1;
@@ -1703,10 +1931,12 @@ function clearAppleAutofill(){
 }
 checkGoogleConnection();
 checkAppleConnection();
+checkMicrosoftConnection();
 renderAll();
 loadSavedHomeMedia();
 syncGoogleCalendar(true);
 syncICloudCalendar(true);
+syncMicrosoftCalendar(true);
 
 </script>
 <script src="/avatar-persist.js"></script>
