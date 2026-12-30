@@ -1521,7 +1521,7 @@ function loadSavedHomeMedia(){
   const start=homeFeeds[homeFeedPick]||homeFeeds[0]||"";
   if(start) setTimeout(function(){ loadMediaUrl(start); }, 200);
   setTimeout(loadFeedPreviews, 250);
-  fetch("/api/yt-live?channel=abcnews",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+  fetch("/api/calendar-feed?ytlive=abcnews",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     if(d&&d.videoId){
       YT_LIVE_VIDEO.abcnews=d.videoId;
       const u="https://www.youtube.com/embed/"+d.videoId;
