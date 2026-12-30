@@ -27,6 +27,7 @@ h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.04em;margin:7px 0 0;color:var
 .projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:20px;align-items:stretch}
 .project{background:var(--white);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;height:100%}
 .project-image{position:relative;display:block;width:100%;aspect-ratio:16/9;flex:0 0 auto;background:#17213a;overflow:hidden}
+.project-image.doc-preview{background:#fff;border-bottom:1px solid var(--line)}
 .project-image img,.project-image video{width:100%;height:100%;display:block;object-fit:cover}.project-image img.ww2-centered-preview{object-fit:contain;object-position:center center;background:#0b0b0c}.project-image img.games-couch-focus{object-position:center 74%}
 .project-body{padding:11px 15px 13px;display:flex;flex-direction:column;flex:1}
 .project h3{font-size:16px;line-height:1.25;margin:0 0 5px;color:var(--navy)}
@@ -82,7 +83,7 @@ body.avatar-hidden-on-page #jonathan-avatar-display{display:none}
   <article class="project"><div class="project-image video-tile" data-youtube-id="iSAq5QqCaFI" role="button" tabindex="0" aria-label="Play Sample AI Commercial"><img src="https://img.youtube.com/vi/iSAq5QqCaFI/sddefault.jpg" alt="Sample AI commercial video thumbnail"><span class="play-badge">▶ Play</span></div><div class="project-body"><h3>Sample AI Commercial</h3><p>AI-assisted commercial video production.</p></div></article>
   <article class="project"><a class="project-image" href="https://gofund.me/2f60b2c52" target="_blank" rel="noopener noreferrer" aria-label="Open My GoFundMe"><img src="jk.png?v=2" alt="A Village for John's New Beginning GoFundMe"></a><div class="project-body"><h3>My GoFundMe</h3><p>A Village for John's New Beginning.</p></div></article>
   <article class="project"><a class="project-image" href="#lifehubGate" data-open-gate><img src="lifehub-preview.jpg" alt="LifeHub project preview"></a><div class="project-body"><h3>LifeHub</h3><p>Your personal organization and productivity hub.</p></div></article>
-  <article class="project"><a class="project-image" href="full-resume.html"><img src="resume-tile.png" alt="Jonathan Kunkel Resume"></a><div class="project-body"><h3>Resume</h3><p>Jonathan's Professional Experience.</p></div></article>
+  <article class="project"><a class="project-image doc-preview" href="full-resume.html"><img src="resume-tile.png?v=2" alt="Jonathan Kunkel Resume"></a><div class="project-body"><h3>Resume</h3><p>Jonathan's Professional Experience.</p></div></article>
  </div>
 </section>
 <div id="lifehubGate" class="gate-overlay" aria-hidden="true"><form id="lifehubGateForm" class="gate-card"><button type="button" class="gate-close" aria-label="Close">×</button><h2>LifeHub</h2><p>Enter the LifeHub passcode to continue.</p><label for="lifehubGatePin">Passcode</label><input id="lifehubGatePin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Enter passcode"><button type="submit" class="gate-submit">Enter LifeHub</button><div id="lifehubGateError" role="alert"></div></form></div></main>
