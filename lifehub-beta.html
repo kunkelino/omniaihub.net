@@ -36,7 +36,24 @@ nav button.active{background:var(--primary);color:#fff;}
 .row-speak input,.row-speak textarea{flex:1;}
 .mic{border:0;background:#eef2ff;color:#312e81;border-radius:12px;padding:12px 14px;font-weight:800;white-space:nowrap;}
 .media-wrap{min-width:0;display:flex;flex-direction:column;}
-.media-card,.media-screen{width:100%;height:360px;border-radius:24px;overflow:hidden;position:relative;background:#111827;cursor:pointer;}
+.tv-home-slot{min-width:0;min-height:454px;}
+.tv-float-shell{position:fixed;z-index:95;display:flex;flex-direction:column;background:#0f172a;border:1px solid rgba(148,163,184,.35);border-radius:20px;padding:6px;box-shadow:0 16px 38px rgba(15,23,42,.26);}
+.tv-float-shell.is-mini{width:340px;border-radius:14px;padding:5px;}
+.tv-float-shell.is-hidden{display:none!important;}
+.tv-drag-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px 6px;color:#e2e8f0;font-size:12px;font-weight:800;cursor:move;user-select:none;touch-action:none;flex-wrap:wrap;}
+.tv-drag-grip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;letter-spacing:.01em;}
+.tv-mini-chans{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.tv-chan-pill{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;}
+.tv-chan-pill.active{background:#4f46e5;border-color:#818cf8;}
+.tv-bar-actions{display:inline-flex;align-items:center;gap:4px;margin-left:auto;}
+.tv-bar-btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer;line-height:1.2;}
+.tv-bar-btn:hover{background:rgba(255,255,255,.24);}
+.tv-float-shell .media-card,.tv-float-shell .media-screen{width:100%;height:320px;border-radius:14px;overflow:hidden;position:relative;background:#111827;cursor:pointer;}
+.tv-float-shell.is-mini .media-card,.tv-float-shell.is-mini .media-screen{height:auto;aspect-ratio:16/9;border-radius:10px;}
+.tv-float-shell.is-mini .feed-previews{display:none;}
+.tv-restore-btn{position:fixed;right:14px;bottom:14px;z-index:96;border:0;border-radius:999px;padding:10px 16px;background:#1e1b4b;color:#fff;font-size:13px;font-weight:800;box-shadow:0 10px 24px rgba(15,23,42,.28);cursor:pointer;}
+body.tv-dragging iframe{pointer-events:none!important;}
+.media-card,.media-screen{width:100%;height:320px;border-radius:14px;overflow:hidden;position:relative;background:#111827;cursor:pointer;}
 .media-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;}
 .media-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;color:#fff;font-weight:800;font-size:18px;background:linear-gradient(135deg,#111827,#312e81);}
 .media-screen.loaded .media-placeholder{display:none;}
@@ -137,38 +154,19 @@ textarea{min-height:100px;}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:#111827;color:#fff;padding:13px 18px;border-radius:12px;z-index:300;}
 .toast.show{transform:translateX(-50%) translateY(0);}
 footer{text-align:center;color:#6b7280;padding:30px 15px;}
-#newsPip{position:fixed;z-index:90;bottom:14px;right:14px;top:auto;left:auto;width:320px;height:180px;border-radius:12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.35);background:#111;display:none;transform:translateZ(0);-webkit-transform:translateZ(0);will-change:auto;pointer-events:auto;}
-#newsPip.show{display:block;}
-#newsPip.float{bottom:14px;right:14px;top:auto;left:auto;width:320px;height:180px;}
-#newsPip.docked{display:none !important;}
-#newsPip iframe{width:100%;height:100%;border:0;}
-#newsPipClose{position:absolute;top:6px;right:6px;z-index:2;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;width:28px;height:28px;font-weight:800;cursor:pointer;}
+/* unified floating tvFloatShell handles desktop & mobile placement */
 @media(max-width:900px){
 nav{position:static;width:calc(100% - 24px);height:auto;margin:14px 12px 0;flex-direction:row;flex-wrap:wrap;}
 nav button{flex:1 1 calc(50% - 8px);min-height:48px;}
 .container{width:auto;margin:0 12px;padding-top:14px;}
 .home-top-layout{grid-template-columns:1fr;}
 .hero{height:auto;min-height:220px;}
-.media-card,.media-screen{height:0;min-height:0;padding-bottom:56.25%;height:auto;}
-.media-card{padding-bottom:0;height:auto;aspect-ratio:16/9;}
-.media-screen{position:absolute;inset:0;height:100%;padding-bottom:0;}
-.media-card{position:relative;}
+.tv-float-shell .media-card,.tv-float-shell .media-screen{height:auto;aspect-ratio:16/9;}
+.tv-float-shell.is-mini{width:240px;}
 .tri-box-row{flex-direction:column;}
 .box-35{width:100%;height:auto;min-height:240px;flex:1 1 auto;}
-#newsPip.float{top:auto;right:10px;left:auto;bottom:10px;width:42vw;max-width:180px;height:24vw;max-height:102px;min-width:140px;min-height:80px;}
 }
-@media (max-width:900px) and (orientation:landscape){
-  #newsPip.show,#newsPip.float,#newsPip.docked{
-    top:0!important;left:0!important;right:0!important;bottom:0!important;
-    width:100vw!important;height:100dvh!important;height:100vh!important;border-radius:0!important;
-    z-index:99999;
-  }
-  #newsPipClose{top:8px;right:8px;width:36px;height:36px;font-size:22px;}
-  body.lh-landscape-video{overflow:hidden;}
-}
-body.lh-pip-float .media-card{display:block;}
- .media-expand{position:absolute;top:8px;right:8px;z-index:5;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;}
-.media-card.lh-full{
+.tv-float-shell.lh-full{
   position:fixed!important;
   inset:0!important;
   top:0!important;left:0!important;right:0!important;bottom:0!important;
@@ -177,13 +175,18 @@ body.lh-pip-float .media-card{display:block;}
   max-width:none!important;
   max-height:none!important;
   margin:0!important;
-  padding:0!important;
+  padding:8px!important;
   border-radius:0!important;
-  aspect-ratio:auto!important;
   z-index:200000!important;
   background:#000!important;
 }
-.media-card.lh-full .media-screen{
+.tv-float-shell.lh-full .media-card{
+  flex:1;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+}
+.tv-float-shell.lh-full .media-screen{
   position:absolute!important;
   inset:0!important;
   width:100%!important;
@@ -192,8 +195,7 @@ body.lh-pip-float .media-card{display:block;}
   min-height:0!important;
   aspect-ratio:auto!important;
 }
-.media-card.lh-full iframe{width:100%!important;height:100%!important;}
-.media-card.lh-full .media-expand{top:max(8px, env(safe-area-inset-top));right:max(8px, env(safe-area-inset-right));}
+.tv-float-shell.lh-full iframe{width:100%!important;height:100%!important;}
 body.lh-video-full{overflow:hidden;}
 #hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18);}
 #hubHomeBtn svg{width:18px;height:18px;display:block;}
@@ -258,32 +260,7 @@ body.lh-video-full{overflow:hidden;}
       </div>
       <div class="hero-summary" id="daySummary">Today's appointments load here.</div>
     </div>
-    <div class="media-wrap">
-      <div class="media-card">
-        <div class="media-screen loaded" id="mediaScreen">
-          <iframe id="mediaFrame" width="857" height="482" src="https://www.youtube.com/embed/C96oohpWBGw" title="LIVE NEWS: LiveNOW FOX 24/7 LIVE STREAM" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-          <div class="media-placeholder">▶ Click to load YouTube, news, or any webpage</div>
-        </div>
-      </div>
-      <div class="feed-previews" id="feedPreviews">
-        <button type="button" class="feed-tile" id="feedTile0" onclick="playHomeFeed(0)">
-          <iframe id="feedMini0" title="Feed 1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <span class="feed-cap">FOX</span>
-        </button>
-        <button type="button" class="feed-tile" id="feedTile1" onclick="playHomeFeed(1)">
-          <iframe id="feedMini1" title="CBS News 24/7" src="https://www.youtube.com/embed/sOocoiODEHw?autoplay=0&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <span class="feed-cap">CBS</span>
-        </button>
-        <button type="button" class="feed-tile" id="feedTile2" onclick="playHomeFeed(2)">
-          <iframe id="feedMini2" title="Feed 3" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <span class="feed-cap">ABC</span>
-        </button>
-        <button type="button" class="feed-tile" id="feedTile3" onclick="playHomeFeed(3)">
-          <iframe id="feedMini3" title="Feed 4" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <span class="feed-cap">Weather</span>
-        </button>
-      </div>
-    </div>
+    <div id="tvHomeSlot" class="tv-home-slot"></div>
   </div>
   <div class="tri-box-row">
     <div class="box-35">
@@ -517,10 +494,48 @@ body.lh-video-full{overflow:hidden;}
     <button class="secondary" onclick="closeWidgetModal()">Close</button>
   </div>
 </div></div>
-<div id="newsPip">
-  <button id="newsPipClose" type="button" onclick="closeNewsPip()">×</button>
-  <iframe id="newsPipFrame" title="Boston news" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope" allowfullscreen playsinline></iframe>
+<div id="tvFloatShell" class="tv-float-shell">
+  <div id="tvDragBar" class="tv-drag-bar" title="Drag to move Live TV">
+    <span class="tv-drag-grip">⋮⋮ Live TV</span>
+    <div class="tv-mini-chans">
+      <button type="button" class="tv-chan-pill active" id="tvChanBtn0" onclick="playHomeFeed(0)">FOX</button>
+      <button type="button" class="tv-chan-pill" id="tvChanBtn1" onclick="playHomeFeed(1)">CBS</button>
+      <button type="button" class="tv-chan-pill" id="tvChanBtn2" onclick="playHomeFeed(2)">ABC</button>
+      <button type="button" class="tv-chan-pill" id="tvChanBtn3" onclick="playHomeFeed(3)">Weather</button>
+    </div>
+    <div class="tv-bar-actions">
+      <button type="button" class="tv-bar-btn" id="tvSizeBtn" onclick="toggleTvMini()" title="Toggle Mini / Full size">◱</button>
+      <button type="button" class="tv-bar-btn" id="tvDockBtn" onclick="dockTvHome()" title="Snap back to Home spot" style="display:none">📌</button>
+      <button type="button" class="tv-bar-btn" id="mediaExpandBtn" onclick="expandHomeVideo(event)" title="Fullscreen">⛶</button>
+      <button type="button" class="tv-bar-btn" onclick="closeNewsPip()" title="Hide Live TV">×</button>
+    </div>
+  </div>
+  <div class="media-card">
+    <div class="media-screen loaded" id="mediaScreen">
+      <iframe id="mediaFrame" width="857" height="482" src="https://www.youtube.com/embed/C96oohpWBGw" title="LIVE NEWS: LiveNOW FOX 24/7 LIVE STREAM" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <div class="media-placeholder">▶ Click to load YouTube, news, or any webpage</div>
+    </div>
+  </div>
+  <div class="feed-previews" id="feedPreviews">
+    <button type="button" class="feed-tile" id="feedTile0" onclick="playHomeFeed(0)">
+      <iframe id="feedMini0" title="Feed 1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <span class="feed-cap">FOX</span>
+    </button>
+    <button type="button" class="feed-tile" id="feedTile1" onclick="playHomeFeed(1)">
+      <iframe id="feedMini1" title="CBS News 24/7" src="https://www.youtube.com/embed/sOocoiODEHw?autoplay=0&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <span class="feed-cap">CBS</span>
+    </button>
+    <button type="button" class="feed-tile" id="feedTile2" onclick="playHomeFeed(2)">
+      <iframe id="feedMini2" title="Feed 3" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <span class="feed-cap">ABC</span>
+    </button>
+    <button type="button" class="feed-tile" id="feedTile3" onclick="playHomeFeed(3)">
+      <iframe id="feedMini3" title="Feed 4" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <span class="feed-cap">Weather</span>
+    </button>
+  </div>
 </div>
+<button type="button" id="tvRestoreBtn" class="tv-restore-btn" onclick="restoreTvPlayer()" style="display:none">📺 Live TV</button>
 <div class="modal" id="emailReaderModal" onclick="closeEmailModal()"><div class="modal-box email-modal-box" onclick="event.stopPropagation()">
   <button type="button" class="email-close-x" aria-label="Close email" onclick="closeEmailModal()">✕</button>
   <div id="emailReaderContent"></div>
@@ -793,8 +808,7 @@ function showPage(id,button){
   window.scrollTo({top:0,behavior:"smooth"});
   renderAll();
   if(id==="calendar") clearAppleAutofill();
-  if(id==="home") setTimeout(updateNewsDockFromScroll, 50);
-  else setNewsDock(false);
+  syncTvLayout();
 }
 function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2800);}
 function openItemNote(type,id,source,title){
@@ -1273,89 +1287,150 @@ function loadMediaUrl(raw){
     frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope"; frame.setAttribute("allowfullscreen","true"); frame.setAttribute("playsinline","");
     frame.src=url;
     document.getElementById("mediaScreen").classList.add("loaded");
-    const pip=document.getElementById("newsPip");
-    const pipFrame=document.getElementById("newsPipFrame");
-    if(pip&&pipFrame){
-      pipFrame.src=url;
-      pip.dataset.active="1";
-      const onHome=document.getElementById("home")&&document.getElementById("home").classList.contains("active");
-      setNewsDock(!!onHome);
-    }
+    tvHidden=false;
+    syncTvLayout();
     toast("Loaded muted. Unmute on the player.");
   }catch(err){toast("Please enter a valid URL.");}
 }
-function setNewsDock(onHome){
-  const pip=document.getElementById("newsPip");
-  if(!pip||pip.dataset.active!=="1") return;
-  const mobile = window.innerWidth <= 900;
-  const landscape = mobile && window.matchMedia("(orientation: landscape)").matches;
-  if(landscape){
-    pip.classList.add("show","float");
-    pip.classList.remove("docked");
-    pip.style.top="0px"; pip.style.left="0px"; pip.style.right="0px"; pip.style.bottom="0px";
-    pip.style.width="100vw"; pip.style.height="100dvh";
-    document.body.classList.add("lh-pip-float");
+var tvUserMoved=false;
+var tvUserMini=false;
+var tvHidden=false;
+var tvCustomPos=null;
+function syncTvLayout(){
+  const shell=document.getElementById("tvFloatShell");
+  const slot=document.getElementById("tvHomeSlot");
+  const dockBtn=document.getElementById("tvDockBtn");
+  const sizeBtn=document.getElementById("tvSizeBtn");
+  const restoreBtn=document.getElementById("tvRestoreBtn");
+  if(!shell) return;
+  if(shell.classList.contains("lh-full")) return;
+  shell.classList.toggle("is-hidden", !!tvHidden);
+  if(restoreBtn) restoreBtn.style.display=tvHidden?"block":"none";
+  if(tvHidden) return;
+  const homeEl=document.getElementById("home");
+  const onHome=!!(homeEl && homeEl.classList.contains("active"));
+  const slotRect=slot?slot.getBoundingClientRect():null;
+  const scrolledAway=!onHome || (window.scrollY > 90) || (slotRect && slotRect.bottom < 120);
+  const useMini = tvUserMoved ? tvUserMini : scrolledAway;
+  shell.classList.toggle("is-mini", !!useMini);
+  if(sizeBtn) sizeBtn.textContent=useMini?"⤢":"◱";
+  if(dockBtn) dockBtn.style.display=(tvUserMoved||tvUserMini)?"inline-flex":"none";
+  const vw=window.innerWidth;
+  const vh=window.innerHeight;
+  if(tvUserMoved && tvCustomPos){
+    shell.style.right="auto";
+    shell.style.bottom="auto";
+    const targetW=useMini?(vw<=900?240:340):Math.min(vw<=900?vw-24:560, vw-12);
+    shell.style.width=targetW+"px";
+    const maxL=Math.max(6, vw-shell.offsetWidth-6);
+    const maxT=Math.max(6, vh-shell.offsetHeight-6);
+    const clL=Math.max(6, Math.min(maxL, tvCustomPos.left));
+    const clT=Math.max(6, Math.min(maxT, tvCustomPos.top));
+    tvCustomPos={left:clL, top:clT};
+    shell.style.left=clL+"px";
+    shell.style.top=clT+"px";
     return;
   }
-  // Keep the in-page player still. Only show a fixed corner mini-player
-  // after the home card has left the screen — never move the overlay
-  // to follow the card (that was the jumpy scroll).
-  if(onHome){
-    pip.classList.remove("show","float");
-    pip.classList.add("docked");
-    document.body.classList.remove("lh-pip-float");
+  if(!scrolledAway && slotRect && slotRect.width > 80){
+    shell.style.width=Math.round(slotRect.width)+"px";
+    shell.style.left=Math.round(slotRect.left)+"px";
+    shell.style.top=Math.max(8, Math.round(slotRect.top))+"px";
+    shell.style.right="auto";
+    shell.style.bottom="auto";
+    if(slot) slot.style.minHeight=shell.offsetHeight+"px";
     return;
   }
-  pip.classList.add("show","float");
-  pip.classList.remove("docked");
-  pip.style.top="auto";
-  pip.style.left="auto";
-  pip.style.right=mobile?"10px":"14px";
-  pip.style.bottom=mobile?"10px":"14px";
-  pip.style.width = mobile ? "168px" : "320px";
-  pip.style.height = mobile ? "96px" : "180px";
-  document.body.classList.add("lh-pip-float");
+  const miniW=vw<=900?240:340;
+  shell.style.width=miniW+"px";
+  shell.style.left="auto";
+  shell.style.top="auto";
+  shell.style.right=(vw<=900?"10px":"14px");
+  shell.style.bottom=(vw<=900?"10px":"14px");
 }
-window.addEventListener("resize", function(){
-  const home=document.getElementById("home");
-  if(home&&home.classList.contains("active")) updateNewsDockFromScroll();
-});
-var _pipAway=false;
-function updateNewsDockFromScroll(){
-  const home=document.getElementById("home");
-  if(!home || !home.classList.contains("active")) return;
-  const card=document.querySelector(".media-card");
-  if(!card){ setNewsDock(true); return; }
-  const r=card.getBoundingClientRect();
-  const leaveAt = window.innerWidth<=900 ? 80 : 40;
-  const returnAt = window.innerWidth<=900 ? 180 : 140;
-  if(!_pipAway && r.bottom < leaveAt) _pipAway=true;
-  else if(_pipAway && r.bottom > returnAt) _pipAway=false;
-  setNewsDock(!_pipAway);
+function toggleTvMini(){
+  const shell=document.getElementById("tvFloatShell");
+  if(!shell) return;
+  const curMini=shell.classList.contains("is-mini");
+  tvUserMini=!curMini;
+  if(!tvUserMoved){
+    const r=shell.getBoundingClientRect();
+    tvUserMoved=true;
+    tvCustomPos={left:r.left, top:r.top};
+  }
+  syncTvLayout();
 }
-window.addEventListener("scroll", updateNewsDockFromScroll, {passive:true});
-document.addEventListener("scroll", updateNewsDockFromScroll, {passive:true, capture:true});
-function syncLandscapeVideo(){
-  const pip=document.getElementById("newsPip");
-  const landscape = window.matchMedia("(orientation: landscape) and (max-width: 900px)").matches;
-  document.body.classList.toggle("lh-landscape-video", !!(landscape && pip && pip.classList.contains("show")));
-  if(landscape && pip && pip.dataset.active==="1"){
-    pip.classList.add("show","float");
-    const frame=document.getElementById("newsPipFrame") || document.getElementById("mediaFrame");
-    if(frame && frame.requestFullscreen){
-      frame.requestFullscreen().catch(function(){});
+function dockTvHome(){
+  tvUserMoved=false;
+  tvUserMini=false;
+  tvCustomPos=null;
+  syncTvLayout();
+}
+function restoreTvPlayer(){
+  tvHidden=false;
+  const frame=document.getElementById("mediaFrame");
+  if(frame && (!frame.src || frame.src==="about:blank")) playHomeFeed(homeFeedPick||0);
+  syncTvLayout();
+}
+(function initTvDrag(){
+  const shell=document.getElementById("tvFloatShell");
+  const bar=document.getElementById("tvDragBar");
+  if(!shell || !bar) return;
+  let drag=null;
+  bar.addEventListener("pointerdown", function(e){
+    if(e.target && e.target.closest && e.target.closest("button")) return;
+    if(e.pointerType==="mouse" && e.button!==0) return;
+    if(shell.classList.contains("lh-full")) return;
+    const r=shell.getBoundingClientRect();
+    drag={id:e.pointerId, x:e.clientX, y:e.clientY, left:r.left, top:r.top, moved:false};
+    document.body.classList.add("tv-dragging");
+    try{ bar.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  bar.addEventListener("pointermove", function(e){
+    if(!drag || drag.id!==e.pointerId) return;
+    if(e.pointerType==="mouse" && (e.buttons&1)===0){ stopTvDrag(e); return; }
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.moved && Math.hypot(dx, dy)<4) return;
+    drag.moved=true;
+    tvUserMoved=true;
+    const curMini=shell.classList.contains("is-mini");
+    tvUserMini=curMini;
+    const vw=window.innerWidth, vh=window.innerHeight;
+    const maxL=Math.max(6, vw-shell.offsetWidth-6);
+    const maxT=Math.max(6, vh-shell.offsetHeight-6);
+    const newL=Math.max(6, Math.min(maxL, drag.left+dx));
+    const newT=Math.max(6, Math.min(maxT, drag.top+dy));
+    tvCustomPos={left:newL, top:newT};
+    shell.style.width=shell.offsetWidth+"px";
+    shell.style.left=newL+"px";
+    shell.style.top=newT+"px";
+    shell.style.right="auto";
+    shell.style.bottom="auto";
+    const dockBtn=document.getElementById("tvDockBtn");
+    if(dockBtn) dockBtn.style.display="inline-flex";
+  });
+  function stopTvDrag(e){
+    document.body.classList.remove("tv-dragging");
+    if(drag && (!e || e.pointerId===undefined || drag.id===e.pointerId)){
+      try{ if(e && e.pointerId!==undefined) bar.releasePointerCapture(e.pointerId); }catch(_){}
+      drag=null;
     }
-  } else if(document.fullscreenElement){
-    document.exitFullscreen().catch(function(){});
   }
-}
-window.addEventListener("orientationchange", function(){ setTimeout(syncLandscapeVideo, 250); });
-window.addEventListener("resize", syncLandscapeVideo);
+  bar.addEventListener("pointerup", stopTvDrag);
+  bar.addEventListener("pointercancel", stopTvDrag);
+  window.addEventListener("pointerup", stopTvDrag);
+  window.addEventListener("blur", function(){ stopTvDrag(); });
+})();
+function setNewsDock(){ syncTvLayout(); }
+function updateNewsDockFromScroll(){ syncTvLayout(); }
+window.addEventListener("resize", syncTvLayout);
+window.addEventListener("scroll", syncTvLayout, {passive:true});
+document.addEventListener("scroll", syncTvLayout, {passive:true, capture:true});
+function syncLandscapeVideo(){}
 function closeNewsPip(){
-  const pip=document.getElementById("newsPip");
-  const pipFrame=document.getElementById("newsPipFrame");
-  if(pipFrame) pipFrame.src="";
-  if(pip){ pip.classList.remove("show","float","docked"); pip.dataset.active=""; }
+  tvHidden=true;
+  const frame=document.getElementById("mediaFrame");
+  if(frame) frame.src="";
+  syncTvLayout();
 }
 const SAMMY_API="/api/sammy";
 function openTalk(){document.getElementById("talkModal").classList.add("show");}
@@ -1595,25 +1670,23 @@ function saveHomeMedia(){}
 function clearHomeMedia(){}
 function expandHomeVideo(e){
   if(e){ e.preventDefault(); e.stopPropagation(); }
-  var card=document.querySelector(".media-card");
+  var shell=document.getElementById("tvFloatShell");
   var btn=document.getElementById("mediaExpandBtn");
-  var pip=document.getElementById("newsPip");
-  if(!card) return;
-  var on=card.classList.toggle("lh-full");
+  if(!shell) return;
+  var on=shell.classList.toggle("lh-full");
   document.body.classList.toggle("lh-video-full", on);
-  if(btn) btn.textContent=on?"Close":"Expand";
-  if(pip) pip.style.display=on?"none":"";
+  if(btn) btn.textContent=on?"✕":"⛶";
+  if(!on) syncTvLayout();
 }
 document.addEventListener("keydown", function(e){
   if(e.key!=="Escape") return;
-  var card=document.querySelector(".media-card");
-  if(!card || !card.classList.contains("lh-full")) return;
-  card.classList.remove("lh-full");
+  var shell=document.getElementById("tvFloatShell");
+  if(!shell || !shell.classList.contains("lh-full")) return;
+  shell.classList.remove("lh-full");
   document.body.classList.remove("lh-video-full");
   var btn=document.getElementById("mediaExpandBtn");
-  if(btn) btn.textContent="Expand";
-  var pip=document.getElementById("newsPip");
-  if(pip) pip.style.display="";
+  if(btn) btn.textContent="⛶";
+  syncTvLayout();
 });
 
 function openAI(url){
@@ -1645,6 +1718,7 @@ function loadSavedHomeMedia(){
   const start=homeFeeds[homeFeedPick]||homeFeeds[0]||"";
   if(start) setTimeout(function(){ loadMediaUrl(start); }, 200);
   setTimeout(loadFeedPreviews, 250);
+  setTimeout(syncTvLayout, 60);
   fetch("/api/calendar-feed?ytlive=abcnews",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     if(d&&d.videoId){
       YT_LIVE_VIDEO.abcnews=d.videoId;
@@ -1670,6 +1744,7 @@ function playHomeFeed(i){
   if(!url){ toast("That channel is not set."); return; }
   homeFeedPick=i;
   homeMedia=url;
+  tvHidden=false;
   var frame=document.getElementById("mediaFrame");
   if(frame && item){
     frame.title=item.title;
@@ -1679,15 +1754,16 @@ function playHomeFeed(i){
     frame.src=url;
     var screen=document.getElementById("mediaScreen");
     if(screen) screen.classList.add("loaded");
-    var pipFrame=document.getElementById("newsPipFrame");
-    if(pipFrame) pipFrame.src=url;
   } else {
     loadMediaUrl(url);
   }
   for(var n=0;n<4;n++){
     var tile=document.getElementById("feedTile"+n);
     if(tile) tile.classList.toggle("active", n===i);
+    var cbtn=document.getElementById("tvChanBtn"+n);
+    if(cbtn) cbtn.classList.toggle("active", n===i);
   }
+  syncTvLayout();
 }
 function renderHome(){renderHomeTasks();renderHomeBuy();renderMiniCalendar();renderBigCalendar();renderHomeNotes();renderHomeWidgets();renderDaySummary();}
 
