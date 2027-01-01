@@ -95,6 +95,8 @@ export default async function handler(req, res) {
         buy: Array.isArray(body.buy) ? body.buy : [],
         events: Array.isArray(body.events) ? body.events : [],
         notes: Array.isArray(body.notes) ? body.notes : [],
+        dismissedIcloudIds: Array.isArray(body.dismissedIcloudIds) ? body.dismissedIcloudIds : [],
+        dismissedGoogleIds: Array.isArray(body.dismissedGoogleIds) ? body.dismissedGoogleIds : [],
         updatedAt: incomingAt
       };
       await writeBlob(pathname, payload);
