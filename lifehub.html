@@ -534,8 +534,10 @@ function initializeTodayData(){
   if(tasks === null) tasks=[];
   if(buy === null) buy=[];
   
-  saveAll();
 }
+let lifeHubCloudReady=false;
+let lifeHubCloudSaving=Promise.resolve();
+let lifeHubCloudUpdatedAt=Number(localStorage.getItem("lifehub_updated_at"))||0;
 function saveAll(){
   localStorage.setItem(KEY.tasks,JSON.stringify(tasks||[]));
   localStorage.setItem(KEY.buy,JSON.stringify(buy||[]));
@@ -546,6 +548,75 @@ function saveAll(){
   localStorage.setItem(KEY.dismissedIcloud,JSON.stringify(dismissedIcloudIds||[]));
   localStorage.setItem(KEY.dismissedGoogle,JSON.stringify(dismissedGoogleIds||[]));
   localStorage.setItem(KEY.widgets,JSON.stringify(widgets||[]));
+  if(lifeHubCloudReady){
+    lifeHubCloudUpdatedAt=Date.now();
+    localStorage.setItem("lifehub_updated_at",String(lifeHubCloudUpdatedAt));
+    scheduleLifeHubCloudSave();
+  }
+}
+function lifeHubCloudPayload(){
+  return {tasks:tasks||[],buy:buy||[],events:events||[],notes:notes||[],
+    dismissedIcloudIds:dismissedIcloudIds||[],dismissedGoogleIds:dismissedGoogleIds||[],
+    updatedAt:lifeHubCloudUpdatedAt||Date.now()};
+}
+function applyLifeHubCloudData(data){
+  tasks=Array.isArray(data.tasks)?data.tasks:[];
+  buy=Array.isArray(data.buy)?data.buy:[];
+  events=Array.isArray(data.events)?data.events:[];
+  notes=Array.isArray(data.notes)?data.notes:[];
+  dismissedIcloudIds=Array.isArray(data.dismissedIcloudIds)?data.dismissedIcloudIds:[];
+  dismissedGoogleIds=Array.isArray(data.dismissedGoogleIds)?data.dismissedGoogleIds:[];
+  lifeHubCloudUpdatedAt=Number(data.updatedAt)||Date.now();
+  localStorage.setItem("lifehub_updated_at",String(lifeHubCloudUpdatedAt));
+  localStorage.setItem(KEY.tasks,JSON.stringify(tasks));
+  localStorage.setItem(KEY.buy,JSON.stringify(buy));
+  localStorage.setItem(KEY.events,JSON.stringify(events));
+  localStorage.setItem(KEY.notes,JSON.stringify(notes));
+  localStorage.setItem(KEY.dismissedIcloud,JSON.stringify(dismissedIcloudIds));
+  localStorage.setItem(KEY.dismissedGoogle,JSON.stringify(dismissedGoogleIds));
+}
+function scheduleLifeHubCloudSave(){
+  lifeHubCloudSaving=lifeHubCloudSaving.then(async function(){
+    const payload=lifeHubCloudPayload();
+    const response=await fetch("/api/lifehub-sync",{method:"POST",headers:{"Content-Type":"application/json","x-lifehub-pin":"4357"},body:JSON.stringify(payload)});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"LifeHub cloud save failed.");
+    if(data.stale){
+      const latest=await fetch("/api/lifehub-sync",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
+      const remote=await latest.json();
+      applyLifeHubCloudData(remote);
+      renderAll();
+    }else if(data.updatedAt){
+      lifeHubCloudUpdatedAt=Number(data.updatedAt)||lifeHubCloudUpdatedAt;
+      localStorage.setItem("lifehub_updated_at",String(lifeHubCloudUpdatedAt));
+    }
+  }).catch(function(error){console.error("LifeHub cloud save:",error);});
+  return lifeHubCloudSaving;
+}
+async function syncLifeHubCloud(){
+  try{
+    const response=await fetch("/api/lifehub-sync",{headers:{"x-lifehub-pin":"4357"},cache:"no-store"});
+    if(!response.ok) throw new Error("LifeHub cloud data could not be loaded.");
+    const remote=await response.json();
+    const localAt=Number(localStorage.getItem("lifehub_updated_at"))||0;
+    const remoteAt=Number(remote&&remote.updatedAt)||0;
+    if(!remote||remote.empty||!remoteAt){
+      lifeHubCloudUpdatedAt=Math.max(localAt,Date.now());
+      lifeHubCloudReady=true;
+      await scheduleLifeHubCloudSave();
+    }else if(remoteAt>=localAt||!localAt){
+      applyLifeHubCloudData(remote);
+      lifeHubCloudReady=true;
+    }else{
+      lifeHubCloudUpdatedAt=localAt;
+      lifeHubCloudReady=true;
+      await scheduleLifeHubCloudSave();
+    }
+    renderAll();
+  }catch(error){
+    console.error("LifeHub cloud sync:",error);
+    lifeHubCloudReady=false;
+  }
 }
 function showPage(id,button){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -1635,45 +1706,7 @@ function playHomeFeed(i){
 function renderHome(){renderHomeTasks();renderHomeBuy();renderMiniCalendar();renderBigCalendar();renderHomeNotes();renderHomeWidgets();renderDaySummary();}
 function renderAll(){renderHome();renderTasks();renderBuy();renderEvents();renderNotes();}
 initializeTodayData();
-(function addDecemberReminderTasksOnce(){
-  const marker = "lifehub_december_reminders_2026_added";
-  if (localStorage.getItem(marker) === "1") return;
-  const reminders = [
-    "Work on Adobe Photoshop.",
-    "Call the nurse about pre-surgery testing; confirm insurance approval for knee replacement and ask which tests, where and when to schedule them, deadlines, and any other clearances.",
-    "Text Stephanie about meeting with Anna tomorrow.",
-    "Look up the appointment with Reed at St. Francis for employment coaching.",
-    "Work with Reed on college or course admission items.",
-    "Mark's website: separate the clothing tiles, including hoodies.",
-    "Continue the Mark / Real 4 Real website work.",
-    "Review the website video and moving-logo replacement.",
-    "Kenny: write letters to New York news outlets.",
-    "Kenny: write letters to Boston news outlets.",
-    "Kenny: continue publicity and housing assistance outreach.",
-    "Continue the homeless assistance app.",
-    "Contact Project Place.",
-    "Complete the Project Place application.",
-    "Order lunch through Platt.",
-    "Review the remaining MAP / program application task.",
-    "Ask Iris to change her GoFundMe password.",
-    "Set gambling limits and blocks on all gambling platforms.",
-    "Talk with the social worker about post-surgery recovery at Holy Family instead of McInnis House.",
-    "Follow up on the SSDI claim: confirm records were received and ask whether it can be expedited.",
-    "Look into sign language.",
-    "Talk to the recreation center.",
-    "Check mail.",
-    "Get medicine.",
-    "Review shuttle arrangements."
-  ];
-  const existing = new Set((tasks || []).map(t => String(t.title || "").trim().toLowerCase()));
-  reminders.forEach(title => {
-    if (!existing.has(title.trim().toLowerCase())) {
-      tasks.push({id: crypto.randomUUID(), title, due: "", notes: "", done: false});
-    }
-  });
-  saveAll();
-  localStorage.setItem(marker, "1");
-})(); 
+; 
 function clearAppleAutofill(){
   const a=document.getElementById("appleAccountId");
   const p=document.getElementById("appleAppPassword");
@@ -1688,6 +1721,7 @@ setTimeout(clearAppleAutofill,800);
 checkGoogleConnection();
 checkAppleConnection();
 renderAll();
+syncLifeHubCloud();
 loadSavedHomeMedia();
 syncGoogleCalendar(true);
 syncICloudCalendar(true);
