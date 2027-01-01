@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>My Master Plan — LifeHub</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--shadow:0 8px 30px rgba(15,23,42,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(135deg,#111827,#312e81);color:white;padding:22px 18px;text-align:center}
+header h1{margin:0;font-size:26px}header p{margin:7px 0 0;opacity:.85}
+main{max-width:1050px;margin:22px auto;padding:0 16px}
+.toolbar,.section{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.toolbar{position:sticky;top:8px;z-index:5}
+.toprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:var(--primary);color:white}.light{background:#eef2ff;color:#312e81}.plain{background:#f3f4f6;color:#172033}
+input[type=search],input[type=text]{padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;font:inherit;width:100%}
+.search{margin-top:12px}.progressline{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:9px 0}.progressline span{display:block;height:100%;background:#4f46e5;width:0;transition:width .2s}
+.stats{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.section h2{font-size:18px;margin:0}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer}
+.section-count{color:var(--muted);font-size:12px;white-space:nowrap}
+.tasks{margin-top:12px}.task{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid #eef0f3;line-height:1.4}
+.task input{width:19px;height:19px;flex:0 0 auto;margin:1px 0 0;accent-color:#4f46e5}
+.task.done .tasktext{text-decoration:line-through;color:#89909c}
+.tasktext{font-size:14px}.empty{color:var(--muted);padding:16px 4px}
+.addrow{display:flex;gap:8px;margin-top:12px}.addrow input{flex:1;min-width:0}
+footer{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:620px){.toolbar{position:static}.addrow{flex-direction:column}.toprow{align-items:stretch}.toprow .actions{display:flex;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<script>
+if(sessionStorage.getItem("jk_gate_ok")!=="1"){location.replace("/lifehub.html");}
+</script>
+<header><h1>✅ My Master Plan</h1><p>One organized plan. Check things off as you go.</p></header>
+<main>
+<div class="toolbar">
+ <div class="toprow">
+  <div><strong id="progressText">0 of 0 completed</strong><div class="stats"><span id="openText">0 remaining</span><span id="percentText">0%</span></div></div>
+  <div class="actions"><a class="btn light" href="/lifehub.html">← Back to LifeHub</a> <button class="plain" onclick="exportProgress()">Export backup</button><button class="plain" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importProgress(event)"></div>
+ </div>
+ <div class="progressline"><span id="progressBar"></span></div>
+ <div class="toprow">
+  <div class="actions"><button class="light" data-filter="all" onclick="setFilter('all')">All</button><button class="plain" data-filter="open" onclick="setFilter('open')">Not done</button><button class="plain" data-filter="done" onclick="setFilter('done')">Completed</button></div>
+  <button class="plain" onclick="toggleAllSections()">Expand / collapse sections</button>
+ </div>
+ <div class="search"><input id="search" type="search" placeholder="Search your master plan..." oninput="render()"></div>
+ <div class="addrow"><input id="newTask" type="text" placeholder="Add a task to your master plan"><button class="primary" onclick="addTask()">Add task</button></div>
+</div>
+<div id="sections"></div>
+</main>
+<footer>LifeHub · My Master Plan · Progress is saved in this browser.</footer>
+<script>
+const STORAGE_KEY="lifehub_master_plan_progress_v1";
+const DATA=[
+["Current priorities — verify status first",[
+"Confirm the status and next steps for the left knee replacement recorded for January 6, 2027.",
+"Confirm surgical preparation instructions with the surgical team, including the five-day Hibiclens preparation.",
+"Confirm transportation to the hospital and the discharge plan: hospital stay or return to Holy Family.",
+"Confirm post-operative recovery location and whether Holy Family can accommodate recovery needs.",
+"Confirm PT-1 rides for surgery, follow-up appointments, and physical therapy.",
+"Get a clear process for return rides from appointments; do not rely on an unknown callback time.",
+"Finish and publish the GoFundMe video; add the fundraiser link and publish across social channels.",
+"Finish Kavis's video and prepare it for OmniAIHub and social media.",
+"Finish the Steve Jobs history project; preserve working title: “Steve Jobs versus history whatever.”",
+"Stock the shelter locker with recovery necessities and supplies.",
+"Check phone bill, immediate expenses, and emergency transportation/Uber assistance.",
+"Send Elijah the GoFundMe, thank him for the $50 gift card, and ask whether he would share it.",
+"Follow up with Mo about the New Year email.",
+"Follow up with Mom about the New Year's message/email and any response or financial-help discussion."
+]],
+["Surgery, medical care & recovery",[
+"Complete or confirm pre-operative clearance, tests, and medical paperwork.",
+"Confirm Hibiclens instructions and what to do if the preparation window or product access is an issue.",
+"Confirm supplies needed before surgery and during recovery; ask staff about locker storage.",
+"Confirm the safe recovery plan after discharge.",
+"Confirm PT-1 eligibility and coverage for post-op appointments and physical therapy.",
+"Ask whether shelter transportation assistance can cover post-op appointments.",
+"Ask whether emergency Uber assistance or another emergency ride fund is available.",
+"Make a doctor appointment about worsening memory and request a cognitive evaluation.",
+"Discuss medication pickup timing changes and the reported 45-minute wait with the appropriate staff.",
+"Ask the medical team what restrictions, equipment, and support are required after surgery."
+]],
+["Transportation — app, pickups & return rides",[
+"Ask Pam to demonstrate the transportation app from start to finish.",
+"Learn how to view upcoming rides, pickup windows, driver details, and ride status.",
+"Learn how to confirm a ride and how much advance notice is required.",
+"Find out how to request later pickup times so rides do not arrive unnecessarily early.",
+"Find out whether pickup times can be changed in the app or require a phone call.",
+"Establish exactly how to arrange the return trip after a hospital or medical appointment.",
+"Ask who to call if the return pickup time is unknown or no confirmation arrives.",
+"Ask whether return confirmations can be sent by text or shown in the app.",
+"Ask whether rides can be scheduled independently and how far ahead.",
+"Ask whether a destination can be changed after booking, including return to Holy Family versus another discharge location.",
+"Ask whether the app or website displays scheduled rides and appointment details.",
+"Have Pam walk through a sample booking, change, and return-ride confirmation."
+]],
+["Housing, shelter & reasonable accommodations",[
+"Continue working with Stephanie, Izzy, Darren, and shelter staff on stable housing and post-surgery recovery.",
+"Review reasonable-accommodation forms provided by Darren.",
+"Ask Izzy whether separate requests should be submitted to BHA and CHAMP, and who else needs copies.",
+"Check BHA and CHAMP application status, missing documents, updates, and next steps.",
+"Follow up on housing assistance, waitlists, rent support, deposits, and furniture.",
+"Ask about temporary recovery housing or a safe place to stay while mobility is limited.",
+"Keep the goal of moving from shelter to stable independent housing active.",
+"Ask Stephanie about housing support and additional shelter resources.",
+"Ask about extra socks and T-shirts, and whether spare Bluetooth earbuds are available.",
+"Ask Pam or Stephanie about stockpiling clothing and surgery supplies in the locker."
+]],
+["Benefits, disability & financial assistance",[
+"Review Social Security disability claim with Izzy and identify missing documents or evidence.",
+"Log into the Social Security account with Izzy and check requests, notices, and outstanding paperwork.",
+"Ask whether dire-need processing is appropriate and what evidence is required.",
+"Discuss whether consulting a disability attorney now would be useful.",
+"Ask whether temporary disability or other short-term benefits may be available during knee-replacement recovery.",
+"Ask therapist, psychiatrist, and primary-care provider for supporting documentation, if appropriate.",
+"Ask whether medical documentation from multiple providers would strengthen the applications.",
+"Ask Izzy what is needed to start Project Bread screening, including whether a doctor’s or case-manager letter is required.",
+"Contact Project Bread and review SNAP/food assistance.",
+"Follow up on Daily Bread / the $125 kitty fund and eligibility.",
+"Check CVS prescription or medication-cost assistance.",
+"Ask about other emergency funding, grants, basic-needs assistance, and surgery/recovery support.",
+"Verify the source-recorded temporary assistance of $210 every two weeks, including current amount and next payment date.",
+"Track all income, benefit notices, deadlines, and documents submitted."
+]],
+["Money, bills & accounts",[
+"Check phone bill and immediate expenses.",
+"Track surgery supplies and other essential costs separately.",
+"Keep Hibiclens ($18 in source) and business cards ($25 in source) as separate expenses; verify current prices.",
+"Review Google storage and subscription billing.",
+"Review Apple/iPhone account access, App Store billing, and account issues.",
+"Review ChatGPT plan, capabilities, and connected accounts as needed.",
+"Review Grok subscription, billing, and login.",
+"Review Gemini AI Pro / Google Flow promotion and future price.",
+"DO LATER — replace/request new payment cards for PayPal, Cash App, SoFi, and Chime.",
+"DO LATER — review and stop unauthorized recurring charges/payment arrangements."
+]],
+["GoFundMe & fundraising outreach",[
+"Finish the GoFundMe video and publish it.",
+"Keep the fundraiser focused on safe recovery after surgery and moving toward stable housing.",
+"Include the correct GoFundMe link wherever the video or post directs people.",
+"Ask Elijah to share it; thank him for the $50 gift card.",
+"Ask Mo, Stephanie, Pam, and other supportive contacts to share it where appropriate.",
+"Publish updates across Facebook, Instagram, TikTok, and YouTube.",
+"Keep the message honest and direct about the practical purpose of the funds.",
+"Be alert for scams or exploitative offers.",
+"Offer to discuss suitable paid creative/technical work with supporters; do not promise guaranteed free work in exchange for donations."
+]],
+["People, messages & follow-ups",[
+"Reed — meet or follow up.",
+"Reed — follow up on the item recorded as “Pascola Cisco” (wording needs clarification).",
+"Show Reed OmniAIHub.net and ask for ideas and helpful contacts.",
+"Stephanie — follow up about therapy, housing, benefits, and medical paperwork.",
+"Stephanie — ask about socks, T-shirts, Bluetooth earbuds, recovery supplies, and locker storage.",
+"Stephanie — ask whether she knows people who may share the GoFundMe.",
+"Stephanie — review how to arrange and confirm return transportation.",
+"Pam — follow up on app training, later pickup times, return confirmations, bookings, and destination changes.",
+"Pam — discuss surgery preparation, locker supplies, clothing, and earbuds.",
+"Pam — ask for help sharing the GoFundMe.",
+"Izzy — continue intake and review disability, dire-need, accommodation, BHA/CHAMP, Project Bread, and Social Security.",
+"Izzy — discuss medication pickup timing and the reported 45-minute wait.",
+"Izzy — coordinate with Pam where needed.",
+"Darren and Keon — follow up about shelter support.",
+"Darren and Keon — arrange the conversation with Darren with Keon present or nearby.",
+"Darren — discuss possible website and recovery-program ideas if still active.",
+"Elijah — send fundraiser, thank him for the $50 gift card, and ask him to share.",
+"Mo — follow up on the New Year email and request for help.",
+"Mom — keep New Year's text/email, practical needs, and replies together in one correspondence thread.",
+"Dad — decide whether to revisit the unresolved relationship questions or unsent closure letter; no Texas visit was planned in the source."
+]],
+["Education & training — Per Scholas / Cisco",[
+"Contact Per Scholas admissions to confirm acceptance into the full NextGen IT Support (AI-Powered) program.",
+"Confirm whether Tech Prep Work and enrollment-document verification were completed and received.",
+"Upload or confirm receipt of Cisco Tech Prep certificates if still required.",
+"Ask for the official program start date and exact remaining admissions steps.",
+"Verify current tuition, program length, and full-time schedule directly with admissions."
+]],
+["Video & creative project tracker",[
+"Kavis's video — finish, prepare for publishing, and publish on OmniAIHub/social media.",
+"Steve Jobs history project — finish the project; preserve working title “Steve Jobs versus history whatever.”",
+"Steve Jobs / Steve Wozniak history video — finish remaining sections and prepare for publishing.",
+"Chloe history project — check status and finish remaining work if still active.",
+"Aisha clips — create the short video clips.",
+"Kevis's WWII documentary — produce “KEVIS PRESENTS: WORLD WAR II – THE ROAD TO VICTORY.”",
+"WWII documentary — build to exactly 10 minutes: 40 scenes at 15 seconds each.",
+"WWII documentary — use 16:9 format; European Theater, 1944–1945.",
+"WWII documentary — target roughly 70–80% grainy archival black-and-white footage and 20–30% clearer footage.",
+"WWII documentary — use a deep, serious American male narrator.",
+"WWII documentary — maintain continuity for Corporal Jack Miller, Sergeant Thomas Reed, and Private Eddie Brooks.",
+"WWII documentary — keep clothing, buildings, vehicles, equipment, and surroundings historically appropriate.",
+"WWII documentary — distinguish AI dramatizations from actual historical footage.",
+"WWII documentary — use image-to-video when animating selected historical photographs.",
+"WWII documentary — vary camera angles and distances; avoid overly polished uniformity.",
+"Keep a list of future video ideas and viewer suggestions."
+]],
+["AI video production cheat sheet",[
+"Use ChatGPT for research, scripts, scene directions, detailed prompts, camera angles, transitions, and troubleshooting.",
+"Use Gemini for everyday scenes, people, buildings, streets, landscapes, historical everyday life, and general-purpose video.",
+"Use Google Flow for cinematic regular scenes, image-based sequences, continuity, camera movement, transitions, and establishing shots.",
+"Reserve Grok for combat scenes: fighting, gunfire, artillery, explosions, tanks in battle, and aerial combat.",
+"Use CapCut to assemble clips, narration, music, sound effects, titles, captions, transitions, and exports.",
+"Choose image-to-video when animating an existing source photo; choose text-to-video when creating a new scene from a prompt.",
+"Include year, location, clothing, lighting, camera angle, movement, atmosphere, and continuity in prompts.",
+"Grok rule — generate THREE separate clips per scene, approximately 10 seconds each, as three separate downloadable files.",
+"Grok rule — each clip uses a different cinematic angle or variation while preserving identity, clothing, location, lighting, and historical continuity; never combine the three into one video.",
+"Identify the exact upscaler previously used; determine whether it was a website or software installed on the Dell laptop.",
+"Review Gemini voice/sound generation and current video-generation limits.",
+"Verify the Gemini/Google Flow promotional account, renewal date, and price before the promotion changes."
+]],
+["OmniAIHub business & client work",[
+"Continue developing OmniAIHub.net as the AI business and portfolio.",
+"Finish pricing, order, and contact pages.",
+"Review and finalize email inquiry wording.",
+"Showcase website development, app development, AI video creation, video editing, promotional videos, avatars, graphics, and digital content services.",
+"Find paying remote clients and follow up on inquiries.",
+"Prepare business cards (source estimate: $25) and flyers.",
+"Distribute business cards and flyers to find clients.",
+"Build a workflow to work remotely from the laptop/iPad, including during recovery when possible.",
+"Keep the green, full-width GoFundMe section on the website.",
+"Remove the unwanted blue admin tile and talking avatar from the website design.",
+"Use PayPal Business as the payment approach; do not switch to Stripe unless Jonathan changes this instruction.",
+"Continue exploring potential website/recovery-program work with Darren if still active."
+]],
+["One From Now — community resource project",[
+"Continue developing One From Now, the resource-finder project.",
+"Support ZIP-code/address searches for homeless shelters, soup kitchens, food pantries, food closets, clothing closets, and other community services.",
+"Demonstrate the ZIP-code/address search in the social-media introduction.",
+"Improve resource coverage and the longer-term idea of helping communities across the country."
+]],
+["Social media & public presence",[
+"Maintain and develop YouTube, TikTok, Instagram, and Facebook under The Homeless YouTuber Guy / KunkelinoNYC.",
+"Become more active with videos, project previews, tutorials, demonstrations, AI experiments, and behind-the-scenes content.",
+"Share personal updates, surgery/recovery, work-search, GoFundMe, OmniAIHub, and One From Now content as appropriate.",
+"Ask viewers to comment with video ideas; invite subscriptions, comments, and shares.",
+"Publish Kavis and Steve Jobs videos when ready.",
+"Explore TikTok LIVE: introduce Jonathan and OmniAIHub, demonstrate work, answer questions, and invite ideas.",
+"Check TikTok LIVE eligibility/access on the account before planning a broadcast."
+]],
+["Research studies & opportunities",[
+"Organize research studies by company, contact, eligibility, requirements, compensation, dates, and payment status.",
+"Review emails for study invitations, funding opportunities, and other opportunities.",
+"Add specific study names and applications when details are recovered."
+]],
+["Everyday organization & equipment",[
+"Organize wires and cables; keep matching accessories together.",
+"Review iPhone/Apple account and App Store access/billing.",
+"Review Google storage and subscription billing.",
+"Keep medical, housing, benefits, disability, receipts, and correspondence paperwork organized.",
+"Maintain separate completed and waiting-on-someone-else lists."
+]],
+["Life Hub, calendar & daily routine",[
+"Use OmniAIHub Life Hub as the home base for the master list.",
+"Keep a Today view, video tracker, GoFundMe/social center, business tracker, medical/housing/benefits section, completed list, and waiting list.",
+"Set or maintain the daily 7:30 AM Life Hub review reminder.",
+"Work toward two-way calendar synchronization between Life Hub, Google Calendar, and iCloud Calendar.",
+"At each daily review, update completed items, identify items waiting on others, choose today's priorities, and work one task at a time."
+]],
+["Deferred / do later",[
+"Replace payment cards for PayPal, Cash App, SoFi, and Chime.",
+"Review and stop unauthorized recurring charges/payment arrangements.",
+"Do not let payment-card work displace urgent medical, recovery, housing, benefits, or work priorities."
+]],
+["Items to restore or clarify",[
+"Recover original wording for missing master-list item 16; a later list only says “Keep Wires Together.”",
+"Recover original wording for items 18–27, whose complete wording was not available in the source.",
+"Clarify the three entries described as original item wording not recovered.",
+"Clarify what “Pascola Cisco” refers to.",
+"Confirm whether Kavis and Kevis are separate people/projects; keep spellings separate until confirmed.",
+"Confirm current status of the Chloe project, Per Scholas admissions, surgery/recovery arrangements, and dated tasks."
+]]
+];
+let state=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+let filter="all",expanded=true,custom=[];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function idFor(section,index){return "t"+section+"_"+index;}
+function getAll(){let a=[];DATA.forEach((s,si)=>s[1].forEach((t,ti)=>a.push({id:idFor(si,ti),text:t,section:s[0]})));custom.forEach((t,i)=>a.push({id:t.id,text:t.text,section:"My added tasks"}));return a;}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function toggle(id,checked){state[id]=checked;save();render();}
+function setFilter(f){filter=f;document.querySelectorAll("[data-filter]").forEach(b=>b.className=b.dataset.filter===f?"light":"plain");render();}
+function render(){
+ const q=(document.getElementById("search").value||"").toLowerCase();
+ let all=getAll(),done=all.filter(t=>state[t.id]).length,open=all.length-done,pct=all.length?Math.round(done/all.length*100):0;
+ document.getElementById("progressText").textContent=done+" of "+all.length+" completed";
+ document.getElementById("openText").textContent=open+" remaining";
+ document.getElementById("percentText").textContent=pct+"%";
+ document.getElementById("progressBar").style.width=pct+"%";
+ let html="";
+ let sections=DATA.map((s,si)=>({name:s[0],items:s[1].map((t,ti)=>({id:idFor(si,ti),text:t}))}));
+ if(custom.length)sections.push({name:"My added tasks",items:custom});
+ sections.forEach((s,si)=>{
+  let items=s.items.filter(t=>(!q||(t.text+" "+s.name).toLowerCase().includes(q))&&(filter==="all"||(filter==="done"?!!state[t.id]:!state[t.id])));
+  if(!items.length)return;
+  let total=s.items.length,complete=s.items.filter(t=>state[t.id]).length;
+  html+='<section class="section"><div class="section-head" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden"><h2>'+esc(s.name)+'</h2><span class="section-count">'+complete+' / '+total+' done　⌄</span></div><div class="tasks" '+(expanded?"":"hidden")+'>';
+  items.forEach(t=>{html+='<label class="task '+(state[t.id]?"done":"")+'"><input type="checkbox" '+(state[t.id]?"checked":"")+' onchange="toggle(\''+t.id+'\',this.checked)"><span class="tasktext">'+esc(t.text)+'</span></label>';});
+  html+='</div></section>';
+ });
+ document.getElementById("sections").innerHTML=html||'<div class="section empty">No matching tasks.</div>';
+}
+function addTask(){let el=document.getElementById("newTask"),v=el.value.trim();if(!v)return;custom.push({id:"custom_"+Date.now(),text:v});localStorage.setItem("lifehub_master_plan_custom_v1",JSON.stringify(custom));el.value="";filter="all";setFilter("all");}
+function toggleAllSections(){expanded=!expanded;render();}
+function exportProgress(){let data={version:1,exportedAt:new Date().toISOString(),progress:state,customTasks:custom};let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="LifeHub-Master-Plan-Progress.json";a.click();URL.revokeObjectURL(a.href);}
+function importProgress(e){let f=e.target.files&&e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.progress||typeof d.progress!=="object")throw Error();state=d.progress;custom=Array.isArray(d.customTasks)?d.customTasks:[];save();localStorage.setItem("lifehub_master_plan_custom_v1",JSON.stringify(custom));render();alert("Master Plan progress imported.");}catch(_){alert("That backup file could not be read.");}};r.readAsText(f);e.target.value="";}
+custom=JSON.parse(localStorage.getItem("lifehub_master_plan_custom_v1")||"[]");
+render();setFilter("all");
+</script>
+</body></html>
