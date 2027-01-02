@@ -10,7 +10,17 @@ header{background:linear-gradient(135deg,#111827,#312e81);color:white;padding:22
 header h1{margin:0;font-size:26px}header p{margin:7px 0 0;opacity:.85}
 main{max-width:1050px;margin:22px auto;padding:0 16px}
 .toolbar,.section{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
-.toolbar{position:sticky;top:8px;z-index:5}
+.toolbar{position:relative;z-index:5;transition:opacity .22s ease,transform .22s ease,max-height .28s ease,margin .28s ease,padding .28s ease;overflow:hidden}
+.toolbar.is-collapsed{opacity:0;transform:translateY(-18px);max-height:0!important;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0;pointer-events:none}
+.toolbar-toggle{position:fixed;right:14px;top:530px;z-index:10000;width:210px;height:42px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#312e81;box-shadow:0 8px 24px rgba(15,23,42,.18);font-size:13px;font-weight:800;display:none;align-items:center;justify-content:center;gap:8px}
+.toolbar-toggle.visible{display:flex}
+.search-form{display:flex;align-items:center;gap:8px;margin-top:12px}
+.search-form .search-field{position:relative;flex:1;min-width:0}
+.search-form input[type=search]{width:100%;padding:12px 44px 12px 40px;background:#fff}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#6b7280;pointer-events:none}
+.search-submit{height:43px;min-width:46px;padding:0 13px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center}
+.search-submit svg{width:19px;height:19px}
+@media(max-width:620px){.toolbar{position:relative}.toolbar-toggle{right:10px;top:auto;bottom:78px;width:170px;height:38px}.search-form{gap:6px}.search-submit{min-width:42px}}
 .toprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 button,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
 .primary{background:var(--primary);color:white}.light{background:#eef2ff;color:#312e81}.plain{background:#f3f4f6;color:#172033}
@@ -29,12 +39,13 @@ footer{text-align:center;color:var(--muted);padding:24px}
 </style>
 </head>
 <body>
+<button id="toolbarToggle" class="toolbar-toggle" type="button" onclick="toggleToolbar()" aria-controls="masterToolbar" aria-expanded="true">⌃ Show / hide plan controls</button>
 <script>
 if(sessionStorage.getItem("jk_gate_ok")!=="1"){location.replace("/lifehub.html");}
 </script>
 <header><h1>✅ My Master Plan</h1><p>One organized plan. Check things off as you go.</p></header>
 <main>
-<div class="toolbar">
+<div class="toolbar" id="masterToolbar">
  <div class="toprow">
   <div><strong id="progressText">0 of 0 completed</strong><div class="stats"><span id="openText">0 remaining</span><span id="percentText">0%</span></div></div>
   <div class="actions"><a class="btn light" href="/lifehub.html">← Back to LifeHub</a> <button class="plain" onclick="exportProgress()">Export backup</button><button class="plain" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importProgress(event)"></div>
@@ -44,7 +55,13 @@ if(sessionStorage.getItem("jk_gate_ok")!=="1"){location.replace("/lifehub.html")
   <div class="actions"><button class="light" data-filter="all" onclick="setFilter('all')">All</button><button class="plain" data-filter="open" onclick="setFilter('open')">Not done</button><button class="plain" data-filter="done" onclick="setFilter('done')">Completed</button></div>
   <button class="plain" onclick="toggleAllSections()">Expand / collapse sections</button>
  </div>
- <div class="search"><input id="search" type="search" placeholder="Search your master plan..." oninput="render()"></div>
+ <form class="search-form" id="searchForm" role="search" onsubmit="runSearch(event)">
+  <div class="search-field">
+   <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+   <input id="search" type="search" placeholder="Search your master plan..." aria-label="Search your master plan" oninput="render()">
+  </div>
+  <button class="search-submit" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
+ </form>
  <div class="addrow"><input id="newTask" type="text" placeholder="Add a task to your master plan"><button class="primary" onclick="addTask()">Add task</button></div>
 </div>
 <div id="sections"></div>
@@ -458,5 +475,34 @@ function exportProgress(){let data={version:1,exportedAt:new Date().toISOString(
 function importProgress(e){let f=e.target.files&&e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.progress||typeof d.progress!=="object")throw Error();state=d.progress;custom=Array.isArray(d.customTasks)?d.customTasks:[];save();localStorage.setItem("lifehub_master_plan_custom_v1",JSON.stringify(custom));render();alert("Master Plan progress imported.");}catch(_){alert("That backup file could not be read.");}};r.readAsText(f);e.target.value="";}
 custom=JSON.parse(localStorage.getItem("lifehub_master_plan_custom_v1")||"[]");
 render();setFilter("all");
+function runSearch(e){if(e)e.preventDefault();render();var q=(document.getElementById("search").value||"").trim();if(q){var first=document.querySelector("#sections .section");if(first)first.scrollIntoView({behavior:"smooth",block:"start"});}}
+var toolbarManuallyExpanded=false;
+function setToolbarCollapsed(collapsed){
+ var bar=document.getElementById("masterToolbar"),btn=document.getElementById("toolbarToggle");
+ if(!bar||!btn)return;
+ bar.classList.toggle("is-collapsed",collapsed);
+ btn.classList.toggle("visible",collapsed);
+ btn.setAttribute("aria-expanded",String(!collapsed));
+ btn.innerHTML=collapsed?'⌄ Show plan controls':'⌃ Hide plan controls';
+}
+function toggleToolbar(){
+ var bar=document.getElementById("masterToolbar");
+ if(!bar)return;
+ var collapsed=!bar.classList.contains("is-collapsed");
+ toolbarManuallyExpanded=!collapsed;
+ setToolbarCollapsed(collapsed);
+}
+(function(){
+ var lastScroll=window.scrollY||0;
+ var collapsed=false;
+ function onScroll(){
+  var y=window.scrollY||document.documentElement.scrollTop||0;
+  if(y>150&&!collapsed){collapsed=true;setToolbarCollapsed(true);}
+  else if(y<55&&collapsed){collapsed=false;setToolbarCollapsed(false);}
+  lastScroll=y;
+ }
+ window.addEventListener("scroll",onScroll,{passive:true});
+ onScroll();
+})(); 
 </script>
 </body></html>
