@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Complete your Omni AI Hub project payment securely through Jonathan Kunkel's PayPal Business portal.">
-<title>PayPal Business Checkout — Omni AI Hub</title>
+<meta name="description" content="Complete your Omni AI Hub project payment securely through Jonathan Kunkel's Payment Portal.">
+<title>Payment Portal — Omni AI Hub</title>
 <style>
 :root{--navy:#10172b;--blue:#263b78;--cyan:#59d7df;--ink:#172033;--muted:#64748b;--paper:#f4f7fc;--white:#fff;--line:#e5eaf2;--shadow:0 12px 28px rgba(15,23,42,.09)}
 *{box-sizing:border-box}
@@ -37,14 +37,16 @@ main{max-width:860px;width:100%;margin:auto;padding:28px 20px 70px;flex:1}
 .field input{width:100%;max-width:260px;padding:12px 13px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;color:var(--ink);font-size:18px;font-weight:800}
 .field input:focus{outline:2px solid rgba(49,94,194,.24);border-color:#315ec2;background:#fff}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin:6px 0 0}
-.paypal-wrap{max-width:440px;margin-top:16px;min-height:48px}
+.paypal-wrap{max-width:440px;margin-top:16px;display:grid;gap:10px}
+.paypal-slot{min-height:45px}
+.cards-accepted{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px}
+.cards-accepted span{font-size:12px;font-weight:800;color:var(--navy);margin-right:4px}
+.card-logo{height:26px;width:auto;display:block;border-radius:4px;box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .btn{display:inline-flex;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:#eef3fb;color:var(--navy);font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:none}
 .btn:hover{background:#e2eaf8}
 .btn.primary{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);border:0;color:#fff}
 .btn.primary:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
 .actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
-.divider{border-top:1px solid var(--line);margin:20px 0 16px;padding-top:16px}
 .status{font-size:13.5px;margin-top:12px;min-height:20px;color:var(--muted);line-height:1.5}
 .success{color:#15803d;font-weight:700}
 .error{color:#b91c1c;font-weight:700}
@@ -64,14 +66,14 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 </div></header>
 <main>
  <section class="hero-card">
-  <span class="eyebrow">Step 2 of 2 · PayPal Business Portal</span>
+  <span class="eyebrow">Payment Portal</span>
   <h1>Complete Your Order Payment</h1>
-  <p>Review your project details below and complete checkout securely through Jonathan Kunkel&rsquo;s PayPal Business portal, or submit as a quote request first.</p>
+  <p>Review your project details below and complete checkout.</p>
  </section>
 
  <section id="missingDraftPanel" class="panel hidden">
   <h2>Start Your Order First</h2>
-  <p class="hint">Please choose a service and enter your project details first so we can attach them to your PayPal Business checkout.</p>
+  <p class="hint">Please choose a service and enter your project details first so we can attach them to your Payment Portal checkout.</p>
   <div class="actions-row"><a class="btn primary" href="orders.html">Go to Services &amp; Pricing →</a></div>
  </section>
 
@@ -86,23 +88,52 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 
   <div class="panel" id="paymentPanel">
    <h2>PayPal Business Checkout</h2>
-   <p class="hint">Payments go directly to Omni AI Hub&rsquo;s PayPal Business account. You can pay with your PayPal balance, bank account, or a debit/credit card.</p>
+   <p class="hint">Payments go directly to Omni AI Hub&rsquo;s PayPal Business account. Pay with PayPal or Debit or Credit Card.</p>
    <div class="field">
     <label for="payAmount">Payment Amount (USD)</label>
     <input id="payAmount" type="number" min="1" max="50000" step="0.01" placeholder="e.g. 225.00">
     <p class="hint" id="amountHint">Pre-filled with the starting estimate. You can enter a different agreed deposit or custom quote amount if discussed with Jonathan.</p>
    </div>
-   <div id="paypalButtons" class="paypal-wrap"></div>
-   <div id="payStatus" class="status" role="status" aria-live="polite">Loading PayPal Business checkout…</div>
 
-   <div class="divider">
-    <p class="hint" style="margin:0 0 10px"><strong>Not ready to pay yet?</strong> Submit your project details as a free quote request first—it will go straight to Jonathan&rsquo;s email and New Orders board.</p>
-    <button class="btn" id="quoteOnlyBtn" type="button">Submit Order Without Paying Yet (Request Quote)</button>
+   <div class="paypal-wrap">
+    <div id="paypalBtnSlot" class="paypal-slot"></div>
+    <div id="cardBtnSlot" class="paypal-slot"></div>
+    <div id="fallbackBtnSlot" class="paypal-slot hidden"></div>
+    <div class="cards-accepted" aria-label="Accepted debit and credit cards: Visa, Mastercard, American Express, Discover">
+     <span>Debit or Credit Card:</span>
+     <!-- Visa -->
+     <svg class="card-logo" viewBox="0 0 64 40" role="img" aria-label="Visa">
+      <rect width="64" height="40" rx="5" fill="#fff" stroke="#dbe3ef"/>
+      <rect y="0" width="64" height="6" rx="2" fill="#1a1f71"/>
+      <rect y="34" width="64" height="6" rx="2" fill="#f7b600"/>
+      <text x="32" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="14" fill="#1a1f71">VISA</text>
+     </svg>
+     <!-- Mastercard -->
+     <svg class="card-logo" viewBox="0 0 64 40" role="img" aria-label="Mastercard">
+      <rect width="64" height="40" rx="5" fill="#111827"/>
+      <circle cx="25" cy="20" r="11" fill="#eb001b"/>
+      <circle cx="39" cy="20" r="11" fill="#f79e1b" fill-opacity="0.9"/>
+     </svg>
+     <!-- American Express -->
+     <svg class="card-logo" viewBox="0 0 64 40" role="img" aria-label="American Express">
+      <rect width="64" height="40" rx="5" fill="#006fcf"/>
+      <text x="32" y="19" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="9.5" fill="#fff">AMERICAN</text>
+      <text x="32" y="29" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="9.5" fill="#fff">EXPRESS</text>
+     </svg>
+     <!-- Discover -->
+     <svg class="card-logo" viewBox="0 0 64 40" role="img" aria-label="Discover">
+      <rect width="64" height="40" rx="5" fill="#fff" stroke="#dbe3ef"/>
+      <path d="M0 32 Q42 26 64 12 L64 40 L0 40 Z" fill="#f47216"/>
+      <text x="32" y="22" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="8.5" fill="#111827">DISCOVER</text>
+     </svg>
+    </div>
    </div>
+
+   <div id="payStatus" class="status" role="status" aria-live="polite">Loading Payment Portal…</div>
   </div>
 
   <div class="panel receipt hidden" id="receiptPanel">
-   <h3 id="receiptTitle">Order Confirmed!</h3>
+   <h3 id="receiptTitle">Payment Confirmed!</h3>
    <p id="receiptBody" style="margin:8px 0 14px;line-height:1.55"></p>
    <div class="actions-row">
     <a class="btn primary" href="orders.html">Back to Services &amp; Pricing</a>
@@ -179,7 +210,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
     method:"POST",
     headers:{"Content-Type":"application/json",Accept:"application/json"},
     body:JSON.stringify({
-     _subject:"New OmniAIHub Order: " + orderId + " (" + draft.serviceName + ")",
+     _subject:"New OmniAIHub Paid Order: " + orderId + " (" + draft.serviceName + ")",
      orderId:orderId,
      service:draft.serviceName,
      pricing:draft.priceLabel,
@@ -207,31 +238,31 @@ document.getElementById("year").textContent=new Date().getFullYear();
   if(window.paypal && window.paypal.Buttons) return window.paypal;
   const r = await fetch("/api/paypal/client-id");
   const config = await r.json().catch(()=>({}));
-  if(!r.ok || !config.clientId) throw new Error(config.error || "PayPal Business checkout is unavailable right now.");
+  if(!r.ok || !config.clientId) throw new Error(config.error || "Payment Portal is unavailable right now.");
   const host = config.env === "sandbox" ? "https://www.sandbox.paypal.com" : "https://www.paypal.com";
   await new Promise((resolve, reject) => {
    const s = document.createElement("script");
-   s.src = host + "/sdk/js?client-id=" + encodeURIComponent(config.clientId) + "&currency=USD&intent=capture";
+   s.src = host + "/sdk/js?client-id=" + encodeURIComponent(config.clientId) + "&currency=USD&intent=capture&disable-funding=paylater";
    s.onload = () => window.paypal && window.paypal.Buttons ? resolve(window.paypal) : reject(new Error("PayPal buttons did not initialize."));
-   s.onerror = () => reject(new Error("Could not load PayPal Business checkout."));
+   s.onerror = () => reject(new Error("Could not load Payment Portal."));
    document.head.appendChild(s);
   });
   return window.paypal;
  }
 
- loadPayPal().then(paypal => {
+ loadPayPal().then(async paypal => {
   let pendingAmount = "";
-  paypal.Buttons({
-   style:{layout:"vertical",color:"gold",shape:"pill",label:"paypal"},
+  const makeConfig = extra => ({
+   ...extra,
    createOrder: async () => {
     const amt = Number($("payAmount").value);
     if(!Number.isFinite(amt) || amt < 1 || amt > 50000){
-     say("Enter a valid USD payment amount ($1.00 – $50,000.00) before clicking PayPal.", "error");
+     say("Enter a valid USD payment amount ($1.00 – $50,000.00) before paying.", "error");
      $("payAmount").focus();
      throw new Error("Invalid payment amount");
     }
     pendingAmount = amt.toFixed(2);
-    say("Creating your PayPal Business order for $" + pendingAmount + " USD…");
+    say("Creating your order for $" + pendingAmount + " USD…");
     const resp = await fetch("/api/omni-orders?action=create",{
      method:"POST",
      headers:{"Content-Type":"application/json"},
@@ -270,56 +301,41 @@ document.getElementById("year").textContent=new Date().getFullYear();
      }
      showReceipt(
       "Payment Confirmed — Thank You!",
-      "Your payment of $" + (res.amount || pendingAmount) + " USD via PayPal Business is confirmed. Order reference: " + res.orderId + ". Your order and project instructions have been sent to Jonathan and added to his New Orders board."
+      "Your payment of $" + (res.amount || pendingAmount) + " USD is confirmed. Order reference: " + res.orderId + ". Your order and project instructions have been sent to Jonathan and added to his New Orders board."
      );
     }catch(err){
      say(err.message, "error");
     }
    },
-   onCancel: () => say("PayPal checkout was cancelled. No charge was made."),
-   onError: err => say("PayPal error: " + (err?.message || "Please check your amount and try again."), "error")
-  }).render("#paypalButtons").then(() => {
-   say("Choose PayPal or Debit/Credit Card above to complete payment.");
+   onCancel: () => say("Checkout was cancelled. No charge was made."),
+   onError: err => say("Payment error: " + (err?.message || "Please check your amount and try again."), "error")
   });
+
+  const renders = [];
+  if(paypal.FUNDING && paypal.FUNDING.PAYPAL){
+   const ppBtn = paypal.Buttons(makeConfig({
+    fundingSource:paypal.FUNDING.PAYPAL,
+    style:{color:"gold",shape:"pill",label:"paypal"}
+   }));
+   if(ppBtn.isEligible()) renders.push(ppBtn.render("#paypalBtnSlot"));
+  }
+  if(paypal.FUNDING && paypal.FUNDING.CARD){
+   const cardBtn = paypal.Buttons(makeConfig({
+    fundingSource:paypal.FUNDING.CARD,
+    style:{color:"black",shape:"pill"}
+   }));
+   if(cardBtn.isEligible()) renders.push(cardBtn.render("#cardBtnSlot"));
+  }
+  if(!renders.length){
+   $("fallbackBtnSlot").classList.remove("hidden");
+   renders.push(paypal.Buttons(makeConfig({
+    style:{layout:"vertical",color:"gold",shape:"pill",label:"paypal"}
+   })).render("#fallbackBtnSlot"));
+  }
+  await Promise.all(renders);
+  say("Choose PayPal or Debit or Credit Card above to complete checkout.");
  }).catch(err => {
   say(err.message, "error");
- });
-
- $("quoteOnlyBtn").addEventListener("click", async () => {
-  const btn = $("quoteOnlyBtn");
-  btn.disabled = true;
-  btn.textContent = "Submitting order request…";
-  say("Submitting your order to Jonathan…");
-  try{
-   const resp = await fetch("/api/omni-orders?action=request",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-     serviceId:draft.serviceId,
-     name:draft.name,
-     email:draft.email,
-     company:draft.company,
-     referenceUrl:draft.referenceUrl,
-     instructions:draft.instructions,
-     dueDate:draft.dueDate,
-     companyWebsite:draft.companyWebsite || ""
-    })
-   });
-   const data = await resp.json().catch(()=>({}));
-   if(!resp.ok) throw new Error(data.error || "Could not submit request.");
-   if(!data.emailSent){
-    await notifyByFormSubmit(data.orderId, "Quote requested / Pay later (" + draft.priceLabel + ")");
-   }
-   showReceipt(
-    "Order Request Submitted!",
-    "Reference: " + data.orderId + ". Your project details have been sent to Jonathan and added to his New Orders board. He will follow up by email with your written scope and timeline."
-   );
-  }catch(err){
-   say(err.message, "error");
-  }finally{
-   btn.disabled = false;
-   btn.textContent = "Submit Order Without Paying Yet (Request Quote)";
-  }
  });
 })();
 </script>

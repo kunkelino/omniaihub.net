@@ -64,10 +64,12 @@ main{max-width:1240px;width:100%;margin:auto;padding:28px 24px 70px;flex:1}
 .summary-box{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .btn{display:inline-flex;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#eef3fb;color:var(--navy);font-size:14px;font-weight:800;cursor:pointer;text-decoration:none}
 .btn:hover{background:#e2eaf8}
-.btn.primary{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);border:0;color:#fff;width:100%;margin-top:14px;padding:13px 16px}
+.btn.primary{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);border:0;color:#fff;width:100%;margin-top:0;padding:13px 16px}
 .btn.primary:hover{filter:brightness(1.08)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .status{font-size:13px;margin-top:12px;min-height:18px;color:var(--muted);line-height:1.45}
+.success{color:#15803d;font-weight:700}
 .error{color:#b91c1c;font-weight:700}
 .checkline{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#475569;line-height:1.45;margin-top:14px}
 .checkline input{margin-top:3px;flex:0 0 auto}
@@ -77,7 +79,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
 .admin-link{display:inline-block;margin-top:8px;font-size:11.5px;color:#64748b;text-decoration:none}
 .admin-link:hover{color:#315ec2;text-decoration:underline}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.summary{position:static}}
-@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px 13px 54px}.navbar nav{gap:14px}main{padding:24px 18px 52px}.hero-card{min-height:240px;padding:24px 20px}.cards{grid-template-columns:1fr}.panel{padding:18px}}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px 13px 54px}.navbar nav{gap:14px}main{padding:24px 18px 52px}.hero-card{min-height:240px;padding:24px 20px}.cards{grid-template-columns:1fr}.panel{padding:18px}.btn-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -90,7 +92,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
  <section class="hero-card" aria-label="Omni AI Hub services and pricing">
   <span class="eyebrow">Websites · Apps · AI Videos · Editing</span>
   <h1>Services &amp; transparent starting pricing</h1>
-  <p>Work directly with Jonathan on your website, app prototype, AI promotional video, video editing, or digital graphics. Choose a service below, fill out your project info, and continue to PayPal Business checkout on the next page.</p>
+  <p>Work directly with Jonathan on your website, app prototype, AI promotional video, video editing, or digital graphics. Choose a service below, fill out your project info, and continue to the Payment Portal or request a quote.</p>
   <div class="chips"><span class="chip">One-to-one service</span><span class="chip">Clear scope before work begins</span><span class="chip">PayPal Business checkout</span></div>
   <div class="notice"><strong>How pricing works:</strong> Prices marked &ldquo;starting at&rdquo; are planning estimates for a typical small-business scope. Share your goals and target budget&mdash;projects can be scaled up or simplified to fit what you need.</div>
  </section>
@@ -133,7 +135,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
   </div>
   <p class="hint" style="margin:14px 2px 0"><strong>* Flexible pricing:</strong> All listed prices are starting estimates and are negotiable based on your project&rsquo;s scope, complexity, and timeline. Share your goals and target budget below and we can tailor a practical plan that fits.</p>
 
-  <div class="section-head"><div><span class="kicker">Step 2</span><h2>Tell me about your project</h2><p>Fill out your details below, then click Continue to go to the PayPal Business checkout portal.</p></div></div>
+  <div class="section-head"><div><span class="kicker">Step 2</span><h2>Tell me about your project</h2><p>Fill out your details below, then click Continue to Payment Portal or Request Quote.</p></div></div>
   <div class="layout">
    <div class="panel">
     <div class="field"><label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required maxlength="120" placeholder="Full name"></div>
@@ -143,8 +145,11 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
     <div class="field"><label for="details">What would you like done? *</label><textarea id="details" name="instructions" required minlength="10" maxlength="4000" placeholder="Describe the goal, pages or features, design preferences, links, content you already have, and anything important."></textarea></div>
     <div class="field"><label for="date">Target completion date</label><input id="date" name="dueDate" type="date"><p class="hint">A requested date is not a confirmed deadline. The schedule will be agreed before work begins.</p></div>
     <div class="honeypot" aria-hidden="true"><label for="companyWebsite">Leave this field blank</label><input id="companyWebsite" name="companyWebsite" tabindex="-1" autocomplete="off"></div>
-    <label class="checkline"><input id="terms" type="checkbox" required><span>I understand pricing estimates depend on project scope. On the next page I can pay through PayPal Business or submit a quote request first.</span></label>
-    <button class="btn primary" id="continueBtn" type="submit">Continue to PayPal Business Portal →</button>
+    <label class="checkline"><input id="terms" type="checkbox" required><span>I understand pricing estimates depend on project scope.</span></label>
+    <div class="btn-row">
+     <button class="btn primary" id="continueBtn" type="submit">Continue to Payment Portal →</button>
+     <button class="btn primary" id="requestQuoteBtn" type="button">Request Quote</button>
+    </div>
     <div id="status" class="status" role="status" aria-live="polite"></div>
    </div>
    <aside class="panel summary">
@@ -154,7 +159,7 @@ footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;colo
     <p class="hint" id="selectedDescription">A focused landing page for a person, service, or small business.</p>
     <div class="summary-box">
      <p class="hint"><strong>What happens next?</strong></p>
-     <p class="hint">1. Fill in your project details on the left.<br>2. Click <strong>Continue to PayPal Business Portal</strong>.<br>3. Review your order and pay with PayPal or a card (or submit as a quote request first).</p>
+     <p class="hint">1. Fill in your project details on the left.<br>2. Click <strong>Continue to Payment Portal</strong> to pay now, or <strong>Request Quote</strong> to get a reply by email.<br>3. Work begins once scope and schedule are confirmed.</p>
     </div>
     <div class="scope" style="margin:16px 0 12px"><strong>Project scope &amp; change policy</strong>Every project is different. Before work begins, you&rsquo;ll receive a clear description of what&rsquo;s included, the agreed price, and the expected delivery timeline. Additional features or changes outside the agreed scope may require an additional charge.</div>
     <p class="hint">Third-party costs such as domain names, hosting, paid software, stock assets, and external service fees are separate unless your written quote says otherwise.</p>
@@ -175,6 +180,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
  if(params.get("view")==="admin"){location.replace("/orders-admin.html");return;}
  const $ = id => document.getElementById(id);
  const DRAFT_KEY = "omni_checkout_draft";
+ const ORDER_EMAIL = "Jonathan@OmniAIHub.net";
  const catalog = {
   landing:{name:"One-page website",price:"$225* starting at",amount:225,desc:"A focused landing page for a person, service, or small business."},
   business:{name:"Small business website",price:"$495* starting at",amount:495,desc:"Typically 3–5 pages, mobile-friendly, with contact links and clear navigation."},
@@ -220,15 +226,13 @@ document.getElementById("year").textContent=new Date().getFullYear();
   }
  }catch(_){}
 
- $("quoteForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  if($("companyWebsite").value)return;
+ function validateCustomFields(){
   const refUrl=$("website").value.trim();
   if(refUrl&&!/^https?:\/\//i.test(refUrl)){
    $("status").className="status error";
    $("status").textContent="Please enter a complete website link beginning with https:// or http://.";
    $("website").focus();
-   return;
+   return false;
   }
   const due=$("date").value;
   if(due){
@@ -237,10 +241,14 @@ document.getElementById("year").textContent=new Date().getFullYear();
     $("status").className="status error";
     $("status").textContent="Please choose a future target date, or leave the date blank.";
     $("date").focus();
-    return;
+    return false;
    }
   }
-  const draft={
+  return true;
+ }
+
+ function buildDraft(){
+  return {
    serviceId:selected,
    serviceName:catalog[selected].name,
    priceLabel:catalog[selected].price,
@@ -248,16 +256,75 @@ document.getElementById("year").textContent=new Date().getFullYear();
    name:$("name").value.trim(),
    email:$("email").value.trim(),
    company:$("company").value.trim(),
-   referenceUrl:refUrl,
+   referenceUrl:$("website").value.trim(),
    instructions:$("details").value.trim(),
-   dueDate:due,
+   dueDate:$("date").value,
    companyWebsite:""
   };
+ }
+
+ $("quoteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if($("companyWebsite").value)return;
+  if(!validateCustomFields())return;
+  const draft=buildDraft();
   try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}catch(_){}
   if(window.self!==window.top&&typeof window.parent.__omniOpenFrame==="function"){
    window.parent.__omniOpenFrame("/orders-checkout.html");
   }else{
    location.href="/orders-checkout.html";
+  }
+ });
+
+ $("requestQuoteBtn").addEventListener("click",async()=>{
+  if($("companyWebsite").value)return;
+  const form=$("quoteForm");
+  if(!form.reportValidity())return;
+  if(!validateCustomFields())return;
+  const btn=$("requestQuoteBtn"), cont=$("continueBtn"), status=$("status");
+  btn.disabled=true; cont.disabled=true;
+  btn.textContent="Sending Quote Request…";
+  status.className="status"; status.textContent="Sending your quote request…";
+  const draft=buildDraft();
+  try{
+   const resp=await fetch("/api/omni-orders?action=request",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(draft)
+   });
+   const data=await resp.json().catch(()=>({}));
+   if(!resp.ok)throw new Error(data.error||"We couldn't send the quote request. Please try again.");
+   if(!data.emailSent){
+    try{
+     await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(ORDER_EMAIL),{
+      method:"POST",
+      headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({
+       _subject:"New OmniAIHub Quote Request: "+data.orderId+" ("+draft.serviceName+")",
+       orderId:data.orderId,
+       service:draft.serviceName,
+       pricing:draft.priceLabel,
+       name:draft.name,
+       email:draft.email,
+       company:draft.company||"—",
+       websiteOrLink:draft.referenceUrl||"—",
+       targetDate:draft.dueDate||"Not specified",
+       instructions:draft.instructions
+      })
+     });
+    }catch(_){}
+   }
+   try{sessionStorage.removeItem(DRAFT_KEY);}catch(_){}
+   status.className="status success";
+   status.textContent="Thank you! Your quote request has been sent. We will reply to you soon. (Reference: "+data.orderId+")";
+   form.reset();
+   selectService("landing");
+  }catch(err){
+   status.className="status error";
+   status.textContent=err.message;
+  }finally{
+   btn.disabled=false; cont.disabled=false;
+   btn.textContent="Request Quote";
   }
  });
 })();
