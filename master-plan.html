@@ -5,14 +5,14 @@
 <meta name="theme-color" content="#111827"><title>My Master Plan — LifeHub</title>
 <style>
 :root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--shadow:0 8px 30px rgba(15,23,42,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}html,body,main,.toolbar,#sections{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
 header{background:linear-gradient(135deg,#111827,#312e81);color:white;padding:22px 18px;text-align:center}
 header h1{margin:0;font-size:26px}header p{margin:7px 0 0;opacity:.85}
 main{max-width:1050px;margin:22px auto;padding:0 16px}
 .toolbar,.section{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
 .toolbar{position:relative;z-index:5;max-height:1200px;transition:opacity .22s ease,transform .22s ease,max-height .28s ease,margin .28s ease,padding .28s ease;overflow:hidden}
-.toolbar.is-collapsed{opacity:0;transform:translateY(-18px);max-height:0!important;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0;pointer-events:none}
-.toolbar-toggle{position:fixed;right:14px;top:530px;z-index:10000;width:210px;height:42px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#312e81;box-shadow:0 8px 24px rgba(15,23,42,.18);font-size:13px;font-weight:800;display:none;align-items:center;justify-content:center;gap:8px}
+.toolbar.is-collapsed{display:none;opacity:0;transform:translateY(-18px);max-height:0!important;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0;pointer-events:none}
+.toolbar-toggle{position:fixed;right:14px;top:185px;z-index:10000;width:210px;height:38px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#312e81;box-shadow:0 8px 24px rgba(15,23,42,.18);font-size:13px;font-weight:800;display:none;align-items:center;justify-content:center;gap:8px}
 .toolbar-toggle.visible{display:flex}
 .search-form{display:flex;align-items:center;gap:8px;margin-top:12px}
 .search-form .search-field{position:relative;flex:1;min-width:0}
@@ -20,7 +20,7 @@ main{max-width:1050px;margin:22px auto;padding:0 16px}
 .search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#6b7280;pointer-events:none}
 .search-submit{height:43px;min-width:46px;padding:0 13px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center}
 .search-submit svg{width:19px;height:19px}
-@media(max-width:620px){.toolbar{position:relative}.toolbar-toggle{right:10px;top:auto;bottom:78px;width:170px;height:38px}.search-form{gap:6px}.search-submit{min-width:42px}}
+@media(max-width:620px){.toolbar{position:relative}.toolbar-toggle{right:10px;top:130px;bottom:auto;width:170px;height:36px}.search-form{gap:6px}.search-submit{min-width:42px}}
 .toprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 button,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
 .primary{background:var(--primary);color:white}.light{background:#eef2ff;color:#312e81}.plain{background:#f3f4f6;color:#172033}
@@ -62,7 +62,7 @@ if(sessionStorage.getItem("jk_gate_ok")!=="1"){location.replace("/lifehub.html")
   </div>
   <button class="search-submit" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
  </form>
- <div class="addrow"><input id="newTask" type="text" placeholder="Add a task to your master plan"><button class="primary" onclick="addTask()">Add task</button></div>
+ <form class="addrow" id="addTaskForm" onsubmit="addTask(event)"><input id="newTask" type="text" placeholder="Add a task to your master plan" aria-label="New task"><button class="primary" type="submit">Add task</button></form>
 </div>
 <div id="sections"></div>
 <section class="section" style="margin-top:18px">
@@ -464,12 +464,26 @@ function render(){
   if(!items.length)return;
   let total=s.items.length,complete=s.items.filter(t=>state[t.id]).length;
   html+='<section class="section"><div class="section-head" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden"><h2>'+esc(s.name)+'</h2><span class="section-count">'+complete+' / '+total+' done　⌄</span></div><div class="tasks" '+(expanded?"":"hidden")+'>';
-  items.forEach(t=>{html+='<label class="task '+(state[t.id]?"done":"")+'"><input type="checkbox" '+(state[t.id]?"checked":"")+' onchange="toggle(\''+t.id+'\',this.checked)"><span class="tasktext">'+esc(t.text)+'</span></label>';});
+  items.forEach(t=>{html+='<label class="task '+(state[t.id]?"done":"")+'" data-task-id="'+esc(t.id)+'"><input type="checkbox" '+(state[t.id]?"checked":"")+' onchange="toggle(\''+t.id+'\',this.checked)"><span class="tasktext">'+esc(t.text)+'</span></label>';});
   html+='</div></section>';
  });
  document.getElementById("sections").innerHTML=html||'<div class="section empty">No matching tasks.</div>';
 }
-function addTask(){let el=document.getElementById("newTask"),v=el.value.trim();if(!v)return;custom.push({id:"custom_"+Date.now(),text:v});localStorage.setItem("lifehub_master_plan_custom_v1",JSON.stringify(custom));el.value="";filter="all";setFilter("all");}
+function addTask(e){
+ if(e)e.preventDefault();
+ let el=document.getElementById("newTask"),v=el.value.trim();
+ if(!v)return;
+ let task={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),text:v};
+ custom.push(task);
+ try{localStorage.setItem("lifehub_master_plan_custom_v1",JSON.stringify(custom));}
+ catch(err){alert("The task could not be saved in this browser. Please check browser storage settings and try again.");custom.pop();return;}
+ el.value="";
+ filter="all";
+ document.getElementById("search").value="";
+ setFilter("all");
+ render();
+ requestAnimationFrame(()=>{let added=document.querySelector('[data-task-id="'+task.id+'"]');if(added)added.scrollIntoView({behavior:"smooth",block:"center"});});
+}
 function toggleAllSections(){expanded=!expanded;render();}
 function exportProgress(){let data={version:1,exportedAt:new Date().toISOString(),progress:state,customTasks:custom};let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="LifeHub-Master-Plan-Progress.json";a.click();URL.revokeObjectURL(a.href);}
 function importProgress(e){let f=e.target.files&&e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.progress||typeof d.progress!=="object")throw Error();state=d.progress;custom=Array.isArray(d.customTasks)?d.customTasks:[];save();localStorage.setItem("lifehub_master_plan_custom_v1",JSON.stringify(custom));render();alert("Master Plan progress imported.");}catch(_){alert("That backup file could not be read.");}};r.readAsText(f);e.target.value="";}
@@ -494,13 +508,10 @@ function toggleToolbar(){
  if(!collapsed)document.getElementById("masterToolbar").scrollIntoView({behavior:"smooth",block:"start"});
 }
 (function(){
- var lastScroll=window.scrollY||0;
  var collapsed=false;
  function onScroll(){
   var y=window.scrollY||document.documentElement.scrollTop||0;
   if(y>150&&!collapsed){collapsed=true;setToolbarCollapsed(true);}
-  else if(y<55&&collapsed){collapsed=false;setToolbarCollapsed(false);}
-  lastScroll=y;
  }
  window.addEventListener("scroll",onScroll,{passive:true});
  onScroll();
