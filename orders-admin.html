@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Management Admin — Omni AI Hub</title>
+<style>
+:root{--navy:#10172b;--blue:#263b78;--cyan:#59d7df;--ink:#172033;--muted:#64748b;--paper:#f4f7fc;--white:#fff;--line:#e5eaf2;--shadow:0 12px 28px rgba(15,23,42,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select{font:inherit}
+a{color:#315ec2}
+#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18)}
+#hubHomeBtn svg{width:18px;height:18px;display:block}
+#hubHomeBtn:hover{background:rgba(255,255,255,.5)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{max-width:1240px;margin:auto;padding:14px 24px 14px 56px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:22px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}
+.brand span{color:#3e69c9}
+nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#34415d;font-size:14px;font-weight:700}
+nav a:hover,nav a[aria-current="page"]{color:#315ec2}
+main{max-width:1240px;width:100%;margin:auto;padding:28px 24px 70px;flex:1}
+.hero-bar{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);color:#fff;border-radius:18px;box-shadow:var(--shadow);padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.eyebrow{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;color:#c8f8f7;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.hero-bar h1{margin:0 0 6px;font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;color:#fff}
+.hero-bar p{margin:0;color:#e2e9fa;font-size:14px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:#fff;color:var(--navy);font-size:13px;font-weight:800;cursor:pointer;text-decoration:none}
+.btn:hover{background:#eef3fb}
+.btn.primary{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);border:0;color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.btn.danger:hover{background:#fee2e2}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
+.login-card{max-width:440px;margin:20px auto}
+.login-card h2{margin:0 0 8px;color:var(--navy)}
+.field{margin:14px 0}
+.field label{display:block;font-weight:800;font-size:13px;color:var(--navy);margin-bottom:6px}
+.field input{width:100%;padding:12px 13px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;color:var(--ink)}
+.field input:focus{outline:2px solid rgba(49,94,194,.24);border-color:#315ec2;background:#fff}
+.status{font-size:13px;margin-top:10px;min-height:18px;color:var(--muted)}
+.success{color:#15803d;font-weight:700}
+.error{color:#b91c1c;font-weight:700}
+.hidden{display:none!important}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.metric{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.metric span{display:block;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.metric strong{font-size:28px;color:var(--navy)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.col{background:#eaf0fa;border:1px solid #d5e0f3;border-radius:17px;padding:14px;min-height:360px}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 12px;border-bottom:2px solid rgba(38,59,120,.14);margin-bottom:12px}
+.col-head h2{margin:0;font-size:16px;color:var(--navy);letter-spacing:-.02em}
+.col-count{background:var(--navy);color:#c8f8f7;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900}
+.order-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 6px 18px rgba(15,23,42,.06);margin-bottom:12px}
+.order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.order-id{font-size:11.5px;font-weight:900;color:#4568b6;letter-spacing:.04em}
+.order-service{font-size:15px;font-weight:900;color:var(--navy);margin:2px 0}
+.order-date{font-size:11.5px;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.pill.paid{background:#dcfce7;color:#166534}
+.pill.unpaid{background:#fef3c7;color:#92400e}
+.pill.pending{background:#e0e7ff;color:#3730a3}
+.order-meta{display:grid;gap:4px;font-size:12.5px;color:#334155;margin:10px 0;padding:10px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.order-meta strong{color:var(--navy)}
+.order-instructions{font-size:13px;line-height:1.48;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0 12px}
+.order-controls{display:grid;gap:8px}
+.move-row{display:flex;gap:6px;flex-wrap:wrap}
+.status-select{width:100%;padding:8px 10px;border:1px solid #dbe3ef;border-radius:8px;background:#f8fafc;color:var(--ink);font-size:12.5px;font-weight:700}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
+.availability{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.toggle{background:#f8fafc;border:1px solid var(--line);padding:10px 12px;border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--navy)}
+footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;color:#475569;font-size:12px;line-height:1.6}
+.footer-legal{max-width:960px;margin:6px auto 0;color:#64748b;font-size:11px;line-height:1.55}
+@media(max-width:1020px){.board{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.availability{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px 13px 54px}.navbar nav{gap:14px}main{padding:24px 18px 52px}.availability{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
+<header><div class="navbar">
+ <a class="brand" href="index.html">Omni <span>AI</span> Hub</a>
+ <nav aria-label="Main navigation"><a href="resume.html">About Us</a><a href="index.html#projects">Projects</a><a href="orders.html">Services &amp; Pricing</a><a href="orders-admin.html" aria-current="page">Admin Orders</a><a href="social.html">Social Media</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main>
+ <section class="hero-bar">
+  <div>
+   <span class="eyebrow">Private Order Dashboard</span>
+   <h1>Omni AI Hub — Order Management</h1>
+   <p id="adminSubtitle">Sign in with your administrator password to view new orders, projects in progress, and finished work.</p>
+  </div>
+  <div class="hero-actions hidden" id="adminTopActions">
+   <a class="btn" href="https://www.paypal.com/businessmanage/home" target="_blank" rel="noopener noreferrer">PayPal Business ↗</a>
+   <button class="btn" id="refreshBtn" type="button">Refresh Orders</button>
+   <button class="btn" id="logoutBtn" type="button">Sign Out</button>
+  </div>
+ </section>
+
+ <section id="loginSection" class="panel login-card">
+  <h2>Administrator Sign-In</h2>
+  <p style="margin:0;color:var(--muted);font-size:13.5px">Enter the private <code>OMNI_ADMIN_PASSWORD</code> configured in Vercel.</p>
+  <form id="loginForm">
+   <div class="field"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Enter admin password"></div>
+   <button class="btn primary" type="submit" style="width:100%">Sign In to Orders</button>
+   <div id="loginStatus" class="status" role="status"></div>
+  </form>
+ </section>
+
+ <section id="dashboardSection" class="hidden">
+  <div class="metrics">
+   <div class="metric"><span>New Orders</span><strong id="countNew">0</strong></div>
+   <div class="metric"><span>Pending / Worked On</span><strong id="countPending">0</strong></div>
+   <div class="metric"><span>Finished Projects</span><strong id="countFinished">0</strong></div>
+   <div class="metric"><span>Paid via PayPal</span><strong id="countPaid">0</strong></div>
+  </div>
+
+  <div id="boardStatus" class="status" role="status" style="margin:0 0 14px"></div>
+
+  <div class="board">
+   <section class="col" aria-label="New Orders">
+    <div class="col-head"><h2>New Orders</h2><span class="col-count" id="badgeNew">0</span></div>
+    <div id="colNew"></div>
+   </section>
+   <section class="col" aria-label="Pending / Worked On">
+    <div class="col-head"><h2>Pending / Worked On</h2><span class="col-count" id="badgePending">0</span></div>
+    <div id="colPending"></div>
+   </section>
+   <section class="col" aria-label="Finished Projects">
+    <div class="col-head"><h2>Finished Projects</h2><span class="col-count" id="badgeFinished">0</span></div>
+    <div id="colFinished"></div>
+   </section>
+  </div>
+
+  <section class="panel" style="margin-top:24px">
+   <h2 style="margin:0 0 6px;font-size:18px;color:var(--navy)">Service Availability</h2>
+   <p style="margin:0;color:var(--muted);font-size:13px">Turn a service off whenever you are not accepting new orders for it.</p>
+   <div class="availability" id="availabilityGrid"></div>
+  </section>
+ </section>
+</main>
+<footer>
+ <div><strong>© <span id="year"></span> Jonathan Kunkel &amp; Omni AI Hub (OmniAIHub.net) — All Rights Reserved.</strong></div>
+ <p class="footer-legal">All content, creative works, writings, designs, graphics, videos, applications, software, concepts, branding, and other intellectual property contained on this site are the exclusive property of Jonathan Kunkel and/or Omni AI Hub unless otherwise stated. Unauthorized reproduction, distribution, modification, publication, or commercial use without prior written permission is strictly prohibited.</p>
+</footer>
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+(() => {
+ const $ = id => document.getElementById(id);
+ const SERVICE_LABELS = {
+  landing:"One-page website",
+  business:"Small business website",
+  customsite:"Custom / larger website",
+  redesign:"Website redesign",
+  ecommerce:"Online store / ordering",
+  webedit:"Website edits & fixes",
+  prototype:"App concept / prototype",
+  webapp:"Interactive web app",
+  aiintegration:"AI integration / automation",
+  ai15:"15-second AI social ad",
+  ai30:"30-second AI social ad",
+  ai45:"45-second AI advertisement",
+  ai60:"60-second AI advertisement",
+  graphic:"Promotional graphic",
+  socialpack:"Five social graphics",
+  videoedit:"Edit your existing video"
+ };
+ const ALL_STATUSES = [
+  "New order",
+  "Pending / Worked On",
+  "Finished",
+  "Quote requested",
+  "Contacted",
+  "Quote sent",
+  "Awaiting deposit",
+  "Awaiting payment",
+  "In progress",
+  "Waiting for customer",
+  "Completed",
+  "Declined",
+  "Cancelled"
+ ];
+ const STORAGE_KEY = "omni_admin_pw_session";
+ let adminPassword = sessionStorage.getItem(STORAGE_KEY) || "";
+
+ function bucketFor(status){
+  if(["Pending / Worked On","In progress","Waiting for customer"].includes(status)) return "pending";
+  if(["Finished","Completed","Declined","Cancelled"].includes(status)) return "finished";
+  return "new";
+ }
+
+ function say(id,msg,kind=""){
+  $(id).textContent = msg;
+  $(id).className = "status " + kind;
+ }
+
+ async function api(url,options={}){
+  const res = await fetch(url,{
+   ...options,
+   headers:{"Content-Type":"application/json","x-admin-password":adminPassword,...(options.headers||{})}
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || "Request failed.");
+  return data;
+ }
+
+ function formatAmount(order){
+  const a = String(order.amount || "");
+  if(!a) return "Custom quote";
+  return /^\d+(\.\d+)?$/.test(a) ? "$" + Number(a).toFixed(2) : a;
+ }
+
+ function makeMetaLine(label, value, href=""){
+  const row = document.createElement("div");
+  const b = document.createElement("strong");
+  b.textContent = label + ": ";
+  row.appendChild(b);
+  if(href){
+   const link = document.createElement("a");
+   link.href = href;
+   if(/^https?:\/\//i.test(href)){
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+   }
+   link.textContent = value;
+   row.appendChild(link);
+  }else{
+   row.appendChild(document.createTextNode(value));
+  }
+  return row;
+ }
+
+ async function updateOrderStatus(orderId, status){
+  say("boardStatus","Updating order " + orderId + "…");
+  await api("/api/omni-orders?action=admin",{
+   method:"PATCH",
+   body:JSON.stringify({orderId,status})
+  });
+  await loadDashboard();
+  say("boardStatus","Updated " + orderId + " → " + status,"success");
+ }
+
+ async function deleteOrder(orderId){
+  if(!confirm("Delete order " + orderId + "? This cannot be undone.")) return;
+  say("boardStatus","Deleting order " + orderId + "…");
+  await api("/api/omni-orders?action=admin",{
+   method:"DELETE",
+   body:JSON.stringify({orderId})
+  });
+  await loadDashboard();
+  say("boardStatus","Deleted " + orderId,"success");
+ }
+
+ function buildCard(order){
+  const card = document.createElement("article");
+  card.className = "order-card";
+  const top = document.createElement("div");
+  top.className = "order-top";
+  const left = document.createElement("div");
+  const oid = document.createElement("div");
+  oid.className = "order-id";
+  oid.textContent = order.id;
+  const title = document.createElement("div");
+  title.className = "order-service";
+  title.textContent = order.service + " · " + formatAmount(order);
+  const dt = document.createElement("div");
+  dt.className = "order-date";
+  dt.textContent = order.createdAt ? new Date(order.createdAt).toLocaleString() : "";
+  left.append(oid,title,dt);
+
+  const pill = document.createElement("span");
+  const isPaid = order.paymentStatus === "Paid";
+  pill.className = "pill " + (isPaid ? "paid" : (order.paymentStatus === "Pending" ? "pending" : "unpaid"));
+  pill.textContent = isPaid ? "Paid · $" + Number(order.amount || 0).toFixed(2) : (order.paymentStatus || "Quote");
+  top.append(left,pill);
+
+  const meta = document.createElement("div");
+  meta.className = "order-meta";
+  const c = order.customer || {};
+  meta.appendChild(makeMetaLine("Client", c.name || "—"));
+  if(c.email) meta.appendChild(makeMetaLine("Email", c.email, "mailto:" + c.email));
+  if(c.company) meta.appendChild(makeMetaLine("Business", c.company));
+  if(c.referenceUrl && /^https?:\/\//i.test(c.referenceUrl)){
+   meta.appendChild(makeMetaLine("Link", c.referenceUrl, c.referenceUrl));
+  }else if(c.referenceUrl){
+   meta.appendChild(makeMetaLine("Link", c.referenceUrl));
+  }
+  meta.appendChild(makeMetaLine("Target Date", c.dueDate || "Not specified"));
+  meta.appendChild(makeMetaLine("Status", order.status || "New order"));
+  if(order.paypalCaptureId){
+   meta.appendChild(makeMetaLine("PayPal Capture", order.paypalCaptureId));
+  }
+
+  const inst = document.createElement("div");
+  inst.className = "order-instructions";
+  inst.textContent = c.instructions || "(No instructions provided)";
+
+  const controls = document.createElement("div");
+  controls.className = "order-controls";
+  const moveRow = document.createElement("div");
+  moveRow.className = "move-row";
+  const bucket = bucketFor(order.status);
+
+  if(bucket !== "new"){
+   const b = document.createElement("button");
+   b.type = "button";
+   b.className = "btn sm";
+   b.textContent = "← New Orders";
+   b.onclick = () => updateOrderStatus(order.id,"New order").catch(e=>say("boardStatus",e.message,"error"));
+   moveRow.appendChild(b);
+  }
+  if(bucket !== "pending"){
+   const b = document.createElement("button");
+   b.type = "button";
+   b.className = "btn sm primary";
+   b.textContent = "Pending / Worked On";
+   b.onclick = () => updateOrderStatus(order.id,"Pending / Worked On").catch(e=>say("boardStatus",e.message,"error"));
+   moveRow.appendChild(b);
+  }
+  if(bucket !== "finished"){
+   const b = document.createElement("button");
+   b.type = "button";
+   b.className = "btn sm";
+   b.textContent = "✓ Mark Finished";
+   b.onclick = () => updateOrderStatus(order.id,"Finished").catch(e=>say("boardStatus",e.message,"error"));
+   moveRow.appendChild(b);
+  }
+  const del = document.createElement("button");
+  del.type = "button";
+  del.className = "btn sm danger";
+  del.textContent = "Delete";
+  del.onclick = () => deleteOrder(order.id).catch(e=>say("boardStatus",e.message,"error"));
+  moveRow.appendChild(del);
+
+  const select = document.createElement("select");
+  select.className = "status-select";
+  ALL_STATUSES.forEach(s => {
+   const opt = document.createElement("option");
+   opt.value = s;
+   opt.textContent = "Status: " + s;
+   opt.selected = order.status === s;
+   select.appendChild(opt);
+  });
+  select.onchange = () => updateOrderStatus(order.id, select.value).catch(e=>say("boardStatus",e.message,"error"));
+
+  controls.append(moveRow,select);
+  card.append(top,meta,inst,controls);
+  return card;
+ }
+
+ async function loadDashboard(){
+  const data = await api("/api/omni-orders?action=admin");
+  const orders = data.orders || [];
+  const newList = orders.filter(o => bucketFor(o.status) === "new");
+  const pendingList = orders.filter(o => bucketFor(o.status) === "pending");
+  const finishedList = orders.filter(o => bucketFor(o.status) === "finished");
+  const paidList = orders.filter(o => o.paymentStatus === "Paid");
+
+  $("countNew").textContent = newList.length;
+  $("countPending").textContent = pendingList.length;
+  $("countFinished").textContent = finishedList.length;
+  $("countPaid").textContent = paidList.length;
+  $("badgeNew").textContent = newList.length;
+  $("badgePending").textContent = pendingList.length;
+  $("badgeFinished").textContent = finishedList.length;
+
+  const renderColumn = (el, list, emptyText) => {
+   el.innerHTML = "";
+   if(!list.length){
+    const emp = document.createElement("div");
+    emp.className = "empty";
+    emp.textContent = emptyText;
+    el.appendChild(emp);
+    return;
+   }
+   list.forEach(o => el.appendChild(buildCard(o)));
+  };
+
+  renderColumn($("colNew"), newList, "No new orders yet.");
+  renderColumn($("colPending"), pendingList, "No orders currently being worked on.");
+  renderColumn($("colFinished"), finishedList, "No finished projects yet.");
+
+  const av = $("availabilityGrid");
+  av.innerHTML = "";
+  for(const [id,label] of Object.entries(SERVICE_LABELS)){
+   const lbl = document.createElement("label");
+   lbl.className = "toggle";
+   const span = document.createElement("span");
+   span.textContent = label;
+   const cb = document.createElement("input");
+   cb.type = "checkbox";
+   cb.checked = data.availability?.[id] !== false;
+   cb.onchange = async () => {
+    cb.disabled = true;
+    try{
+     await api("/api/omni-orders?action=admin",{method:"PATCH",body:JSON.stringify({serviceId:id,available:cb.checked})});
+     say("boardStatus",label + (cb.checked ? " enabled." : " paused."),"success");
+    }catch(e){
+     cb.checked = !cb.checked;
+     say("boardStatus",e.message,"error");
+    }finally{cb.disabled = false;}
+   };
+   lbl.append(span,cb);
+   av.appendChild(lbl);
+  }
+
+  $("adminSubtitle").textContent = "PayPal Business: " + data.paypalEnvironment + " · Resend email: " + (data.emailConfigured ? "active" : "using FormSubmit fallback");
+  $("loginSection").classList.add("hidden");
+  $("dashboardSection").classList.remove("hidden");
+  $("adminTopActions").classList.remove("hidden");
+ }
+
+ $("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  adminPassword = $("adminPassword").value;
+  say("loginStatus","Signing in…");
+  try{
+   await loadDashboard();
+   sessionStorage.setItem(STORAGE_KEY, adminPassword);
+   say("loginStatus","");
+  }catch(err){
+   adminPassword = "";
+   sessionStorage.removeItem(STORAGE_KEY);
+   say("loginStatus",err.message,"error");
+  }
+ });
+
+ $("refreshBtn").addEventListener("click", () => {
+  say("boardStatus","Refreshing…");
+  loadDashboard().then(()=>say("boardStatus","Orders refreshed.","success")).catch(e=>say("boardStatus",e.message,"error"));
+ });
+
+ $("logoutBtn").addEventListener("click", () => {
+  adminPassword = "";
+  sessionStorage.removeItem(STORAGE_KEY);
+  $("adminPassword").value = "";
+  $("dashboardSection").classList.add("hidden");
+  $("adminTopActions").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+  $("adminSubtitle").textContent = "Sign in with your administrator password to view new orders, projects in progress, and finished work.";
+ });
+
+ if(adminPassword){
+  loadDashboard().catch(() => {
+   adminPassword = "";
+   sessionStorage.removeItem(STORAGE_KEY);
+  });
+ }
+})();
+</script>
+<script src="/avatar-persist.js"></script>
+</body>
+</html>
