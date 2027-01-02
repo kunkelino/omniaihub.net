@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Complete your Omni AI Hub project payment securely through Jonathan Kunkel's PayPal Business portal.">
+<title>PayPal Business Checkout — Omni AI Hub</title>
+<style>
+:root{--navy:#10172b;--blue:#263b78;--cyan:#59d7df;--ink:#172033;--muted:#64748b;--paper:#f4f7fc;--white:#fff;--line:#e5eaf2;--shadow:0 12px 28px rgba(15,23,42,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input{font:inherit}
+a{color:inherit}
+#hubHomeBtn{position:fixed;top:8px;left:8px;z-index:9999;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.28);color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.18)}
+#hubHomeBtn svg{width:18px;height:18px;display:block}
+#hubHomeBtn:hover{background:rgba(255,255,255,.5)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{max-width:1240px;margin:auto;padding:14px 24px 14px 56px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:22px;font-weight:900;letter-spacing:-.04em;text-decoration:none;color:var(--navy);white-space:nowrap}
+.brand span{color:#3e69c9}
+nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#34415d;font-size:14px;font-weight:700}
+nav a:hover,nav a[aria-current="page"]{color:#315ec2}
+main{max-width:860px;width:100%;margin:auto;padding:28px 20px 70px;flex:1}
+.hero-card{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);color:#fff;border-radius:18px;box-shadow:var(--shadow);padding:28px 32px;margin-bottom:24px}
+.eyebrow{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;color:#c8f8f7;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.hero-card h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,36px);letter-spacing:-.035em;color:#fff}
+.hero-card p{margin:0;color:#e2e9fa;font-size:14.5px;line-height:1.55}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.panel h2{margin:0 0 12px;font-size:20px;color:var(--navy)}
+.review-grid{display:grid;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#334155;overflow-wrap:anywhere}
+.review-grid strong{color:var(--navy)}
+.review-instructions{white-space:pre-wrap;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.field{margin:16px 0}
+.field label{display:block;font-weight:800;font-size:13px;color:var(--navy);margin-bottom:6px}
+.field input{width:100%;max-width:260px;padding:12px 13px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;color:var(--ink);font-size:18px;font-weight:800}
+.field input:focus{outline:2px solid rgba(49,94,194,.24);border-color:#315ec2;background:#fff}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.paypal-wrap{max-width:440px;margin-top:16px;min-height:48px}
+.btn{display:inline-flex;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:#eef3fb;color:var(--navy);font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:none}
+.btn:hover{background:#e2eaf8}
+.btn.primary{background:linear-gradient(120deg,#111a33,#263b78 72%,#294e8d);border:0;color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.divider{border-top:1px solid var(--line);margin:20px 0 16px;padding-top:16px}
+.status{font-size:13.5px;margin-top:12px;min-height:20px;color:var(--muted);line-height:1.5}
+.success{color:#15803d;font-weight:700}
+.error{color:#b91c1c;font-weight:700}
+.hidden{display:none!important}
+.receipt{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:20px;color:#14532d}
+.receipt h3{margin:0 0 8px;color:#166534}
+footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;color:#475569;font-size:12px;line-height:1.6}
+.footer-legal{max-width:960px;margin:6px auto 0;color:#64748b;font-size:11px;line-height:1.55}
+@media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:13px 18px 13px 54px}.navbar nav{gap:14px}main{padding:24px 18px 52px}.hero-card{padding:22px 18px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<a id="hubHomeBtn" href="/index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></a>
+<header><div class="navbar">
+ <a class="brand" href="index.html">Omni <span>AI</span> Hub</a>
+ <nav aria-label="Main navigation"><a href="resume.html">About Us</a><a href="index.html#projects">Projects</a><a href="orders.html" aria-current="page">Services &amp; Pricing</a><a href="social.html">Social Media</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main>
+ <section class="hero-card">
+  <span class="eyebrow">Step 2 of 2 · PayPal Business Portal</span>
+  <h1>Complete Your Order Payment</h1>
+  <p>Review your project details below and complete checkout securely through Jonathan Kunkel&rsquo;s PayPal Business portal, or submit as a quote request first.</p>
+ </section>
+
+ <section id="missingDraftPanel" class="panel hidden">
+  <h2>Start Your Order First</h2>
+  <p class="hint">Please choose a service and enter your project details first so we can attach them to your PayPal Business checkout.</p>
+  <div class="actions-row"><a class="btn primary" href="orders.html">Go to Services &amp; Pricing →</a></div>
+ </section>
+
+ <section id="checkoutSection" class="hidden">
+  <div class="panel">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+    <h2 style="margin:0">Project Details Review</h2>
+    <a class="btn" href="orders.html">← Edit Details</a>
+   </div>
+   <div class="review-grid" id="reviewGrid"></div>
+  </div>
+
+  <div class="panel" id="paymentPanel">
+   <h2>PayPal Business Checkout</h2>
+   <p class="hint">Payments go directly to Omni AI Hub&rsquo;s PayPal Business account. You can pay with your PayPal balance, bank account, or a debit/credit card.</p>
+   <div class="field">
+    <label for="payAmount">Payment Amount (USD)</label>
+    <input id="payAmount" type="number" min="1" max="50000" step="0.01" placeholder="e.g. 225.00">
+    <p class="hint" id="amountHint">Pre-filled with the starting estimate. You can enter a different agreed deposit or custom quote amount if discussed with Jonathan.</p>
+   </div>
+   <div id="paypalButtons" class="paypal-wrap"></div>
+   <div id="payStatus" class="status" role="status" aria-live="polite">Loading PayPal Business checkout…</div>
+
+   <div class="divider">
+    <p class="hint" style="margin:0 0 10px"><strong>Not ready to pay yet?</strong> Submit your project details as a free quote request first—it will go straight to Jonathan&rsquo;s email and New Orders board.</p>
+    <button class="btn" id="quoteOnlyBtn" type="button">Submit Order Without Paying Yet (Request Quote)</button>
+   </div>
+  </div>
+
+  <div class="panel receipt hidden" id="receiptPanel">
+   <h3 id="receiptTitle">Order Confirmed!</h3>
+   <p id="receiptBody" style="margin:8px 0 14px;line-height:1.55"></p>
+   <div class="actions-row">
+    <a class="btn primary" href="orders.html">Back to Services &amp; Pricing</a>
+    <a class="btn" href="index.html">Return Home</a>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>
+ <div><strong>© <span id="year"></span> Jonathan Kunkel &amp; Omni AI Hub (OmniAIHub.net) — All Rights Reserved.</strong></div>
+ <p class="footer-legal">All content, creative works, writings, designs, graphics, videos, applications, software, concepts, branding, and other intellectual property contained on this site are the exclusive property of Jonathan Kunkel and/or Omni AI Hub unless otherwise stated. Unauthorized reproduction, distribution, modification, publication, or commercial use without prior written permission is strictly prohibited.</p>
+</footer>
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+(() => {
+ const $ = id => document.getElementById(id);
+ const DRAFT_KEY = "omni_checkout_draft";
+ const ORDER_EMAIL = "Jonathan@OmniAIHub.net";
+
+ let draft = null;
+ try{
+  const raw = sessionStorage.getItem(DRAFT_KEY);
+  if(raw) draft = JSON.parse(raw);
+ }catch(_){}
+
+ if(!draft || !draft.serviceId || !draft.name || !draft.email || !draft.instructions){
+  $("missingDraftPanel").classList.remove("hidden");
+  return;
+ }
+
+ $("checkoutSection").classList.remove("hidden");
+
+ const grid = $("reviewGrid");
+ const addLine = (label, value, isHref=false) => {
+  const row = document.createElement("div");
+  const b = document.createElement("strong");
+  b.textContent = label + ": ";
+  row.appendChild(b);
+  if(isHref && /^https?:\/\//i.test(value)){
+   const a = document.createElement("a");
+   a.href = value; a.target = "_blank"; a.rel = "noopener noreferrer";
+   a.style.color = "#315ec2"; a.textContent = value;
+   row.appendChild(a);
+  }else{
+   row.appendChild(document.createTextNode(value));
+  }
+  grid.appendChild(row);
+ };
+
+ addLine("Service", draft.serviceName + " (" + draft.priceLabel + ")");
+ addLine("Name", draft.name);
+ addLine("Email", draft.email);
+ if(draft.company) addLine("Business / Org", draft.company);
+ if(draft.referenceUrl) addLine("Website / Link", draft.referenceUrl, true);
+ addLine("Target Date", draft.dueDate || "Not specified");
+ const inst = document.createElement("div");
+ inst.className = "review-instructions";
+ const ib = document.createElement("strong");
+ ib.textContent = "Project Instructions:\n";
+ inst.appendChild(ib);
+ inst.appendChild(document.createTextNode(draft.instructions));
+ grid.appendChild(inst);
+
+ $("payAmount").value = Number(draft.defaultAmount) > 0 ? Number(draft.defaultAmount).toFixed(2) : "";
+
+ function say(msg, kind=""){
+  $("payStatus").textContent = msg;
+  $("payStatus").className = "status " + kind;
+ }
+
+ async function notifyByFormSubmit(orderId, paymentLine){
+  try{
+   await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(ORDER_EMAIL),{
+    method:"POST",
+    headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({
+     _subject:"New OmniAIHub Order: " + orderId + " (" + draft.serviceName + ")",
+     orderId:orderId,
+     service:draft.serviceName,
+     pricing:draft.priceLabel,
+     payment:paymentLine,
+     name:draft.name,
+     email:draft.email,
+     company:draft.company || "—",
+     websiteOrLink:draft.referenceUrl || "—",
+     targetDate:draft.dueDate || "Not specified",
+     instructions:draft.instructions
+    })
+   });
+  }catch(_){}
+ }
+
+ function showReceipt(title, bodyText){
+  try{ sessionStorage.removeItem(DRAFT_KEY); }catch(_){}
+  $("paymentPanel").classList.add("hidden");
+  $("receiptTitle").textContent = title;
+  $("receiptBody").textContent = bodyText;
+  $("receiptPanel").classList.remove("hidden");
+ }
+
+ async function loadPayPal(){
+  if(window.paypal && window.paypal.Buttons) return window.paypal;
+  const r = await fetch("/api/paypal/client-id");
+  const config = await r.json().catch(()=>({}));
+  if(!r.ok || !config.clientId) throw new Error(config.error || "PayPal Business checkout is unavailable right now.");
+  const host = config.env === "sandbox" ? "https://www.sandbox.paypal.com" : "https://www.paypal.com";
+  await new Promise((resolve, reject) => {
+   const s = document.createElement("script");
+   s.src = host + "/sdk/js?client-id=" + encodeURIComponent(config.clientId) + "&currency=USD&intent=capture";
+   s.onload = () => window.paypal && window.paypal.Buttons ? resolve(window.paypal) : reject(new Error("PayPal buttons did not initialize."));
+   s.onerror = () => reject(new Error("Could not load PayPal Business checkout."));
+   document.head.appendChild(s);
+  });
+  return window.paypal;
+ }
+
+ loadPayPal().then(paypal => {
+  let pendingAmount = "";
+  paypal.Buttons({
+   style:{layout:"vertical",color:"gold",shape:"pill",label:"paypal"},
+   createOrder: async () => {
+    const amt = Number($("payAmount").value);
+    if(!Number.isFinite(amt) || amt < 1 || amt > 50000){
+     say("Enter a valid USD payment amount ($1.00 – $50,000.00) before clicking PayPal.", "error");
+     $("payAmount").focus();
+     throw new Error("Invalid payment amount");
+    }
+    pendingAmount = amt.toFixed(2);
+    say("Creating your PayPal Business order for $" + pendingAmount + " USD…");
+    const resp = await fetch("/api/omni-orders?action=create",{
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({
+      serviceId:draft.serviceId,
+      name:draft.name,
+      email:draft.email,
+      company:draft.company,
+      referenceUrl:draft.referenceUrl,
+      instructions:draft.instructions,
+      dueDate:draft.dueDate,
+      companyWebsite:draft.companyWebsite || "",
+      customAmount:pendingAmount
+     })
+    });
+    const order = await resp.json().catch(()=>({}));
+    if(!resp.ok || !order.id){
+     const msg = order.error || "Could not create PayPal order.";
+     say(msg, "error");
+     throw new Error(msg);
+    }
+    return order.id;
+   },
+   onApprove: async data => {
+    say("Confirming your payment with PayPal Business…");
+    try{
+     const capResp = await fetch("/api/omni-orders?action=capture",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({orderID:data.orderID})
+     });
+     const res = await capResp.json().catch(()=>({}));
+     if(!capResp.ok) throw new Error(res.error || "Payment could not be verified.");
+     if(!res.emailSent){
+      await notifyByFormSubmit(res.orderId, "PAID $" + (res.amount || pendingAmount) + " USD via PayPal Business (Capture: " + (res.captureId || data.orderID) + ")");
+     }
+     showReceipt(
+      "Payment Confirmed — Thank You!",
+      "Your payment of $" + (res.amount || pendingAmount) + " USD via PayPal Business is confirmed. Order reference: " + res.orderId + ". Your order and project instructions have been sent to Jonathan and added to his New Orders board."
+     );
+    }catch(err){
+     say(err.message, "error");
+    }
+   },
+   onCancel: () => say("PayPal checkout was cancelled. No charge was made."),
+   onError: err => say("PayPal error: " + (err?.message || "Please check your amount and try again."), "error")
+  }).render("#paypalButtons").then(() => {
+   say("Choose PayPal or Debit/Credit Card above to complete payment.");
+  });
+ }).catch(err => {
+  say(err.message, "error");
+ });
+
+ $("quoteOnlyBtn").addEventListener("click", async () => {
+  const btn = $("quoteOnlyBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting order request…";
+  say("Submitting your order to Jonathan…");
+  try{
+   const resp = await fetch("/api/omni-orders?action=request",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     serviceId:draft.serviceId,
+     name:draft.name,
+     email:draft.email,
+     company:draft.company,
+     referenceUrl:draft.referenceUrl,
+     instructions:draft.instructions,
+     dueDate:draft.dueDate,
+     companyWebsite:draft.companyWebsite || ""
+    })
+   });
+   const data = await resp.json().catch(()=>({}));
+   if(!resp.ok) throw new Error(data.error || "Could not submit request.");
+   if(!data.emailSent){
+    await notifyByFormSubmit(data.orderId, "Quote requested / Pay later (" + draft.priceLabel + ")");
+   }
+   showReceipt(
+    "Order Request Submitted!",
+    "Reference: " + data.orderId + ". Your project details have been sent to Jonathan and added to his New Orders board. He will follow up by email with your written scope and timeline."
+   );
+  }catch(err){
+   say(err.message, "error");
+  }finally{
+   btn.disabled = false;
+   btn.textContent = "Submit Order Without Paying Yet (Request Quote)";
+  }
+ });
+})();
+</script>
+<script src="/avatar-persist.js"></script>
+</body>
+</html>
